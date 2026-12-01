@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   initialxy-dashboard-neo · FRONTEND DESIGN PROPOSAL
-  Hub page: constraints, e-ink rules, and the two mockups (dashboard, editor).
+  Hub page: constraints, e-ink rules, and the mockups (dashboard, editor in light + dark).
   Mockups are live iframes.
 -->
 <html lang="en">
@@ -74,6 +74,7 @@
   .mock .mhead a{ font-size:12px; font-weight:700; color:var(--blue); text-decoration:none; white-space:nowrap; }
   .mock iframe{ display:block; width:100%; border:0; background:#dfe3e8; }
   .mnote{ font-size:12.5px; color:var(--fg2); line-height:1.6; margin-top:10px; }
+  .mnote + .mock{ margin-top:20px; }
 
   /* comparison table */
   table{ width:100%; border-collapse:collapse; background:var(--card); border:1.5px solid var(--fg); border-radius:14px; overflow:hidden; }
@@ -177,10 +178,10 @@
     <div class="mhead">
       <span class="badge">EDITOR · MOBILE</span>
       <h3>Studio — edit on your phone; the board is the preview</h3>
-      <p>Two screens: manage content vs. capacity · settings &amp; push</p>
+      <p>Four screens: manage vs. capacity · settings &amp; push · add stock · add task</p>
       <a href="concepts/studio.html" target="_blank">open full ↗</a>
     </div>
-    <iframe src="concepts/studio.html" style="height:1028px" title="Editor — Studio"></iframe>
+    <iframe src="concepts/studio.html" style="height:1904px" title="Editor — Studio"></iframe>
   </div>
   <p class="mnote">
     The edit-mode-is-a-corner-button pattern dies. Instead: a normal, comfortable phone app.
@@ -195,6 +196,29 @@
     plain <b>Settings</b> screen — clock format, the market-day bar toggle, the stock chart
     period (1D / 7D / 30D), and a single <b>“Push to Dashboard”</b> action. No on-phone
     preview: the board is the preview, and it refreshes itself from whatever is pushed.
+  </p>
+  <p class="mnote" style="margin-top:6px;">
+    <b>Screen 3</b> is the add-stock flow: a live ticker search — query in a focused field,
+    results with name, price and day change, an <b>ADDED</b> state for symbols already on the
+    list, and an amber <b>capacity warning</b> when the board is already at 4/4. <b>Screen 4</b>
+    is the add-task composer: a plain title field, quick due-date chips (<i>No date / Today /
+    Pick a date</i>) and a month calendar.
+  </p>
+
+  <div class="mock">
+    <div class="mhead">
+      <span class="badge">EDITOR · DARK</span>
+      <h3>Studio — dark mode</h3>
+      <p>The same four screens on a graphite palette</p>
+      <a href="concepts/studio-dark.html" target="_blank">open full ↗</a>
+    </div>
+    <iframe src="concepts/studio-dark.html" style="height:1904px" title="Editor — Studio · Dark"></iframe>
+  </div>
+  <p class="mnote">
+    Dark mode of the same four screens (<span class="mono">studio-dark.html</span>): iOS-style
+    graphite surfaces with semi-transparent white hairlines, white-on-dark type, the same
+    indigo accent, and a dark keyboard. Tokens referenced from the open-design
+    <span class="mono">apple</span> and <span class="mono">linear-app</span> design systems.
   </p>
 
   <!-- 05 · decisions -->

@@ -17,9 +17,10 @@ pipeline are intentionally out of scope until the proposal is settled.
 
 | Path | What |
 |---|---|
-| `ui_design/index.html` | **Start here.** Proposal hub: constraints, e-ink rules, both mockups embedded as live iframes, decisions, open questions. |
+| `ui_design/index.html` | **Start here.** Proposal hub: constraints, e-ink rules, all mockups embedded as live iframes (dashboard, editor light + dark), decisions, open questions. |
 | `ui_design/concepts/ledger.html` | Dashboard mockup "Ledger". Exact 800×480, strictly `#000`/`#fff`, self-contained. |
-| `ui_design/concepts/studio.html` | Editor mockup "Studio". Two phone screens: edit (content + capacity) and settings. |
+| `ui_design/concepts/studio.html` | Editor mockup "Studio". Four phone screens: edit (content + capacity), settings, add stock, add task. |
+| `ui_design/concepts/studio-dark.html` | Dark mode of Studio — same four screens on a dark palette. The outer page stays light (so the phone bezel reads); only the screens are dark. |
 | `ui_design/README.md` | Proposal summary. |
 
 Mockups are self-contained `.html` files — no build step, no bundler. Only external dependency:
@@ -82,6 +83,14 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
   between groups (section headers, last card → buttons, buttons → screen bottom all at 20 px).
 - Screen 2 (Settings): clock format (24h/12h), market-day bar toggle, chart period
   (1D / 7D / 30D, default 30D), and a single **Push to Dashboard** action.
+- Screen 3 (Add Stock): live ticker search — query field, results with name/price/day change,
+  **ADDED** state for symbols already on the list, amber capacity warning when the board is
+  at 4/4.
+- Screen 4 (Add Task): title composer + due-date chips (No date / Today / Pick a date) +
+  month calendar.
+- **Dark mode** (`studio-dark.html`): same four screens, dark palette — iOS-style graphite
+  surfaces, semi-transparent white hairlines, indigo accent, dark keyboard. Token references:
+  open-design `apple` (graphite dark ladder) + `linear-app` (dark-first indigo).
 - **The board is the preview** — there is no on-phone preview screen. The web server and the
   headless browser live on the same Pi, so a push is a local write + a refresh.
 

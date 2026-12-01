@@ -2,10 +2,11 @@
 <!--
   EDITOR MODE — "STUDIO"
   Runs on a modern phone (iPhone etc). Unrestricted UX: color, radius, shadow,
-  motion are all allowed. Two screens:
-    1) EDIT   — manage stocks & tasks, reorder, add, delete, due dates
-    2) PREVIEW — live 800×480 binary preview (embeds Concept A via iframe),
-                 display settings, push to Pi
+  motion are all allowed. Four screens:
+    1) EDIT      — manage stocks & tasks, reorder, delete, due dates
+    2) SETTINGS  — display settings, push to dashboard
+    3) ADD STOCK — ticker search: query, results, ADDED state, capacity warning
+    4) ADD TASK  — title composer, due-date chips, calendar
 -->
 <html lang="en">
 <head>
@@ -178,13 +179,101 @@
 
   .pv-actions{ padding:0; }
   .pv-actions .btn{ display:block; width:100%; margin-bottom:10px; text-align:center; }
+
+  /* nav cancel link (push-style screens) */
+  .nav .cancel{ font-size:14px; font-weight:600; color:var(--accent); cursor:pointer; }
+  .caret{ display:inline-block; width:2px; height:18px; background:var(--accent); margin-left:2px;
+    vertical-align:-3px; border-radius:1px; }
+
+  /* screen 3 · search */
+  .searchbar{
+    flex:none; margin:2px 12px 10px; background:var(--surface); border-radius:12px;
+    box-shadow:var(--shadow); display:flex; align-items:center; gap:9px; padding:11px 14px;
+  }
+  .searchbar .mag{ color:var(--mut); flex:none; display:flex; }
+  .searchbar .q{ font-size:16px; font-weight:600; }
+  .searchbar .clr{
+    margin-left:auto; width:18px; height:18px; border-radius:50%; background:#e4e7ec;
+    color:var(--fg2); display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700; flex:none;
+  }
+  .capwarn{
+    flex:none; margin:0 12px 10px; background:var(--amber-soft); border:1px solid #f8ddb0;
+    border-radius:10px; padding:8px 12px; font-size:11.5px; font-weight:600; color:#b25e09;
+    display:flex; gap:8px; align-items:center; line-height:1.35;
+  }
+  .capwarn .bang{
+    flex:none; width:16px; height:16px; border-radius:50%; background:var(--amber); color:#fff;
+    font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  }
+  .rlabel{ font-size:11px; font-weight:800; letter-spacing:.10em; color:var(--mut);
+    margin:2px 4px 8px; text-transform:uppercase; }
+  .sres{
+    background:var(--surface); border-radius:var(--r-md); box-shadow:var(--shadow);
+    margin-bottom:8px; padding:11px 14px; display:grid; grid-template-columns:auto 1fr auto;
+    gap:12px; align-items:center;
+  }
+  .sres .tk{ font-size:14.5px; font-weight:800; }
+  .sres .nm{ font-size:12.5px; color:var(--fg2); font-weight:500;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sres .rt{ display:flex; align-items:center; gap:8px; }
+  .sres .pr{ font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:var(--fg2); }
+  .sres .addedpill{
+    font-size:10px; font-weight:800; letter-spacing:.06em; color:var(--up);
+    background:var(--up-soft); padding:4px 9px; border-radius:999px; white-space:nowrap;
+  }
+  .sres.added{ opacity:.55; }
+
+  /* screen 3 · stylized keyboard */
+  .kbd{ flex:none; background:#dfe2e8; padding:10px 8px 0; }
+  .kr{ display:flex; gap:5px; justify-content:center; margin-bottom:9px; }
+  .kr span{
+    background:#fff; border-radius:6px; height:41px; min-width:29px; padding:0 7px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; color:#252b36; box-shadow:0 1.5px 0 rgba(16,24,40,.18);
+  }
+  .kr span.wide{ font-size:13px; color:var(--fg2); min-width:42px; }
+  .kr span.ret{ background:var(--accent); color:#fff; font-size:12.5px; font-weight:600; min-width:64px; }
+  .kr span.space{ flex:1; min-width:0; padding:0; }
+  .homebar{ width:120px; height:5px; border-radius:3px; background:#111827; margin:4px auto 10px; }
+
+  /* screen 4 · task composer */
+  .tinput{
+    background:var(--surface); border-radius:var(--r-md); box-shadow:var(--shadow);
+    padding:16px; min-height:76px; display:flex; align-items:flex-start;
+  }
+  .tinput .txt{ font-size:17px; font-weight:600; line-height:1.35; }
+  .dchips{ display:flex; gap:8px; margin-top:2px; }
+  .dchip{
+    font-size:12.5px; font-weight:700; padding:8px 14px; border-radius:999px;
+    background:var(--surface); border:1.5px solid var(--line); color:var(--fg2); box-shadow:var(--shadow);
+  }
+  .dchip.on{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  .cal{
+    background:var(--surface); border-radius:var(--r-md); box-shadow:var(--shadow);
+    padding:14px 14px 12px; margin-top:14px;
+  }
+  .cal-h{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .cal-h .m{ font-size:14px; font-weight:800; }
+  .cal-h .ar{ color:var(--mut); font-size:16px; font-weight:700; letter-spacing:6px; }
+  .cal-g{ display:grid; grid-template-columns:repeat(7,1fr); gap:3px 2px; }
+  .cal-g .dow{ font-size:10px; font-weight:700; color:var(--mut); text-align:center; padding:3px 0 5px; }
+  /* fixed 34×34 so the selected day is a true circle, not an oval */
+  .cal-g .day{
+    width:34px; height:34px; justify-self:center;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:600; color:var(--fg2); border-radius:50%;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .cal-g .day.sel{ background:var(--accent); color:#fff; font-weight:700; }
+  .cal-g .day.pad{ visibility:hidden; }
 </style>
 </head>
 <body>
 
 <div class="page-head">
   <h1>Editor · "Studio"</h1>
-  <p>Runs on your phone. Full color, full motion, full inputs — no constraints. What you see left edits what renders right, and what lands on the e-ink.</p>
+  <p>Runs on your phone. Full color, full motion, full inputs — no constraints. Four screens: the list you manage, settings, and the add-stock / add-task flows that feed the board.</p>
 </div>
 
 <div class="phones">
@@ -352,6 +441,131 @@
         <div class="pv-actions" style="margin-top:18px;">
           <button class="btn primary">Push to Dashboard</button>
         </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ============ SCREEN 3 · ADD STOCK ============ -->
+  <div>
+    <div class="phone-label">Screen 3 · Add Stock</div>
+    <div class="phone"><div class="screen">
+      <div class="sbar">
+        <span>15:52</span>
+        <span class="icons">
+          <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#101828"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#101828"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#101828"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#101828"/></svg>
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="#101828"><path d="M8 9.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM8 6c-1.9 0-3.6.8-4.8 2.1l1.4 1.4A4.9 4.9 0 0 1 8 8.2c1.3 0 2.5.5 3.4 1.3l1.4-1.4C11.6 6.8 9.9 6 8 6zM8 2.5C4.9 2.5 2.1 3.8.2 5.9L1.6 7.3A9.4 9.4 0 0 1 8 4.7c2.6 0 4.9 1 6.4 2.6l1.4-1.4C13.9 3.8 11.1 2.5 8 2.5z"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3" fill="none" stroke="#101828" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#101828"/><path d="M23 4v4c1-.3 1.5-1 1.5-2S24 4.3 23 4z" fill="#101828" opacity=".4"/></svg>
+        </span>
+      </div>
+      <div class="nav">
+        <span class="iconbtn">‹</span>
+        <span class="title">Add Stock</span>
+        <span class="cancel">Cancel</span>
+      </div>
+
+      <div class="searchbar">
+        <span class="mag"><svg width="15" height="15" viewBox="0 0 15 15"><circle cx="6.5" cy="6.5" r="4.75" fill="none" stroke="#98a2b3" stroke-width="1.8"/><path d="M10.2 10.2 14 14" stroke="#98a2b3" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span class="q">NV<span class="caret"></span></span>
+        <span class="clr">×</span>
+      </div>
+
+      <div class="capwarn">
+        <span class="bang">!</span>
+        <span>Board is at 4/4 — new stocks will show as HIDDEN until you remove one.</span>
+      </div>
+
+      <div class="scroll" style="padding-top:6px; padding-bottom:16px;">
+        <div class="rlabel">Results</div>
+
+        <div class="sres added">
+          <span class="tk">NVDA</span>
+          <span class="nm">NVIDIA Corp</span>
+          <span class="rt"><span class="pr">875.28</span><span class="addedpill">✓ ADDED</span></span>
+        </div>
+
+        <div class="sres">
+          <span class="tk">NVAX</span>
+          <span class="nm">Novavax Inc</span>
+          <span class="rt"><span class="pr">18.92</span><span class="chip up">▲ 3.41%</span></span>
+        </div>
+
+        <div class="sres">
+          <span class="tk">NVO</span>
+          <span class="nm">Novo Nordisk A/S</span>
+          <span class="rt"><span class="pr">54.10</span><span class="chip down">▼ 1.12%</span></span>
+        </div>
+
+        <div class="sres">
+          <span class="tk">NVEE</span>
+          <span class="nm">NV5 Global Inc</span>
+          <span class="rt"><span class="pr">4.27</span><span class="chip up">▲ 0.66%</span></span>
+        </div>
+
+        <div class="sres">
+          <span class="tk">NVR</span>
+          <span class="nm">NVR, Inc.</span>
+          <span class="rt"><span class="pr">12.84</span><span class="chip down">▼ 2.03%</span></span>
+        </div>
+      </div>
+
+      <div class="kbd">
+        <div class="kr"><span>q</span><span>w</span><span>e</span><span>r</span><span>t</span><span>y</span><span>u</span><span>i</span><span>o</span><span>p</span></div>
+        <div class="kr"><span>a</span><span>s</span><span>d</span><span>f</span><span>g</span><span>h</span><span>j</span><span>k</span><span>l</span></div>
+        <div class="kr"><span class="wide">⇧</span><span>z</span><span>x</span><span>c</span><span>v</span><span>b</span><span>n</span><span>m</span><span class="wide">⌫</span></div>
+        <div class="kr"><span>123</span><span class="space"></span><span class="ret">return</span></div>
+        <div class="homebar"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ============ SCREEN 4 · ADD TASK ============ -->
+  <div>
+    <div class="phone-label">Screen 4 · Add Task</div>
+    <div class="phone"><div class="screen">
+      <div class="sbar">
+        <span>15:52</span>
+        <span class="icons">
+          <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#101828"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#101828"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#101828"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#101828"/></svg>
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="#101828"><path d="M8 9.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM8 6c-1.9 0-3.6.8-4.8 2.1l1.4 1.4A4.9 4.9 0 0 1 8 8.2c1.3 0 2.5.5 3.4 1.3l1.4-1.4C11.6 6.8 9.9 6 8 6zM8 2.5C4.9 2.5 2.1 3.8.2 5.9L1.6 7.3A9.4 9.4 0 0 1 8 4.7c2.6 0 4.9 1 6.4 2.6l1.4-1.4C13.9 3.8 11.1 2.5 8 2.5z"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3" fill="none" stroke="#101828" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#101828"/><path d="M23 4v4c1-.3 1.5-1 1.5-2S24 4.3 23 4z" fill="#101828" opacity=".4"/></svg>
+        </span>
+      </div>
+      <div class="nav">
+        <span class="iconbtn">‹</span>
+        <span class="title">Add Task</span>
+        <span class="cancel">Cancel</span>
+      </div>
+
+      <div class="scroll" style="padding-bottom:96px;">
+        <div class="tinput">
+          <span class="txt">Book flights to Tokyo<span class="caret"></span></span>
+        </div>
+
+        <div class="sec"><h2>Due date</h2></div>
+        <div class="dchips">
+          <span class="dchip">No date</span>
+          <span class="dchip">Today</span>
+          <span class="dchip on">Pick a date</span>
+        </div>
+
+        <div class="cal">
+          <div class="cal-h"><span class="m">April 2026</span><span class="ar">‹ ›</span></div>
+          <div class="cal-g">
+            <span class="dow">Su</span><span class="dow">Mo</span><span class="dow">Tu</span><span class="dow">We</span><span class="dow">Th</span><span class="dow">Fr</span><span class="dow">Sa</span>
+            <span class="day pad"></span><span class="day pad"></span><span class="day pad"></span>
+            <span class="day">1</span><span class="day">2</span><span class="day">3</span><span class="day">4</span>
+            <span class="day">5</span><span class="day">6</span><span class="day">7</span><span class="day">8</span><span class="day sel">9</span><span class="day">10</span><span class="day">11</span>
+            <span class="day">12</span><span class="day">13</span><span class="day">14</span><span class="day">15</span><span class="day">16</span><span class="day">17</span><span class="day">18</span>
+            <span class="day">19</span><span class="day">20</span><span class="day">21</span><span class="day">22</span><span class="day">23</span><span class="day">24</span><span class="day">25</span>
+            <span class="day">26</span><span class="day">27</span><span class="day">28</span><span class="day">29</span><span class="day">30</span>
+            <span class="day pad"></span><span class="day pad"></span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="botbar">
+        <button class="btn primary" style="flex:none; width:100%;">Add Task</button>
       </div>
     </div></div>
   </div>
