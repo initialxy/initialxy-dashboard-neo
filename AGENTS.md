@@ -17,8 +17,8 @@ pipeline are intentionally out of scope until the proposal is settled.
 
 | Path | What |
 |---|---|
-| `ui_design/index.html` | **Start here.** Proposal hub: constraints, e-ink rules, all mockups embedded as live iframes (dashboard, editor light + dark), the design-token spec, decisions, open questions. |
-| `ui_design/dashboard.html` | Dashboard mockup. Exact 800×480, strictly `#000`/`#fff`, self-contained. |
+| `ui_design/index.html` | **Start here.** Proposal hub: constraints, e-ink rules, all mockups embedded as live iframes (dashboard, editor light + dark), the design-token spec (editor + dashboard), decisions, open questions. |
+| `ui_design/dashboard.html` | Dashboard mockup. Exact 800×480, strictly `#000`/`#fff`, self-contained. Every value is a token in its `:root`. |
 | `ui_design/editor.html` | Editor mockup (light). Four phone screens: edit (content + capacity), settings, add stock, add task. |
 | `ui_design/editor-dark.html` | Dark mode of the editor — same four screens on a dark palette. The outer page stays light (so the phone bezel reads); only the screens are dark. **Shares editor.html's component CSS verbatim; only `:root` differs.** |
 | `ui_design/README.md` | Proposal summary. |
@@ -48,10 +48,11 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
 3. **Strokes ≥ 2 px** (1 px only where pixel-aligned).
 4. **Emphasis = inversion.** Black↔white flips plus weight/size replace "color" for states.
 5. **Whole fills beat soft fills.** A 30% fill becomes grey mud.
-6. **Texture, not grey.** Empty space is a 45° black/white stripe pattern (6 px ink + 6 px
+6. **Texture, not grey.** Empty space is a 45° black/white stripe pattern (4 px ink + 8 px
    paper) — pure 1-bit, reads as a neutral field at distance.
 7. **Status with shapes.** ▲▼ triangles, filled/empty squares, dashed baselines.
-8. **≥ 11 px type, no italics.**
+8. **≥ 11 px reading type, no italics.** 10 px is reserved for wide-tracked micro labels
+   (timezone, due chips); the 9 px step is the done ■ glyph — a symbol, not text.
 9. **Integer pixels, 8 px grid.** Nothing half-pixel; the composition is pre-laid-out.
 10. **Optical, not box.** Text line-boxes carry dead space above/below the glyphs, so equal box
     padding reads as unequal gaps. Padding is tuned until *visible ink gaps* measure even — the
@@ -95,8 +96,9 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
 - **No on-phone preview** — the board simply refreshes from whatever is pushed. The web server
   and the headless browser live on the same Pi, so a push is a local write + a refresh.
 
-**Design tokens (editor)** — spec lives in `index.html` §05; the values live in each editor
-file's `:root`.
+**Design tokens (editor)** — spec lives in `index.html` §04 (Editor → Design tokens);
+the values live in each editor
+file's `:root`. The dashboard carries its own separate, much smaller token set (below).
 - **One component CSS, two palettes.** Light and dark share every component rule; dark mode
   only overrides `:root`. If a rule needs to differ between modes, promote it to a token
   first — do not fork the CSS.
@@ -114,6 +116,18 @@ file's `:root`.
 - **Shape & controls**: radius 6/12/16/18/full; control sizes are named tokens (48 button,
   36 icon, 28 action, 40 keycap, 32 day, 44×26 toggle, 80/52 seg span) — fixed component
   metrics, not layout spacing.
+
+**Design tokens (dashboard)** — spec lives in `index.html` §03 (Dashboard → Design tokens);
+values
+in `dashboard.html`'s `:root`. Two ink tokens (`--ink`/`--paper`) — the host frame around the
+stage is presentation, not design tokens. Strokes: `--rule` 2 px (every line), `--dash` 1 5
+(prev-close), `--stripe-ink/--stripe-paper` 4/8 px (empty-slot fill, 12 px period).
+Type: nine steps (9 glyph · 10 micro ·
+11 caption · 12 label · 14 text · 15 head · 17 ticker · 19 price · 42 clock), weights
+500 done · 600 data · 700 mono labels · 800 display; same faces as the editor (Inter + Plex
+Mono for every number). Rhythm: `--gap` 8 px ink gap (master, perceived not box),
+`--gap-in` 6 px within-element. All 800×480 dimensions are named composition metrics
+(header 72 · columns 484/314 · rows 93/62 · edges 20/24/16) — fixed layout, no scale.
 
 **Provenance**: the broadsheet exploration (now deleted) contributed two elements to the
 dashboard: the previous-close dotted level + solid fill, and the boxed date chips.

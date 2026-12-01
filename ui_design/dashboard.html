@@ -11,105 +11,139 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{ --ink:#000; --paper:#fff; }
+  :root{
+    /* — 1-bit palette: the entire design system — */
+    --ink:#000; --paper:#fff;
+    /* host frame around the stage (presentation, not board content) */
+    --page-bg:#dfe3e8; --page-fg:#1c2430; --page-fg-2:#5a6472;
+
+    /* — strokes — */
+    --rule:2px;          /* every border, divider, chart stroke — the minimum line weight */
+    --dash:1 5;          /* prev-close dashed baseline */
+    --stripe-ink:4px;    /* empty-slot stripes — 4 ink + 8 paper (12 px period, */
+    --stripe-paper:8px;  /* lighter than a 50/50 weave) */
+
+    /* — type: Inter for text, IBM Plex Mono for every number — */
+    --font-ui:Inter, system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', ui-monospace, monospace;
+    --t-glyph:9px;  --t-micro:10px;  --t-caption:11px;  --t-text:14px;
+    --t-label:12px; --t-head:15px;   --t-ticker:17px;   --t-price:19px;  --t-clock:42px;
+    --w-done:500;   --w-data:600;    --w-mono-lbl:700;  --w-display:800;
+
+    /* — rhythm — */
+    --gap:8px;      /* the 8 px ink gap: the master rhythm (perceived, not box) */
+    --gap-in:6px;   /* within-element gaps: countdown stack, change glyph, due chip */
+
+    /* — composition: 800×480 is fixed; every dimension is named — */
+    --stage-w:800px; --stage-h:480px;
+    --header-h:72px;
+    --w-date:150px;  --w-mkt:290px;                  /* header cells */
+    --w-col-stock:484px; --w-col-task:314px;         /* 484 + 2 rule + 314 = 800 */
+    --w-tk:62px;  --w-px:96px;                       /* topline columns */
+    --seclabel-h:36px;
+    --row-stock:93px;  --topline-h:23px;  --spark-h:55px;
+    --row-task:62px;   --bar-h:10px;
+    --edge:20px;       /* default cell & row edge (date, stocks, market) */
+    --edge-time:24px;  --edge-task:16px;
+  }
   *{ margin:0; padding:0; box-sizing:border-box; }
-  html,body{ background:#dfe3e8; }
-  body{ font-family:Inter,system-ui,sans-serif; }
+  html,body{ background:var(--page-bg); }
+  body{ font-family:var(--font-ui); }
 
   .chrome{
     width:800px; margin:24px auto 40px; display:flex; align-items:center; gap:16px;
-    color:#1c2430;
+    color:var(--page-fg);
   }
   .chrome h1{ font-size:14px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
-  .chrome p{ font-size:12px; color:#5a6472; flex:1; }
+  .chrome p{ font-size:12px; color:var(--page-fg-2); flex:1; }
   /* ------- the 800×480 stage. only #000 and #fff from here on ------- */
   .stage{
-    width:800px; height:480px; margin:0 auto;
+    width:var(--stage-w); height:var(--stage-h); margin:0 auto;
     background:var(--paper); color:var(--ink);
     display:flex; flex-direction:column; overflow:hidden;
     transform-origin:top left;
   }
-  .mono{ font-family:'IBM Plex Mono',monospace; }
+  .mono{ font-family:var(--font-mono); }
 
   /* header band */
   .band{
     background:var(--ink); color:var(--paper);
     display:flex; align-items:stretch;
   }
-  .band.header{ height:72px; }
+  .band.header{ height:var(--header-h); }
   .band .cell{ display:flex; flex-direction:column; justify-content:center; }
-  .date{ width:150px; padding-left:20px; border-right:2px solid var(--paper); }
-  .date .dow{ font-size:15px; font-weight:800; letter-spacing:.18em; }
-  .date .yr{ font-size:11px; font-weight:600; letter-spacing:.30em; margin-top:2px; margin-bottom:2px; }
-  .time{ flex:1; padding-left:24px; }
-  .time .clock{ font-size:42px; font-weight:600; letter-spacing:-.01em; line-height:1; }
+  .date{ width:var(--w-date); padding-left:var(--edge); border-right:var(--rule) solid var(--paper); }
+  .date .dow{ font-size:var(--t-head); font-weight:var(--w-display); letter-spacing:.18em; }
+  .date .yr{ font-size:var(--t-caption); font-weight:var(--w-data); letter-spacing:.30em; margin-top:2px; margin-bottom:2px; }
+  .time{ flex:1; padding-left:var(--edge-time); }
+  .time .clock{ font-size:var(--t-clock); font-weight:var(--w-data); letter-spacing:-.01em; line-height:1; }
   /* ink-centering: the 42px clock line-box holds ~10px of dead descent space below
      the digits, so the group needs a 4px bottom margin to optically center in the
      72px band; margin-top 2 keeps clock→timezone at ~11px like the sibling cells */
-  .time .sub{ font-size:10px; font-weight:600; letter-spacing:.28em; margin-top:2px; margin-bottom:4px; opacity:1; }
-  .band .cell.mkt{ width:290px; flex-direction:column; justify-content:center; align-items:flex-end; padding-right:20px; }
-  .mkt .mk{ display:flex; flex-direction:column; gap:6px; width:max-content; margin-bottom:3px; }
-  .mkt .lbl{ font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:700; letter-spacing:.10em; white-space:nowrap; }
-  .mkt .bar{ display:block; width:100%; height:10px; border:2px solid var(--paper); }
+  .time .sub{ font-size:var(--t-micro); font-weight:var(--w-data); letter-spacing:.28em; margin-top:2px; margin-bottom:4px; opacity:1; }
+  .band .cell.mkt{ width:var(--w-mkt); flex-direction:column; justify-content:center; align-items:flex-end; padding-right:var(--edge); }
+  .mkt .mk{ display:flex; flex-direction:column; gap:var(--gap-in); width:max-content; margin-bottom:3px; /* optical */ }
+  .mkt .lbl{ font-family:var(--font-mono); font-size:var(--t-text); font-weight:var(--w-mono-lbl); letter-spacing:.10em; white-space:nowrap; }
+  .mkt .bar{ display:block; width:100%; height:var(--bar-h); border:var(--rule) solid var(--paper); }
   .mkt .bar i{ display:block; height:100%; background:var(--paper); }
 
   /* body */
-  .body{ flex:1; display:grid; grid-template-columns:484px 2px 314px; min-height:0; }
+  .body{ flex:1; display:grid; grid-template-columns:var(--w-col-stock) var(--rule) var(--w-col-task); min-height:0; }
   .col{ display:flex; flex-direction:column; }
   .col.left{ }
   .col.right{ }
   .rule-v{ background:var(--ink); }
 
   .seclabel{
-    height:36px; display:flex; align-items:center; gap:8px;
-    font-size:12px; font-weight:800; letter-spacing:.30em;
+    height:var(--seclabel-h); display:flex; align-items:center; gap:var(--gap);
+    font-size:var(--t-label); font-weight:var(--w-display); letter-spacing:.30em;
   }
-  .seclabel .sq{ width:8px; height:8px; background:var(--ink); }
-  .seclabel .count{ margin-left:auto; font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:11px; letter-spacing:.1em; }
-  .col .seclabel{ padding:0 20px; }
+  .seclabel .sq{ width:var(--gap); height:var(--gap); background:var(--ink); }
+  .seclabel .count{ margin-left:auto; font-family:var(--font-mono); font-weight:var(--w-data); font-size:var(--t-caption); letter-spacing:.1em; }
+  .col .seclabel{ padding:0 var(--edge); }
 
   /* stock rows */
   /* optical rhythm: every VISIBLE (ink-to-ink) gap is 8px — rule→text, text→chart, chart→rule.
      The text line-box carries 6px dead space above / 4px below the glyphs, while the chart ink
      is flush with its box edges, so box padding is 2/4/7 to land each perceived gap at 8. */
   .stock{
-    height:93px; border-top:2px solid var(--ink);
-    padding:2px 20px 7px 20px;
-    display:grid; grid-template-rows:23px 1fr; gap:4px;
+    height:var(--row-stock); border-top:var(--rule) solid var(--ink);
+    padding:2px var(--edge) 7px var(--edge);
+    display:grid; grid-template-rows:var(--topline-h) 1fr; gap:4px;
   }
-  .stock .topline{ display:flex; align-items:baseline; height:23px; }
-  .stock .tk{ font-size:17px; font-weight:800; width:62px; letter-spacing:.04em; }
-  .stock .px{ font-family:'IBM Plex Mono',monospace; font-size:19px; font-weight:600; width:96px; }
-  .stock .chg{ font-family:'IBM Plex Mono',monospace; font-size:19px; font-weight:600; display:flex; align-items:center; gap:6px; }
-  .stock .spark{ width:100%; height:55px; }
-  .stock .spark svg{ width:100%; height:55px; display:block; }
-  .spark polyline{ fill:none; stroke:var(--ink); stroke-width:2; }
-  .spark .base{ stroke:var(--ink); stroke-width:2; stroke-dasharray:1 5; }
+  .stock .topline{ display:flex; align-items:baseline; height:var(--topline-h); }
+  .stock .tk{ font-size:var(--t-ticker); font-weight:var(--w-display); width:var(--w-tk); letter-spacing:.04em; }
+  .stock .px{ font-family:var(--font-mono); font-size:var(--t-price); font-weight:var(--w-data); width:var(--w-px); }
+  .stock .chg{ font-family:var(--font-mono); font-size:var(--t-price); font-weight:var(--w-data); display:flex; align-items:center; gap:var(--gap-in); }
+  .stock .spark{ width:100%; height:var(--spark-h); }
+  .stock .spark svg{ width:100%; height:var(--spark-h); display:block; }
+  .spark polyline{ fill:none; stroke:var(--ink); stroke-width:var(--rule); }
+  .spark .base{ stroke:var(--ink); stroke-width:var(--rule); stroke-dasharray:var(--dash); }
   .spark .fill{ fill:var(--ink); stroke:none; }
 
   /* task rows */
   .task{
-    height:62px; border-top:2px solid var(--ink);
+    height:var(--row-task); border-top:var(--rule) solid var(--ink);
     display:grid; grid-template-columns:1fr auto; align-items:center;
-    padding:0 16px;
+    padding:0 var(--edge-task);
   }
   /* empty slot: 45deg black/white stripes — a pure 1-bit texture that
      reads as a neutral grey field at distance (no grey ink exists) */
   .task.empty{
-    background:repeating-linear-gradient(45deg, var(--ink) 0 6px, var(--paper) 6px 12px);
+    background:repeating-linear-gradient(45deg, var(--ink) 0 var(--stripe-ink), var(--paper) var(--stripe-ink) calc(var(--stripe-ink) + var(--stripe-paper)));
   }
-  .task .txt{ font-size:14px; font-weight:600; line-height:1.25; padding-right:10px;
+  .task .txt{ font-size:var(--t-text); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
     overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .task .due{
-    font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:.08em;
-    border:2px solid var(--ink); padding:3px 6px; white-space:nowrap;
+    font-family:var(--font-mono); font-size:var(--t-micro); font-weight:var(--w-mono-lbl); letter-spacing:.08em;
+    border:var(--rule) solid var(--ink); padding:3px var(--gap-in); white-space:nowrap;
   }
   .task.today .due{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .task.overdue{ background:var(--ink); color:var(--paper); }
   .task.overdue .due{ background:var(--paper); color:var(--ink); border-color:var(--paper); }
   .task.done{ }
   .task.done .txt{ font-weight:500; }
-  .task.done .txt::before{ content:"■ "; font-size:9px; vertical-align:2px; }
+  .task.done .txt::before{ content:"■ "; font-size:var(--t-glyph); vertical-align:2px; }
 
 
   .bare .chrome{ display:none; }

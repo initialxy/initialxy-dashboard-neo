@@ -7,12 +7,19 @@ Look-and-feel proposal (no technical design yet) for the spiritual successor of 
 
 | File | What |
 |---|---|
-| `index.html` | **Start here.** Proposal hub: constraints, e-ink design rules, all mockups embedded (dashboard, editor light + dark), the editor design-token spec, decisions & open questions. |
+| `index.html` | **Start here.** Proposal hub: constraints, e-ink design rules, all mockups embedded (dashboard, editor light + dark), the design-token spec (editor + dashboard), decisions & open questions. |
 | `dashboard.html` | The dashboard. Mode: e-ink, exact 800×480, strictly black & white. Inverted header band, stock charts scaled to the full card height with the previous-close level (dotted line + solid fill to the price), 8 px optical spacing throughout, boxed due-date chips (overdue row inverts), session-progress bar under an “until market close” readout, striped texture for unused task slots. Capacity: 4 stocks / 6 tasks. |
 | `editor.html` | Editor mode, mobile (iPhone-class). Four screens: content editing with capacity counters (overflow cards greyed out); settings (clock format, market-day bar, chart period) + "Push to Dashboard"; add-stock ticker search (results with price/change, ADDED state, capacity warning); add-task composer (title, due-date chips, calendar). |
 | `editor-dark.html` | Dark mode of the editor — same four screens on a dark palette: graphite surfaces, white-on-dark type, indigo accent, dark keyboard. |
 
-Both editor files share **one component CSS** — dark mode only overrides its `:root` palette. Every color, size and gap in them references the design tokens documented in `index.html` §05 (4 px spacing scale, Inter / Plex Mono type scale, semantic color groups, named control sizes).
+Both editor files carry **the same component CSS** — dark mode only overrides its `:root`
+palette. Every color, size and gap in them references the design tokens documented in
+`index.html` §04 (Editor → Design tokens): 4 px spacing scale, Inter / Plex Mono type
+scale, semantic color groups, named control sizes.
+
+`dashboard.html` has its own token set, small by design: two inks, a 9-step type scale (same
+faces), the 8 px ink-gap rhythm, and named 800×480 composition metrics — also documented in
+§03 (Dashboard → Design tokens).
 
 ## Constraints honored
 

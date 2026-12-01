@@ -119,6 +119,10 @@
   .tok-rules li{ font-size:12.5px; line-height:1.5; color:var(--fg2); display:flex; gap:10px; }
   .tok-rules li::before{ content:"■"; color:var(--blue); font-size:8px; margin-top:4px; flex:none; }
   .tok-rules b{ color:var(--fg); }
+  .mode-h{ display:flex; align-items:center; gap:10px; font-size:12px; font-weight:800;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--fg); margin:26px 0 10px; }
+  .mode-h .sq{ width:9px; height:9px; background:var(--fg); flex:none; }
+  .tok-swatch-line i{ display:flex; align-items:center; justify-content:center; }
 </style>
 </head>
 <body>
@@ -207,6 +211,92 @@
     no market-open chip, no refresh-rate label: constants don't belong on the board.
   </p>
 
+  <div class="mode-h"><span class="sq"></span>Design tokens</div>
+  <p class="tnote">
+    1-bit: the entire palette is <b>two tokens</b> — states are black↔white inversion, empty
+    space is a 45° stripe (4 px ink + 8 px paper), and greys do not exist. Because
+    800×480 is a fixed
+    composition, every other value is a <b>named metric</b> rather than a scale step. Values
+    live in <span class="mono">dashboard.html</span>'s <span class="mono">:root</span>; the
+    grey frame around the stage is host presentation, not design tokens. Same discipline as the editor's set (§04) — every value a named token, nothing arbitrary.
+  </p>
+
+  <div class="tok-grid">
+    <div class="tok-panel">
+      <div class="tok-panel-h">INK · 1 BIT</div>
+      <div class="tok-grp">Palette</div>
+      <div class="tok-row"><i style="background:#000"></i><span class="tn">--ink</span><span class="tv">#000000</span></div>
+      <div class="tok-row"><i style="background:#ffffff"></i><span class="tn">--paper</span><span class="tv">#ffffff</span></div>
+      <div class="tok-grp">Strokes</div>
+      <div class="tok-row tok-swatch-line"><i style="background:#ffffff"><span style="display:block;width:14px;height:2px;background:#000"></span></i><span class="tn">--rule</span><span class="tv">2 px — every border, divider, chart stroke</span></div>
+      <div class="tok-row tok-swatch-line"><i style="background:#ffffff"><span style="display:block;width:16px;height:2px;background:repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 5px)"></span></i><span class="tn">--dash</span><span class="tv">1 5 — prev-close baseline</span></div>
+      <div class="tok-row tok-swatch-line"><i style="background:repeating-linear-gradient(45deg,#000 0 4px,#fff 4px 12px)"></i><span class="tn">--stripe-ink</span><span class="tv">4 px — empty-slot fill</span></div>
+      <div class="tok-row tok-swatch-line"><i style="background:repeating-linear-gradient(45deg,#000 0 4px,#fff 4px 12px)"></i><span class="tn">--stripe-paper</span><span class="tv">8 px (12 px period — lighter than 50/50)</span></div>
+      <div class="tok-grp">Rhythm</div>
+      <div class="tok-row"><i style="background:#000;width:8px;border-radius:2px"></i><span class="tn">--gap</span><span class="tv">8 px — the ink gap (master rhythm)</span></div>
+      <div class="tok-row"><i style="background:#000;width:6px;border-radius:2px"></i><span class="tn">--gap-in</span><span class="tv">6 px — within-element gaps</span></div>
+    </div>
+
+    <div class="tok-panel">
+      <div class="tok-panel-h">COMPOSITION · FIXED 800×480</div>
+      <div class="tok-grp">Header band</div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--header-h</span><span class="tv">72 px</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-date</span><span class="tv">150 px</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-mkt</span><span class="tv">290 px</span></div>
+      <div class="tok-grp">Body columns</div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-col-stock</span><span class="tv">484 px</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-col-task</span><span class="tv">314 px (484 + 2 + 314 = 800)</span></div>
+      <div class="tok-grp">Rows</div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--seclabel-h</span><span class="tv">36 px</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--row-stock</span><span class="tv">93 px (topline 23 + spark 55)</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--row-task</span><span class="tv">62 px</span></div>
+      <div class="tok-grp">Edges &amp; parts</div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--edge</span><span class="tv">20 px (default cell &amp; row)</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--edge-time</span><span class="tv">24 px</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--edge-task</span><span class="tv">16 px</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-tk · --w-px</span><span class="tv">62 / 96 px (topline)</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--bar-h</span><span class="tv">10 px (countdown bar)</span></div>
+    </div>
+  </div>
+
+  <div class="tok-block">
+    <div class="tok-sub">Type — Inter · IBM Plex Mono</div>
+    <div class="type-row"><span class="sz">42 / 600</span><span class="spec" style="font-size:42px;font-weight:600;font-family:'IBM Plex Mono',monospace;line-height:1;">15:52</span><span class="use">clock — Plex Mono</span></div>
+    <div class="type-row"><span class="sz">19 / 600</span><span class="spec" style="font-size:19px;font-weight:600;font-family:'IBM Plex Mono',monospace;">435.62&nbsp;&nbsp;▲ 2.22%</span><span class="use">price · change — Plex Mono</span></div>
+    <div class="type-row"><span class="sz">17 / 800</span><span class="spec" style="font-size:17px;font-weight:800;letter-spacing:.04em;">SPY</span><span class="use">ticker symbols</span></div>
+    <div class="type-row"><span class="sz">15 / 800</span><span class="spec" style="font-size:15px;font-weight:800;letter-spacing:.18em;">TUE MAR 24</span><span class="use">day · date</span></div>
+    <div class="type-row"><span class="sz">14 / 700</span><span class="spec" style="font-size:14px;font-weight:700;font-family:'IBM Plex Mono',monospace;letter-spacing:.1em;">0:08 UNTIL MARKET CLOSE</span><span class="use">market label — Plex Mono</span></div>
+    <div class="type-row"><span class="sz">14 / 600</span><span class="spec" style="font-size:14px;font-weight:600;">Watch fed's rate hike</span><span class="use">task text</span></div>
+    <div class="type-row"><span class="sz">12 / 800</span><span class="spec" style="font-size:12px;font-weight:800;letter-spacing:.3em;">STOCKS</span><span class="use">section labels, +.3em</span></div>
+    <div class="type-row"><span class="sz">11 / 600</span><span class="spec" style="font-size:11px;font-weight:600;letter-spacing:.3em;">2 0 2 5</span><span class="use">year · counters</span></div>
+    <div class="type-row"><span class="sz">10 / 600</span><span class="spec" style="font-size:10px;font-weight:600;letter-spacing:.28em;">AMERICA / NEW YORK</span><span class="use">micro labels only (timezone · due chips)</span></div>
+    <div class="type-row"><span class="sz">9 / 500</span><span class="spec" style="font-size:9px;font-weight:500;">■</span><span class="use">done glyph — a symbol, not text</span></div>
+    <ul class="tok-rules">
+      <li><span>Same two faces as the editor: <b>Inter</b> for text, <b>IBM Plex Mono for every number</b> — clock, prices, changes, dates, counts — so the 42 px clock ticks without shifting.</span></li>
+      <li><span>Weights by role: <b>600 data · 700 mono labels · 800 display</b> (tickers, day, section labels); <b>500</b> appears only on done rows. No italics, ever.</span></li>
+      <li><span><b>Reading type is ≥ 11 px.</b> The 10 px micro step is reserved for wide-tracked micro labels (timezone, due chips); the 9 px step is the done ■ glyph, not text.</span></li>
+    </ul>
+  </div>
+
+  <div class="tok-block">
+    <div class="tok-sub">Spacing — the 8 px ink rhythm</div>
+    <div class="sp-row"><span class="lab">8</span><div class="bar" style="width:8px"></div></div>
+    <div class="sp-row"><span class="lab">6</span><div class="bar" style="width:6px"></div></div>
+    <div class="sp-named">
+      <span>--gap 8 (ink gap) · --gap-in 6 (within element)</span>
+    </div>
+    <div class="sp-named">
+      <span>stage 800×480 · header 72 · cols 484/314 · section label 36</span>
+      <span>stock row 93 (topline 23 + spark 55) · task row 62 · bar 10</span>
+      <span>edges 20 (time 24 · tasks 16) · topline cols 62/96</span>
+    </div>
+    <ul class="tok-rules">
+      <li><span><b>The 8 px ink gap is the master rhythm</b> — every *perceived* gap (rule→text, text→chart, chart→rule) measures 8 px. Line-boxes carry dead space above and below glyphs, so box padding is tuned optically (a stock card uses 2/4/7) until the visible gaps read 8.</span></li>
+      <li><span><b>Fixed composition, integer pixels.</b> 800×480 is pre-laid-out — every dimension is a named metric; nothing is scaled, responsive or fractional.</span></li>
+      <li><span><b>2 px is the minimum stroke</b>; 6 px is for within-element gaps (countdown stack, change glyph, due chip) — never between cards, where 8 px rules.</span></li>
+    </ul>
+  </div>
+
   <!-- 04 · editor -->
   <div class="sec-h"><span class="no">04</span><h2>Editor</h2><span class="rule"></span></div>
   <div class="mock">
@@ -256,10 +346,8 @@
     <span class="mono">apple</span> and <span class="mono">linear-app</span> design systems.
   </p>
 
-  <!-- 05 · design tokens -->
-  <div class="sec-h"><span class="no">05</span><h2>Design tokens — editor</h2><span class="rule"></span></div>
+  <div class="mode-h"><span class="sq"></span>Design tokens</div>
   <p class="tnote">
-    The dashboard is 1-bit and carries none of this; these rules govern the <b>editor</b>.
     Every color, size and gap in <span class="mono">editor.html</span> and
     <span class="mono">editor-dark.html</span> references a token defined in their
     <span class="mono">:root</span> — the two files share one component CSS and differ only
@@ -342,7 +430,6 @@
       <li><span>Labels are always <b>uppercase with +.10em tracking</b>: 13/800 for sections (in --fg-2), 11/800 for fields (in --mut).</span></li>
     </ul>
   </div>
-
   <div class="tok-block">
     <div class="tok-sub">Spacing &amp; shape — 4 px base</div>
     <div class="sp-row"><span class="lab">4</span><div class="bar" style="width:4px"></div></div>
@@ -372,8 +459,9 @@
     </ul>
   </div>
 
-  <!-- 06 · decisions -->
-  <div class="sec-h"><span class="no">06</span><h2>Decisions &amp; open questions</h2><span class="rule"></span></div>
+  <!-- 05 · decisions -->
+
+  <div class="sec-h"><span class="no">05</span><h2>Decisions &amp; open questions</h2><span class="rule"></span></div>
   <div class="grid">
     <div class="ccard">
       <div class="tag">D1 · LAYOUT</div>
