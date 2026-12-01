@@ -18,9 +18,9 @@ pipeline are intentionally out of scope until the proposal is settled.
 | Path | What |
 |---|---|
 | `ui_design/index.html` | **Start here.** Proposal hub: constraints, e-ink rules, all mockups embedded as live iframes (dashboard, editor light + dark), the design-token spec, decisions, open questions. |
-| `ui_design/concepts/ledger.html` | Dashboard mockup "Ledger". Exact 800×480, strictly `#000`/`#fff`, self-contained. |
-| `ui_design/concepts/studio.html` | Editor mockup "Studio" (light). Four phone screens: edit (content + capacity), settings, add stock, add task. |
-| `ui_design/concepts/studio-dark.html` | Dark mode of Studio — same four screens on a dark palette. The outer page stays light (so the phone bezel reads); only the screens are dark. **Shares studio.html's component CSS verbatim; only `:root` differs.** |
+| `ui_design/dashboard.html` | Dashboard mockup. Exact 800×480, strictly `#000`/`#fff`, self-contained. |
+| `ui_design/editor.html` | Editor mockup (light). Four phone screens: edit (content + capacity), settings, add stock, add task. |
+| `ui_design/editor-dark.html` | Dark mode of the editor — same four screens on a dark palette. The outer page stays light (so the phone bezel reads); only the screens are dark. **Shares editor.html's component CSS verbatim; only `:root` differs.** |
 | `ui_design/README.md` | Proposal summary. |
 
 Mockups are self-contained `.html` files — no build step, no bundler. Only external dependency:
@@ -59,7 +59,7 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
 
 ## Established design decisions
 
-**Dashboard (Ledger)**
+**Dashboard**
 - Layout: single full-bleed inverted header band (date | clock+timezone | market readout);
   stocks left, tasks right, on 2 px rules. Every header cell is optically centered (the 42 px
   clock line-box needs a bottom margin to center its ink).
@@ -76,7 +76,7 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
   the 45° stripe texture.
 - No footer, no market-open chip, no refresh-rate label: constants don't belong on the board.
 
-**Editor (Studio)**
+**Editor**
 - Screen 1: drag handles on every row; uniform card heights; section headers count against
   board capacity ("Stocks · 5 / 4", "Tasks · 5 / 6"); cards beyond capacity are greyed out
   with a **HIDDEN** tag (still editable). Two-tier list spacing: `--row-gap` 12 px within a
@@ -89,13 +89,13 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
   at 4/4.
 - Screen 4 (Add Task): title composer + due-date chips (No date / Today / Pick a date) +
   month calendar.
-- **Dark mode** (`studio-dark.html`): same four screens, dark palette — iOS-style graphite
+- **Dark mode** (`editor-dark.html`): same four screens, dark palette — iOS-style graphite
   surfaces, semi-transparent white hairlines, indigo accent, dark keyboard. Token references:
   open-design `apple` (graphite dark ladder) + `linear-app` (dark-first indigo).
-- **The board is the preview** — there is no on-phone preview screen. The web server and the
-  headless browser live on the same Pi, so a push is a local write + a refresh.
+- **No on-phone preview** — the board simply refreshes from whatever is pushed. The web server
+  and the headless browser live on the same Pi, so a push is a local write + a refresh.
 
-**Design tokens (editor)** — spec lives in `index.html` §05; the values live in each studio
+**Design tokens (editor)** — spec lives in `index.html` §05; the values live in each editor
 file's `:root`.
 - **One component CSS, two palettes.** Light and dark share every component rule; dark mode
   only overrides `:root`. If a rule needs to differ between modes, promote it to a token
@@ -115,8 +115,8 @@ file's `:root`.
   36 icon, 28 action, 40 keycap, 32 day, 44×26 toggle, 80/52 seg span) — fixed component
   metrics, not layout spacing.
 
-**Provenance**: the broadsheet "Post" exploration (now deleted) contributed two elements to
-Ledger: the previous-close dotted level + solid fill, and the boxed date chips.
+**Provenance**: the broadsheet exploration (now deleted) contributed two elements to the
+dashboard: the previous-close dotted level + solid fill, and the boxed date chips.
 
 ## Open question (only one)
 

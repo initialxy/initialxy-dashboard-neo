@@ -177,19 +177,19 @@
   </div>
 
   <!-- 03 · dashboard -->
-  <div class="sec-h"><span class="no">03</span><h2>Dashboard · "Ledger"</h2><span class="rule"></span></div>
+  <div class="sec-h"><span class="no">03</span><h2>Dashboard</h2><span class="rule"></span></div>
   <div class="mock">
     <div class="mhead">
       <span class="badge">DASHBOARD</span>
-      <h3>Ledger — the dashboard</h3>
+      <h3>The dashboard — 800×480, 1-bit</h3>
       <p>Inverted header band · full-height prev-close charts · striped empty slots</p>
-      <a href="concepts/ledger.html" target="_blank">open full ↗</a>
+      <a href="dashboard.html" target="_blank">open full ↗</a>
     </div>
-    <iframe src="concepts/ledger.html" style="height:596px" title="Ledger"></iframe>
+    <iframe src="dashboard.html" style="height:596px" title="Dashboard"></iframe>
   </div>
   <p class="mnote">
     Keeps the old dashboard's information architecture (clock + date top-left, stocks left, tasks
-    right) but turns it into a ledger: a single full-bleed inverted band carries the header, and
+    right) but flattens it: a single full-bleed inverted band carries the header, and
     every row sits on a 2 px rule. Each stock chart is <b>scaled to the full height of its
     card</b> — the y-range spans the price line <i>and</i> the previous-close level, so a prev-close
     far above or below the line becomes the top or bottom edge — and draws a <b>dotted
@@ -208,15 +208,15 @@
   </p>
 
   <!-- 04 · editor -->
-  <div class="sec-h"><span class="no">04</span><h2>Editor mode · "Studio"</h2><span class="rule"></span></div>
+  <div class="sec-h"><span class="no">04</span><h2>Editor</h2><span class="rule"></span></div>
   <div class="mock">
     <div class="mhead">
       <span class="badge">EDITOR · MOBILE</span>
-      <h3>Studio — edit on your phone; the board is the preview</h3>
+      <h3>Edit on your phone</h3>
       <p>Four screens: manage vs. capacity · settings &amp; push · add stock · add task</p>
-      <a href="concepts/studio.html" target="_blank">open full ↗</a>
+      <a href="editor.html" target="_blank">open full ↗</a>
     </div>
-    <iframe src="concepts/studio.html" style="height:1906px" title="Editor — Studio"></iframe>
+    <iframe src="editor.html" style="height:1906px" title="Editor"></iframe>
   </div>
   <p class="mnote">
     The edit-mode-is-a-corner-button pattern dies. Instead: a normal, comfortable phone app.
@@ -230,7 +230,7 @@
     (section headers, the last card and the bottom buttons all sit 20 px apart). Screen 2 is a
     plain <b>Settings</b> screen — clock format, the market-day bar toggle, the stock chart
     period (1D / 7D / 30D), and a single <b>“Push to Dashboard”</b> action. No on-phone
-    preview: the board is the preview, and it refreshes itself from whatever is pushed.
+    preview — the board simply refreshes from whatever is pushed.
   </p>
   <p class="mnote" style="margin-top:6px;">
     <b>Screen 3</b> is the add-stock flow: a live ticker search — query in a focused field,
@@ -243,14 +243,14 @@
   <div class="mock">
     <div class="mhead">
       <span class="badge">EDITOR · DARK</span>
-      <h3>Studio — dark mode</h3>
+      <h3>Dark mode</h3>
       <p>The same four screens on a graphite palette</p>
-      <a href="concepts/studio-dark.html" target="_blank">open full ↗</a>
+      <a href="editor-dark.html" target="_blank">open full ↗</a>
     </div>
-    <iframe src="concepts/studio-dark.html" style="height:1906px" title="Editor — Studio · Dark"></iframe>
+    <iframe src="editor-dark.html" style="height:1906px" title="Editor — Dark"></iframe>
   </div>
   <p class="mnote">
-    Dark mode of the same four screens (<span class="mono">studio-dark.html</span>): iOS-style
+    Dark mode of the same four screens (<span class="mono">editor-dark.html</span>): iOS-style
     graphite surfaces with semi-transparent white hairlines, white-on-dark type, the same
     indigo accent, and a dark keyboard. Tokens referenced from the open-design
     <span class="mono">apple</span> and <span class="mono">linear-app</span> design systems.
@@ -260,8 +260,8 @@
   <div class="sec-h"><span class="no">05</span><h2>Design tokens — editor</h2><span class="rule"></span></div>
   <p class="tnote">
     The dashboard is 1-bit and carries none of this; these rules govern the <b>editor</b>.
-    Every color, size and gap in <span class="mono">studio.html</span> and
-    <span class="mono">studio-dark.html</span> references a token defined in their
+    Every color, size and gap in <span class="mono">editor.html</span> and
+    <span class="mono">editor-dark.html</span> references a token defined in their
     <span class="mono">:root</span> — the two files share one component CSS and differ only
     in their palette. There are no arbitrary values.
   </p>
@@ -377,8 +377,8 @@
   <div class="grid">
     <div class="ccard">
       <div class="tag">D1 · LAYOUT</div>
-      <h3>Ledger, with Post's best ideas</h3>
-      <p>Ledger is the dashboard. The broadsheet “Post” exploration contributed two elements that now live in it: the previous-close level in stock charts — dotted line, with the gap to the price filled solid — and boxed date chips on tasks.</p>
+      <h3>Dense layout, with broadsheet borrowings</h3>
+      <p>The dashboard is the dense single-screen layout. The broadsheet exploration contributed two elements that now live in it: the previous-close level in stock charts — dotted line, with the gap to the price filled solid — and boxed date chips on tasks.</p>
     </div>
     <div class="ccard">
       <div class="tag">D2 · STATES</div>

@@ -8,11 +8,11 @@ Look-and-feel proposal (no technical design yet) for the spiritual successor of 
 | File | What |
 |---|---|
 | `index.html` | **Start here.** Proposal hub: constraints, e-ink design rules, all mockups embedded (dashboard, editor light + dark), the editor design-token spec, decisions & open questions. |
-| `concepts/ledger.html` | The dashboard. Mode: e-ink, exact 800×480, strictly black & white. Inverted header band, stock charts scaled to the full card height with the previous-close level (dotted line + solid fill to the price), 8 px optical spacing throughout, boxed due-date chips (overdue row inverts), session-progress bar under an “until market close” readout, striped texture for unused task slots. Capacity: 4 stocks / 6 tasks. |
-| `concepts/studio.html` | Editor mode, mobile (iPhone-class). Four screens: content editing with capacity counters (overflow cards greyed out); settings (clock format, market-day bar, chart period) + "Push to Dashboard"; add-stock ticker search (results with price/change, ADDED state, capacity warning); add-task composer (title, due-date chips, calendar). |
-| `concepts/studio-dark.html` | Dark mode of the editor — same four screens on a dark palette: graphite surfaces, white-on-dark type, indigo accent, dark keyboard. |
+| `dashboard.html` | The dashboard. Mode: e-ink, exact 800×480, strictly black & white. Inverted header band, stock charts scaled to the full card height with the previous-close level (dotted line + solid fill to the price), 8 px optical spacing throughout, boxed due-date chips (overdue row inverts), session-progress bar under an “until market close” readout, striped texture for unused task slots. Capacity: 4 stocks / 6 tasks. |
+| `editor.html` | Editor mode, mobile (iPhone-class). Four screens: content editing with capacity counters (overflow cards greyed out); settings (clock format, market-day bar, chart period) + "Push to Dashboard"; add-stock ticker search (results with price/change, ADDED state, capacity warning); add-task composer (title, due-date chips, calendar). |
+| `editor-dark.html` | Dark mode of the editor — same four screens on a dark palette: graphite surfaces, white-on-dark type, indigo accent, dark keyboard. |
 
-Both studio files share **one component CSS** — dark mode only overrides its `:root` palette. Every color, size and gap in them references the design tokens documented in `index.html` §05 (4 px spacing scale, Inter / Plex Mono type scale, semantic color groups, named control sizes).
+Both editor files share **one component CSS** — dark mode only overrides its `:root` palette. Every color, size and gap in them references the design tokens documented in `index.html` §05 (4 px spacing scale, Inter / Plex Mono type scale, semantic color groups, named control sizes).
 
 ## Constraints honored
 
@@ -22,7 +22,7 @@ Both studio files share **one component CSS** — dark mode only overrides its `
   on the dashboard mockups.
 - **Pi 3 lean mode**: the dashboard mockup is plain static HTML/CSS/SVG (one CDN font load), no
   JS frameworks, trivial DOM — the render target is a browser used as a printer.
-- **Unrestricted editor**: the Studio mockup uses full color, radius, shadow and modern
+- **Unrestricted editor**: the editor mockup uses full color, radius, shadow and modern
   mobile UX patterns.
 
 ## External deps (CDN only)
