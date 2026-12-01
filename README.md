@@ -8,6 +8,7 @@ phone.
 
 | Path | What |
 |---|---|
+| [`AGENTS.md`](AGENTS.md) | Context for AI coding agents: constraints, design rules, established decisions, working agreements. |
 | [`ui_design/`](ui_design/) | **Frontend look-&-feel proposal** — start with [`ui_design/index.html`](ui_design/index.html). |
 
 Technical design (data, push protocol, rendering pipeline) follows once the proposal is settled.
