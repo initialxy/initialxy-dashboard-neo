@@ -17,8 +17,7 @@ palette. Every color, size and gap in them references the design tokens document
 `index.html` §04 (Editor → Design tokens): 4 px spacing scale, Inter / Plex Mono type
 scale, semantic color groups, named control sizes.
 
-`dashboard.html` has its own token set, small by design: two inks, a 9-step type scale (same
-faces), the 8 px ink-gap rhythm, and named 800×480 composition metrics — also documented in
+`dashboard.html` has its own token set, small by design: two inks, a 6-step type scale with a 12 px floor (same faces), the 8 px ink-gap rhythm, and named 800×480 composition metrics — also documented in
 §03 (Dashboard → Design tokens).
 
 ## Constraints honored
@@ -27,8 +26,8 @@ faces), the 8 px ink-gap rhythm, and named 800×480 composition metrics — also
   radius or shadow. "Grey" empty space is a 45° black/white stripe texture, which is still 1-bit.
 - **60 s refresh**: every composition is a static full-screen layout; zero animation anywhere
   on the dashboard mockups.
-- **Pi 3 lean mode**: the dashboard mockup is plain static HTML/CSS/SVG (one CDN font load), no
-  JS frameworks, trivial DOM — the render target is a browser used as a printer.
+- **Pi 3 lean mode**: the dashboard mockup is plain static HTML/CSS/SVG with zero JavaScript
+  (one CDN font load), trivial DOM — the render target is a browser used as a printer.
 - **Unrestricted editor**: the editor mockup uses full color, radius, shadow and modern
   mobile UX patterns.
 

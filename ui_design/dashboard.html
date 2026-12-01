@@ -23,12 +23,12 @@
     --stripe-ink:4px;    /* empty-slot stripes — 4 ink + 8 paper (12 px period, */
     --stripe-paper:8px;  /* lighter than a 50/50 weave) */
 
-    /* — type: Inter for text, IBM Plex Mono for every number — */
+    /* — type: Inter for text, IBM Plex Mono for every number; 12 px minimum — */
     --font-ui:Inter, system-ui, sans-serif;
     --font-mono:'IBM Plex Mono', ui-monospace, monospace;
-    --t-glyph:9px;  --t-micro:10px;  --t-caption:11px;  --t-text:14px;
-    --t-label:12px; --t-head:15px;   --t-ticker:17px;   --t-price:19px;  --t-clock:42px;
-    --w-done:500;   --w-data:600;    --w-mono-lbl:700;  --w-display:800;
+    --t-label:12px; --t-text:14px;   --t-head:15px;    --t-ticker:17px;
+    --t-price:19px; --t-clock:42px;
+    --w-data:600;   --w-mono-lbl:700;  --w-display:800;
 
     /* — rhythm — */
     --gap:8px;      /* the 8 px ink gap: the master rhythm (perceived, not box) */
@@ -74,13 +74,13 @@
   .band .cell{ display:flex; flex-direction:column; justify-content:center; }
   .date{ width:var(--w-date); padding-left:var(--edge); border-right:var(--rule) solid var(--paper); }
   .date .dow{ font-size:var(--t-head); font-weight:var(--w-display); letter-spacing:.18em; }
-  .date .yr{ font-size:var(--t-caption); font-weight:var(--w-data); letter-spacing:.30em; margin-top:2px; margin-bottom:2px; }
+  .date .yr{ font-size:var(--t-label); font-weight:var(--w-data); letter-spacing:.30em; margin-top:2px; margin-bottom:2px; }
   .time{ flex:1; padding-left:var(--edge-time); }
-  .time .clock{ font-size:var(--t-clock); font-weight:var(--w-data); letter-spacing:-.01em; line-height:1; }
+  .time .clock{ font-family:var(--font-mono); font-size:var(--t-clock); font-weight:var(--w-data); letter-spacing:-.01em; line-height:1; }
   /* ink-centering: the 42px clock line-box holds ~10px of dead descent space below
      the digits, so the group needs a 4px bottom margin to optically center in the
      72px band; margin-top 2 keeps clock→timezone at ~11px like the sibling cells */
-  .time .sub{ font-size:var(--t-micro); font-weight:var(--w-data); letter-spacing:.28em; margin-top:2px; margin-bottom:4px; opacity:1; }
+  .time .sub{ font-size:var(--t-label); font-weight:var(--w-data); letter-spacing:.18em; margin-top:2px; margin-bottom:4px; opacity:1; }
   .band .cell.mkt{ width:var(--w-mkt); flex-direction:column; justify-content:center; align-items:flex-end; padding-right:var(--edge); }
   .mkt .mk{ display:flex; flex-direction:column; gap:var(--gap-in); width:max-content; margin-bottom:3px; /* optical */ }
   .mkt .lbl{ font-family:var(--font-mono); font-size:var(--t-text); font-weight:var(--w-mono-lbl); letter-spacing:.10em; white-space:nowrap; }
@@ -99,7 +99,7 @@
     font-size:var(--t-label); font-weight:var(--w-display); letter-spacing:.30em;
   }
   .seclabel .sq{ width:var(--gap); height:var(--gap); background:var(--ink); }
-  .seclabel .count{ margin-left:auto; font-family:var(--font-mono); font-weight:var(--w-data); font-size:var(--t-caption); letter-spacing:.1em; }
+  .seclabel .count{ margin-left:auto; font-family:var(--font-mono); font-weight:var(--w-data); font-size:var(--t-label); letter-spacing:.1em; }
   .col .seclabel{ padding:0 var(--edge); }
 
   /* stock rows */
@@ -135,20 +135,12 @@
   .task .txt{ font-size:var(--t-text); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
     overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .task .due{
-    font-family:var(--font-mono); font-size:var(--t-micro); font-weight:var(--w-mono-lbl); letter-spacing:.08em;
+    font-family:var(--font-mono); font-size:var(--t-label); font-weight:var(--w-mono-lbl); letter-spacing:.08em;
     border:var(--rule) solid var(--ink); padding:3px var(--gap-in); white-space:nowrap;
   }
   .task.today .due{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .task.overdue{ background:var(--ink); color:var(--paper); }
   .task.overdue .due{ background:var(--paper); color:var(--ink); border-color:var(--paper); }
-  .task.done{ }
-  .task.done .txt{ font-weight:500; }
-  .task.done .txt::before{ content:"■ "; font-size:var(--t-glyph); vertical-align:2px; }
-
-
-  .bare .chrome{ display:none; }
-  .bare{ background:#fff; }
-  .bare .stage{ margin:0; }
 </style>
 </head>
 <body>
@@ -158,8 +150,8 @@
   <p>Inverted bands, dense grid, inversion as the only "color". Built for glance-reading from across the room.</p>
 </div>
 
-<div id="stageWrap">
-<div class="stage" id="stage">
+<div>
+<div class="stage">
 
   <!-- HEADER -->
   <div class="band header">
@@ -276,20 +268,5 @@
 
 </div>
 </div>
-
-<script>
-  // #bare = embed inside another page (e.g. the iframes in this proposal)
-  if (location.hash === '#bare') {
-    document.body.classList.add('bare');
-    const s = document.documentElement.clientWidth / 800;
-    document.getElementById('stage').style.transform = 'scale(' + s + ')';
-    document.getElementById('stageWrap').style.height = (480 * s) + 'px';
-    window.addEventListener('resize', () => {
-      const s2 = document.documentElement.clientWidth / 800;
-      document.getElementById('stage').style.transform = 'scale(' + s2 + ')';
-      document.getElementById('stageWrap').style.height = (480 * s2) + 'px';
-    });
-  }
-</script>
 </body>
 </html>

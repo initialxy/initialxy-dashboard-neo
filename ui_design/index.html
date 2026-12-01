@@ -15,7 +15,7 @@
   *{ margin:0; padding:0; box-sizing:border-box; }
   :root{
     --bg:#faf9f6; --fg:#16130e; --fg2:#57534a; --mut:#8a857a;
-    --line:#e2ded4; --card:#fff; --accent:#16130e; --blue:#3555ff;
+    --line:#e2ded4; --card:#fff; --blue:#3555ff;
   }
   body{ background:var(--bg); color:var(--fg); font-family:Inter,system-ui,sans-serif; }
   .mono{ font-family:'IBM Plex Mono',monospace; }
@@ -107,6 +107,7 @@
   .tok-sub{ font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--blue); margin-bottom:10px; }
   .type-row{ display:flex; align-items:baseline; gap:14px; padding:6px 0; border-bottom:1px solid var(--line); }
   .type-row:last-of-type{ border-bottom:none; }
+  .type-row:last-of-type + .tok-rules{ margin-top:0; padding-top:6px; }
   .type-row .sz{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--mut); width:72px; flex:none; }
   .type-row .spec{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .type-row .use{ font-size:11px; color:var(--mut); flex:none; width:180px; text-align:right; }
@@ -173,8 +174,8 @@
       <li><span><b>Emphasis = inversion.</b> Black-on-white ↔ white-on-black, plus weight and size. That replaces the "color" the old design had for states.</span></li>
       <li><span><b>Whole fills beat soft fills.</b> A solid black area under a sparkline renders perfectly; a 30% fill becomes grey mud.</span></li>
       <li><span><b>Texture, not grey.</b> Empty space is a 45° black/white stripe pattern — pure 1-bit, reads as a neutral textured field from across the room.</span></li>
-      <li><span><b>Status with shapes.</b> ▲▼ triangles, filled/empty squares, dashed baselines — glyphs with solid ink, no anti-aliased gradients.</span></li>
-      <li><span><b>≥ 11 px type, no italics.</b> Italic anti-aliasing is the worst case for dithering; small text loses its strokes entirely.</span></li>
+      <li><span><b>Status with shapes.</b> ▲▼ triangles, the ■ section marker, dashed baselines — glyphs with solid ink, no anti-aliased gradients.</span></li>
+      <li><span><b>≥ 12 px type, no italics.</b> Italic anti-aliasing is the worst case for dithering; small text loses its strokes entirely. There is no micro step — the floor is 12 px.</span></li>
       <li><span><b>Integer pixels, 8 px grid.</b> Nothing half-pixel. The composition is pre-laid-out; the browser is a printer, not a layout engine.</span></li>
       <li><span><b>Optical, not box.</b> Line boxes carry dead space above and below the glyphs, so equal box padding reads as unequal ink gaps. Padding is tuned until the visible gaps measure even — an 8 px ink gap everywhere on the board.</span></li>
     </ul>
@@ -201,7 +202,7 @@
     day's move reads as a shape, not a second line to compare. Every visible gap in a card
     (rule → ticker, ticker → chart, chart → rule) is <b>optically set to 8 px</b>. The header
     right carries the <b>session-progress bar under a large “0:08 UNTIL MARKET CLOSE”
-    readout</b>, right-aligned to the 20 px inset used everywhere else — and when
+    readout</b>, right-aligned to the default 20 px inset — and when
     the market is closed, both the readout and the bar collapse into a single <b>MARKET
     CLOSED</b> line; task chips show
     the <b>actual due date in a box</b> — overdue inverts the whole row, due today inverts just the
@@ -261,20 +262,19 @@
 
   <div class="tok-block">
     <div class="tok-sub">Type — Inter · IBM Plex Mono</div>
-    <div class="type-row"><span class="sz">42 / 600</span><span class="spec" style="font-size:42px;font-weight:600;font-family:'IBM Plex Mono',monospace;line-height:1;">15:52</span><span class="use">clock — Plex Mono</span></div>
-    <div class="type-row"><span class="sz">19 / 600</span><span class="spec" style="font-size:19px;font-weight:600;font-family:'IBM Plex Mono',monospace;">435.62&nbsp;&nbsp;▲ 2.22%</span><span class="use">price · change — Plex Mono</span></div>
+    <div class="type-row"><span class="sz">42 / 600</span><span class="spec" style="font-size:42px;font-weight:600;font-family:'IBM Plex Mono',monospace;line-height:1;">15:52</span><span class="use">clock</span></div>
+    <div class="type-row"><span class="sz">19 / 600</span><span class="spec" style="font-size:19px;font-weight:600;font-family:'IBM Plex Mono',monospace;">435.62&nbsp;&nbsp;▲ 2.22%</span><span class="use">price · change</span></div>
     <div class="type-row"><span class="sz">17 / 800</span><span class="spec" style="font-size:17px;font-weight:800;letter-spacing:.04em;">SPY</span><span class="use">ticker symbols</span></div>
     <div class="type-row"><span class="sz">15 / 800</span><span class="spec" style="font-size:15px;font-weight:800;letter-spacing:.18em;">TUE MAR 24</span><span class="use">day · date</span></div>
-    <div class="type-row"><span class="sz">14 / 700</span><span class="spec" style="font-size:14px;font-weight:700;font-family:'IBM Plex Mono',monospace;letter-spacing:.1em;">0:08 UNTIL MARKET CLOSE</span><span class="use">market label — Plex Mono</span></div>
+    <div class="type-row"><span class="sz">14 / 700</span><span class="spec" style="font-size:14px;font-weight:700;font-family:'IBM Plex Mono',monospace;letter-spacing:.1em;">0:08 UNTIL MARKET CLOSE</span><span class="use">market label</span></div>
     <div class="type-row"><span class="sz">14 / 600</span><span class="spec" style="font-size:14px;font-weight:600;">Watch fed's rate hike</span><span class="use">task text</span></div>
     <div class="type-row"><span class="sz">12 / 800</span><span class="spec" style="font-size:12px;font-weight:800;letter-spacing:.3em;">STOCKS</span><span class="use">section labels, +.3em</span></div>
-    <div class="type-row"><span class="sz">11 / 600</span><span class="spec" style="font-size:11px;font-weight:600;letter-spacing:.3em;">2 0 2 5</span><span class="use">year · counters</span></div>
-    <div class="type-row"><span class="sz">10 / 600</span><span class="spec" style="font-size:10px;font-weight:600;letter-spacing:.28em;">AMERICA / NEW YORK</span><span class="use">micro labels only (timezone · due chips)</span></div>
-    <div class="type-row"><span class="sz">9 / 500</span><span class="spec" style="font-size:9px;font-weight:500;">■</span><span class="use">done glyph — a symbol, not text</span></div>
+    <div class="type-row"><span class="sz">12 / 600</span><span class="spec" style="font-size:12px;font-weight:600;letter-spacing:.3em;">2 0 2 5</span><span class="use">year · timezone · counters</span></div>
+    <div class="type-row"><span class="sz">12 / 700</span><span class="spec" style="font-size:12px;font-weight:700;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;">MAR 16</span><span class="use">due chips</span></div>
     <ul class="tok-rules">
       <li><span>Same two faces as the editor: <b>Inter</b> for text, <b>IBM Plex Mono for every number</b> — clock, prices, changes, dates, counts — so the 42 px clock ticks without shifting.</span></li>
-      <li><span>Weights by role: <b>600 data · 700 mono labels · 800 display</b> (tickers, day, section labels); <b>500</b> appears only on done rows. No italics, ever.</span></li>
-      <li><span><b>Reading type is ≥ 11 px.</b> The 10 px micro step is reserved for wide-tracked micro labels (timezone, due chips); the 9 px step is the done ■ glyph, not text.</span></li>
+      <li><span>Weights by role: <b>600 data · 700 mono labels · 800 display</b> (tickers, day, section labels). No italics, ever.</span></li>
+      <li><span><b>12 px is the floor.</b> Nothing on the board is smaller — the micro labels (year, timezone, due chips) ride the same 12 px step as everything else.</span></li>
     </ul>
   </div>
 
@@ -311,8 +311,8 @@
   <p class="mnote">
     The edit-mode-is-a-corner-button pattern dies. Instead: a normal, comfortable phone app.
     Screen 1 manages stocks and tasks: <b>drag handles on the left edge of every row</b>, and the
-    same right-hand slot for every row type — a red ✕ deletes a stock, a green ✓ finishes a task
-    (which is functionally the same). Section headers count <b>against board capacity — “Stocks ·
+    same right-hand slot for every row type: a red ✕ deletes the stock or the task — tasks have
+    no done state, a finished one is simply removed. Section headers count <b>against board capacity — “Stocks ·
     5 / 4”, “Tasks · 5 / 6”</b> — and any card beyond capacity is <b>greyed out with a
     “HIDDEN” tag</b> (still editable, just not rendered on the board). Due dates are boxed
     pills showing the real date; stock and task cards share one fixed height so the list reads as

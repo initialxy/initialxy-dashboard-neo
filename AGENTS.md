@@ -50,9 +50,9 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
 5. **Whole fills beat soft fills.** A 30% fill becomes grey mud.
 6. **Texture, not grey.** Empty space is a 45° black/white stripe pattern (4 px ink + 8 px
    paper) — pure 1-bit, reads as a neutral field at distance.
-7. **Status with shapes.** ▲▼ triangles, filled/empty squares, dashed baselines.
-8. **≥ 11 px reading type, no italics.** 10 px is reserved for wide-tracked micro labels
-   (timezone, due chips); the 9 px step is the done ■ glyph — a symbol, not text.
+7. **Status with shapes.** ▲▼ triangles, the ■ section marker, dashed baselines.
+8. **≥ 12 px type, no italics.** There is no micro step — the floor is 12 px; small text
+   loses its strokes entirely under dithering.
 9. **Integer pixels, 8 px grid.** Nothing half-pixel; the composition is pre-laid-out.
 10. **Optical, not box.** Text line-boxes carry dead space above/below the glyphs, so equal box
     padding reads as unequal gaps. Padding is tuned until *visible ink gaps* measure even — the
@@ -73,6 +73,8 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
   is closed, readout + bar collapse into a single **MARKET CLOSED** line.
 - Task chips: the **actual due date in a box** (not adjectives). Overdue inverts the whole row;
   due today inverts just the chip.
+- Tasks have **no done state** — a finished task is simply removed; nothing is checked off,
+  struck through or archived on the board.
 - Capacity: hard **4 stocks / 6 tasks** (the board can't scroll). Unused task slots fill with
   the 45° stripe texture.
 - No footer, no market-open chip, no refresh-rate label: constants don't belong on the board.
@@ -81,8 +83,8 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
 - Screen 1: drag handles on every row; uniform card heights; section headers count against
   board capacity ("Stocks · 5 / 4", "Tasks · 5 / 6"); cards beyond capacity are greyed out
   with a **HIDDEN** tag (still editable). Two-tier list spacing: `--row-gap` 12 px within a
-  group, `--group-gap` 20 px between groups (section headers, last card → buttons, buttons →
-  screen bottom all at 20 px).
+  group, `--group-gap` 20 px between groups (section headers and the last card → buttons
+  gap).
 - Screen 2 (Settings): clock format (24h/12h), market-day bar toggle, chart period
   (1D / 7D / 30D, default 30D), and a single **Push to Dashboard** action.
 - Screen 3 (Add Stock): live ticker search — query field, results with name/price/day change,
@@ -110,22 +112,21 @@ file's `:root`. The dashboard carries its own separate, much smaller token set (
 - **Type**: Inter for UI, IBM Plex Mono for every live number (prices, changes, dates,
   counters, calendar days). Scale 10/11/13/14/15/16/17/22; weights 500/600/700/800 (mono
   never above 600). Labels: uppercase, +.10em tracking.
-- **Spacing**: 4 px scale (4·8·12·16·20·24·32·40·48·64, named jumps at 96). Named layout
+- **Spacing**: 4 px scale (4·8·12·16·20·24·32·40·64, named jumps at 96). Named layout
   constants: `--edge` 16, `--row-gap` 12, `--group-gap` 20, `--row-h` 84, `--clear-bot` 96.
   1–2 px only for hairlines/optical tuning.
-- **Shape & controls**: radius 6/12/16/18/full; control sizes are named tokens (48 button,
-  36 icon, 28 action, 40 keycap, 32 day, 44×26 toggle, 80/52 seg span) — fixed component
-  metrics, not layout spacing.
+- **Shape & controls**: radius 6/12/16/18/full; control sizes are fixed component metrics,
+  not layout spacing (48/36/28 tap, 40 keycap, 32 day, 44×26 toggle, 80/52 seg span); tap
+  targets and seg spans are named tokens.
 
 **Design tokens (dashboard)** — spec lives in `index.html` §03 (Dashboard → Design tokens);
 values
 in `dashboard.html`'s `:root`. Two ink tokens (`--ink`/`--paper`) — the host frame around the
 stage is presentation, not design tokens. Strokes: `--rule` 2 px (every line), `--dash` 1 5
 (prev-close), `--stripe-ink/--stripe-paper` 4/8 px (empty-slot fill, 12 px period).
-Type: nine steps (9 glyph · 10 micro ·
-11 caption · 12 label · 14 text · 15 head · 17 ticker · 19 price · 42 clock), weights
-500 done · 600 data · 700 mono labels · 800 display; same faces as the editor (Inter + Plex
-Mono for every number). Rhythm: `--gap` 8 px ink gap (master, perceived not box),
+Type: six steps (12 · 14 · 15 · 17 · 19 · 42), 12 px floor; weights
+600 data · 700 mono labels · 800 display; same faces as the editor (Inter + Plex Mono for
+every number). Rhythm: `--gap` 8 px ink gap (master, perceived not box),
 `--gap-in` 6 px within-element. All 800×480 dimensions are named composition metrics
 (header 72 · columns 484/314 · rows 93/62 · edges 20/24/16) — fixed layout, no scale.
 

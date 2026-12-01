@@ -48,7 +48,7 @@
     --ls-label:.10em;
     /* — spacing (4 px scale) — */
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px;
-    --sp-6:24px; --sp-8:32px; --sp-10:40px; --sp-12:48px; --sp-16:64px; --sp-24:96px;
+    --sp-6:24px; --sp-8:32px; --sp-10:40px; --sp-16:64px; --sp-24:96px;
     --edge:var(--sp-4);      /* screen horizontal margin          */
     --row-gap:var(--sp-3);   /* between cards in one group        */
     --group-gap:var(--sp-5); /* between sections                  */
@@ -119,7 +119,7 @@
     font-size:var(--t-body); font-weight:var(--w-display); letter-spacing:var(--ls-label);
     text-transform:uppercase; color:var(--fg-2);
   }
-  .sec h2 .cap{ color:var(--mut); font-weight:var(--w-title); }
+  .sec h2 .cap{ color:var(--mut); font-weight:var(--w-strong); font-family:var(--font-mono); }
   .sec .add{ font-size:var(--t-body); font-weight:var(--w-title); color:var(--accent); cursor:pointer; }
   /* card beyond board capacity: still editable, just not rendered on the board */
   .card.off{ opacity:.45; filter:grayscale(1); }
@@ -164,12 +164,6 @@
     padding:var(--sp-3) var(--sp-4); margin-bottom:var(--row-gap); height:var(--row-h);
     display:grid; grid-template-columns:var(--sp-5) 1fr auto var(--tap-sm); gap:var(--sp-2); align-items:center;
   }
-  .done{
-    width:var(--tap-sm); height:var(--tap-sm); border-radius:50%; background:var(--up-soft);
-    color:var(--up); display:flex; align-items:center; justify-content:center;
-    font-size:var(--t-body); font-weight:var(--w-display); cursor:pointer; flex:none;
-  }
-  .done:active{ transform:scale(.9); }
   .trow .txt{ font-size:var(--t-title); font-weight:var(--w-body); line-height:1.3; }
   .trow.overdue .txt{ color:var(--down); }
   .trow .txt small{ display:block; font-size:var(--t-caption); color:var(--mut); margin-top:2px; font-weight:var(--w-body); }
@@ -415,35 +409,35 @@
           <span class="grip">⋮⋮</span>
           <span class="txt">Watch fed's rate hike</span>
           <span class="dpill overdue">MAR 16</span>
-          <span class="done">✓</span>
+          <span class="del">×</span>
         </div>
 
         <div class="trow">
           <span class="grip">⋮⋮</span>
           <span class="txt">Clean up room. Dude it's a whole month</span>
           <span class="dpill today">MAR 24</span>
-          <span class="done">✓</span>
+          <span class="del">×</span>
         </div>
 
         <div class="trow">
           <span class="grip">⋮⋮</span>
           <span class="txt">Learn Rust probably</span>
           <span class="dpill">—</span>
-          <span class="done">✓</span>
+          <span class="del">×</span>
         </div>
 
         <div class="trow">
           <span class="grip">⋮⋮</span>
           <span class="txt">Scan and backup documents</span>
           <span class="dpill">—</span>
-          <span class="done">✓</span>
+          <span class="del">×</span>
         </div>
 
         <div class="trow">
           <span class="grip">⋮⋮</span>
           <span class="txt">Do taxes</span>
           <span class="dpill">APR 15</span>
-          <span class="done">✓</span>
+          <span class="del">×</span>
         </div>
       </div>
 
