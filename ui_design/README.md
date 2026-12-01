@@ -1,0 +1,29 @@
+# initialxy-dashboard-neo — frontend design proposal
+
+Look-and-feel proposal (no technical design yet) for the spiritual successor of the original
+`initialxy-dashboard`: Raspberry Pi 7.5″ e-ink dashboard (800×480, 1-bit, full refresh every 60 s).
+
+## Files
+
+| File | What |
+|---|---|
+| `index.html` | **Start here.** Proposal hub: constraints, e-ink design rules, all mockups embedded, recommendation & open questions. |
+| `concepts/ledger.html` | The dashboard. Mode: e-ink, exact 800×480, strictly black & white. Inverted header band, stock charts scaled to the full card height with the previous-close level (dotted line + solid fill to the price), 8 px optical spacing throughout, boxed due-date chips (overdue row inverts), session-progress bar under an “until market close” readout, striped texture for unused task slots. Capacity: 4 stocks / 6 tasks. |
+| `concepts/studio.html` | Editor mode, mobile (iPhone-class). Two screens: content editing with capacity counters (overflow cards greyed out) + settings (clock format, market-day bar, chart period) and "Push to Dashboard". |
+
+## Constraints honored
+
+- **1-bit display**: the dashboard mockup uses only `#000`/`#fff` — no grey, opacity, gradient,
+  radius or shadow. "Grey" empty space is a 45° black/white stripe texture, which is still 1-bit.
+- **60 s refresh**: every composition is a static full-screen layout; zero animation anywhere
+  on the dashboard mockups.
+- **Pi 3 lean mode**: the dashboard mockup is plain static HTML/CSS/SVG (one CDN font load), no
+  JS frameworks, trivial DOM — the render target is a browser used as a printer.
+- **Unrestricted editor**: the Studio mockup uses full color, radius, shadow and modern
+  mobile UX patterns.
+
+## External deps (CDN only)
+
+- Google Fonts: Inter, IBM Plex Mono
+
+Open each file directly in a browser; no build step.

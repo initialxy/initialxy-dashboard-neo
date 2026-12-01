@@ -1,0 +1,240 @@
+<!doctype html>
+<!--
+  initialxy-dashboard-neo · FRONTEND DESIGN PROPOSAL
+  Hub page: constraints, e-ink rules, and the two mockups (dashboard, editor).
+  Mockups are live iframes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>initialxy-dashboard-neo · Design Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#faf9f6; --fg:#16130e; --fg2:#57534a; --mut:#8a857a;
+    --line:#e2ded4; --card:#fff; --accent:#16130e; --blue:#3555ff;
+  }
+  body{ background:var(--bg); color:var(--fg); font-family:Inter,system-ui,sans-serif; }
+  .mono{ font-family:'IBM Plex Mono',monospace; }
+  .wrap{ max-width:980px; margin:0 auto; padding:56px 24px 96px; }
+
+  /* hero */
+  .kicker{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:11px; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--fg2); border:1.5px solid var(--fg); border-radius:999px; padding:7px 14px;
+  }
+  h1{ font-size:44px; font-weight:900; letter-spacing:-.03em; line-height:1.05; margin:20px 0 12px; max-width:720px; }
+  h1 .neo{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:.55em; vertical-align:.5em;
+    border:2px solid var(--fg); padding:2px 8px; border-radius:6px; }
+  .lede{ font-size:16px; line-height:1.6; color:var(--fg2); }
+
+  /* section headings */
+  .sec-h{
+    display:flex; align-items:baseline; gap:12px; margin:64px 0 20px;
+  }
+  .sec-h .no{ font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; color:var(--blue); }
+  .sec-h h2{ font-size:24px; font-weight:800; letter-spacing:-.02em; }
+  .sec-h .rule{ flex:1; height:2px; background:var(--fg); opacity:.12; }
+
+  /* constraint cards */
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
+  .ccard{
+    background:var(--card); border:1.5px solid var(--fg); border-radius:14px; padding:18px;
+  }
+  .ccard .tag{ font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; letter-spacing:.12em; color:var(--blue); }
+  .ccard h3{ font-size:15px; font-weight:800; margin:8px 0 6px; }
+  .ccard p{ font-size:13px; line-height:1.55; color:var(--fg2); }
+
+  /* e-ink rules */
+  .rules{ background:#000; color:#fff; border-radius:16px; padding:26px 28px; }
+  .rules h3{ font-size:12px; font-weight:800; letter-spacing:.26em; text-transform:uppercase; margin-bottom:18px; display:flex; gap:10px; align-items:center; }
+  .rules h3 i{ width:10px; height:10px; background:#fff; display:inline-block; }
+  .rules ul{ list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; }
+  .rules li{ font-size:13.5px; line-height:1.5; color:#d6d3cc; display:flex; gap:10px; }
+  .rules li::before{ content:"■"; color:#fff; font-size:9px; margin-top:4px; flex:none; }
+  .rules li b{ color:#fff; font-weight:700; }
+  @media (max-width:640px){ .rules ul{ grid-template-columns:1fr; } }
+
+  /* mockup frames */
+  .mock{
+    border:1.5px solid var(--fg); border-radius:16px; overflow:hidden; background:#dfe3e8;
+  }
+  .mock .mhead{
+    display:flex; align-items:center; gap:12px; padding:12px 18px; background:var(--card);
+    border-bottom:1.5px solid var(--fg);
+  }
+  .mock .mhead .badge{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700;
+    background:var(--fg); color:var(--bg); padding:4px 9px; border-radius:6px; letter-spacing:.08em;
+  }
+  .mock .mhead h3{ font-size:16px; font-weight:800; }
+  .mock .mhead p{ font-size:12.5px; color:var(--fg2); flex:1; }
+  .mock .mhead a{ font-size:12px; font-weight:700; color:var(--blue); text-decoration:none; white-space:nowrap; }
+  .mock iframe{ display:block; width:100%; border:0; background:#dfe3e8; }
+  .mnote{ font-size:12.5px; color:var(--fg2); line-height:1.6; margin-top:10px; }
+
+  /* comparison table */
+  table{ width:100%; border-collapse:collapse; background:var(--card); border:1.5px solid var(--fg); border-radius:14px; overflow:hidden; }
+  th,td{ text-align:left; font-size:13px; padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; background:#f1efe9; }
+  td:first-child{ font-weight:700; width:130px; }
+  tr:last-child td{ border-bottom:none; }
+
+  footer{ margin-top:72px; padding-top:20px; border-top:2px solid var(--fg); display:flex; justify-content:space-between; font-size:11px; color:var(--mut); letter-spacing:.1em; text-transform:uppercase; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">◼ design proposal · look &amp; feel only</div>
+  <h1>initialxy-dashboard <span class="neo">neo</span></h1>
+  <p class="lede">
+    A spiritual successor to the original <span class="mono">initialxy-dashboard</span>: time,
+    stocks and tasks on an always-on 800×480 binary e-ink screen, configured from your phone.
+    Two products, one source of truth: a <b>dashboard</b> that is lean enough for a Pi 3, and
+    an <b>editor</b> that is as comfortable as any modern iOS app.
+  </p>
+
+  <!-- 01 · constraints -->
+  <div class="sec-h"><span class="no">01</span><h2>Hard constraints</h2><span class="rule"></span></div>
+  <div class="grid">
+    <div class="ccard">
+      <div class="tag">C1 · DISPLAY</div>
+      <h3>800×480, pure 1-bit</h3>
+      <p>Waveshare 7.5″ mono e-ink. Every pixel is on or off; the controller dithers anything in between. Design only with #000 and #fff and it survives.</p>
+    </div>
+    <div class="ccard">
+      <div class="tag">C2 · REFRESH</div>
+      <h3>Once per minute</h3>
+      <p>One full-screen repaint per 60 s. No animation, no hover, no scroll. The whole board is a single static composition — like a printed page that reprints itself.</p>
+    </div>
+    <div class="ccard">
+      <div class="tag">C3 · RUNTIME</div>
+      <h3>Pi 3, lean mode</h3>
+      <p>Headless Chromium on a quad-core A53 with very little headroom — kept for flexibility, so the page itself stays as lean as possible: static HTML/CSS, one data fetch, no frameworks at render time, minimal DOM, no client-side "smart" layout. The web server lives on the same box, so a push is just a local write followed by telling the browser to refresh.</p>
+    </div>
+    <div class="ccard">
+      <div class="tag">C4 · EDITOR</div>
+      <h3>Phone, no limits</h3>
+      <p>The editor runs on a modern iPhone-class device. Full color, radius, shadow, motion and inputs are all allowed — the old app's edit-mode-in-a-corner approach disappears.</p>
+    </div>
+  </div>
+
+  <!-- 02 · rules -->
+  <div class="sec-h"><span class="no">02</span><h2>E-ink design rules (dashboard mode)</h2><span class="rule"></span></div>
+  <div class="rules">
+    <h3><i></i>What 1-bit + dithering demands</h3>
+    <ul>
+      <li><span><b>Two inks only.</b> No greys, no opacity, no gradients, no box-shadows — all of them arrive as dither noise.</span></li>
+      <li><span><b>Sharp corners.</b> Border-radius anti-aliases into speckle; the board has no radius. The editor does.</span></li>
+      <li><span><b>Strokes ≥ 2 px.</b> 1 px only where pixel-aligned. Thin lines read as broken lines after dithering.</span></li>
+      <li><span><b>Emphasis = inversion.</b> Black-on-white ↔ white-on-black, plus weight and size. That replaces the "color" the old design had for states.</span></li>
+      <li><span><b>Whole fills beat soft fills.</b> A solid black area under a sparkline renders perfectly; a 30% fill becomes grey mud.</span></li>
+      <li><span><b>Texture, not grey.</b> Empty space is a 45° black/white stripe pattern — pure 1-bit, reads as a neutral textured field from across the room.</span></li>
+      <li><span><b>Status with shapes.</b> ▲▼ triangles, filled/empty squares, dashed baselines — glyphs with solid ink, no anti-aliased gradients.</span></li>
+      <li><span><b>≥ 11 px type, no italics.</b> Italic anti-aliasing is the worst case for dithering; small text loses its strokes entirely.</span></li>
+      <li><span><b>Integer pixels, 8 px grid.</b> Nothing half-pixel. The composition is pre-laid-out; the browser is a printer, not a layout engine.</span></li>
+      <li><span><b>Optical, not box.</b> Line boxes carry dead space above and below the glyphs, so equal box padding reads as unequal ink gaps. Padding is tuned until the visible gaps measure even — an 8 px ink gap everywhere on the board.</span></li>
+    </ul>
+  </div>
+
+  <!-- 03 · dashboard -->
+  <div class="sec-h"><span class="no">03</span><h2>Dashboard · "Ledger"</h2><span class="rule"></span></div>
+  <div class="mock">
+    <div class="mhead">
+      <span class="badge">DASHBOARD</span>
+      <h3>Ledger — the dashboard</h3>
+      <p>Inverted header band · full-height prev-close charts · striped empty slots</p>
+      <a href="concepts/ledger.html" target="_blank">open full ↗</a>
+    </div>
+    <iframe src="concepts/ledger.html" style="height:596px" title="Ledger"></iframe>
+  </div>
+  <p class="mnote">
+    Keeps the old dashboard's information architecture (clock + date top-left, stocks left, tasks
+    right) but turns it into a ledger: a single full-bleed inverted band carries the header, and
+    every row sits on a 2 px rule. Each stock chart is <b>scaled to the full height of its
+    card</b> — the y-range spans the price line <i>and</i> the previous-close level, so a prev-close
+    far above or below the line becomes the top or bottom edge — and draws a <b>dotted
+    previous-close level with the area between it and the price line filled solid</b>: the
+    day's move reads as a shape, not a second line to compare. Every visible gap in a card
+    (rule → ticker, ticker → chart, chart → rule) is <b>optically set to 8 px</b>. The header
+    right carries the <b>session-progress bar under a large “0:08 UNTIL MARKET CLOSE”
+    readout</b>, right-aligned to the 20 px inset used everywhere else — and when
+    the market is closed, both the readout and the bar collapse into a single <b>MARKET
+    CLOSED</b> line; task chips show
+    the <b>actual due date in a box</b> — overdue inverts the whole row, due today inverts just the
+    chip. Capacity is fixed at <b>4 stocks / 6 tasks</b> — the board can't scroll, so extra stocks
+    simply don't land on it; any <b>unused task slot is filled with a 45° black/white stripe
+    texture</b> that reads as a neutral grey field at distance (there is no grey ink). No footer,
+    no market-open chip, no refresh-rate label: constants don't belong on the board.
+  </p>
+
+  <!-- 04 · editor -->
+  <div class="sec-h"><span class="no">04</span><h2>Editor mode · "Studio"</h2><span class="rule"></span></div>
+  <div class="mock">
+    <div class="mhead">
+      <span class="badge">EDITOR · MOBILE</span>
+      <h3>Studio — edit on your phone; the board is the preview</h3>
+      <p>Two screens: manage content vs. capacity · settings &amp; push</p>
+      <a href="concepts/studio.html" target="_blank">open full ↗</a>
+    </div>
+    <iframe src="concepts/studio.html" style="height:1028px" title="Editor — Studio"></iframe>
+  </div>
+  <p class="mnote">
+    The edit-mode-is-a-corner-button pattern dies. Instead: a normal, comfortable phone app.
+    Screen 1 manages stocks and tasks: <b>drag handles on the left edge of every row</b>, and the
+    same right-hand slot for every row type — a red ✕ deletes a stock, a green ✓ finishes a task
+    (which is functionally the same). Section headers count <b>against board capacity — “Stocks ·
+    5 / 4”, “Tasks · 5 / 6”</b> — and any card beyond capacity is <b>greyed out with a
+    “HIDDEN” tag</b> (still editable, just not rendered on the board). Due dates are boxed
+    pills showing the real date; stock and task cards share one fixed height so the list reads as
+    a uniform rhythm; list spacing is two-tier — 10 px within a group, 20 px between groups
+    (section headers, the last card and the bottom buttons all sit 20 px apart). Screen 2 is a
+    plain <b>Settings</b> screen — clock format, the market-day bar toggle, the stock chart
+    period (1D / 7D / 30D), and a single <b>“Push to Dashboard”</b> action. No on-phone
+    preview: the board is the preview, and it refreshes itself from whatever is pushed.
+  </p>
+
+  <!-- 05 · decisions -->
+  <div class="sec-h"><span class="no">05</span><h2>Decisions &amp; open questions</h2><span class="rule"></span></div>
+  <div class="grid">
+    <div class="ccard">
+      <div class="tag">D1 · LAYOUT</div>
+      <h3>Ledger, with Post's best ideas</h3>
+      <p>Ledger is the dashboard. The broadsheet “Post” exploration contributed two elements that now live in it: the previous-close level in stock charts — dotted line, with the gap to the price filled solid — and boxed date chips on tasks.</p>
+    </div>
+    <div class="ccard">
+      <div class="tag">D2 · STATES</div>
+      <h3>Dates, not adjectives</h3>
+      <p>Task chips show the real date (MAR 16, APR 15) instead of OVERDUE/TODAY, boxed so they don't blend into the row. Overdue still inverts the whole row — one visual pattern, one meaning.</p>
+    </div>
+    <div class="ccard">
+      <div class="tag">D3 · CHROME</div>
+      <h3>No constant noise</h3>
+      <p>The footer, market-open chip, close time and refresh rate are removed — they never change and burn contrast budget. The only ambient element is the session-progress bar with an “until close” countdown, moved next to the clock where it earns its place.</p>
+    </div>
+    <div class="ccard">
+      <div class="tag">D4 · CAPACITY</div>
+      <h3>Hard 4 stocks · 6 tasks</h3>
+      <p>The board can't scroll, so capacity is fixed. More stocks than slots just don't reach the board — the editor counts against capacity (5 / 4) and greys out the overflow. Unused task slots get a 45° black/white stripe texture that dithers into a neutral grey field at a glance.</p>
+    </div>
+  </div>
+  <p class="mnote" style="margin-top:14px;">
+    Open question before technical design: the <b>push protocol</b> — how content and settings
+    travel from phone to Pi (HTTP endpoint on the Pi? MQTT?). It's the last loose piece: once a
+    push lands, the server and the browser are on the same box, so the server just triggers a
+    refresh.
+  </p>
+
+  <footer>
+    <span>initialxy-dashboard-neo · proposal 001</span>
+    <span class="mono">800×480 · 1-BIT · 60S</span>
+  </footer>
+
+</div>
+</body>
+</html>
