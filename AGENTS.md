@@ -17,10 +17,10 @@ pipeline are intentionally out of scope until the proposal is settled.
 
 | Path | What |
 |---|---|
-| `ui_design/index.html` | **Start here.** Proposal hub: constraints, e-ink rules, all mockups embedded as live iframes (dashboard, editor light + dark), decisions, open questions. |
+| `ui_design/index.html` | **Start here.** Proposal hub: constraints, e-ink rules, all mockups embedded as live iframes (dashboard, editor light + dark), the design-token spec, decisions, open questions. |
 | `ui_design/concepts/ledger.html` | Dashboard mockup "Ledger". Exact 800×480, strictly `#000`/`#fff`, self-contained. |
-| `ui_design/concepts/studio.html` | Editor mockup "Studio". Four phone screens: edit (content + capacity), settings, add stock, add task. |
-| `ui_design/concepts/studio-dark.html` | Dark mode of Studio — same four screens on a dark palette. The outer page stays light (so the phone bezel reads); only the screens are dark. |
+| `ui_design/concepts/studio.html` | Editor mockup "Studio" (light). Four phone screens: edit (content + capacity), settings, add stock, add task. |
+| `ui_design/concepts/studio-dark.html` | Dark mode of Studio — same four screens on a dark palette. The outer page stays light (so the phone bezel reads); only the screens are dark. **Shares studio.html's component CSS verbatim; only `:root` differs.** |
 | `ui_design/README.md` | Proposal summary. |
 
 Mockups are self-contained `.html` files — no build step, no bundler. Only external dependency:
@@ -79,8 +79,9 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
 **Editor (Studio)**
 - Screen 1: drag handles on every row; uniform card heights; section headers count against
   board capacity ("Stocks · 5 / 4", "Tasks · 5 / 6"); cards beyond capacity are greyed out
-  with a **HIDDEN** tag (still editable). Two-tier list spacing: 10 px within a group, 20 px
-  between groups (section headers, last card → buttons, buttons → screen bottom all at 20 px).
+  with a **HIDDEN** tag (still editable). Two-tier list spacing: `--row-gap` 12 px within a
+  group, `--group-gap` 20 px between groups (section headers, last card → buttons, buttons →
+  screen bottom all at 20 px).
 - Screen 2 (Settings): clock format (24h/12h), market-day bar toggle, chart period
   (1D / 7D / 30D, default 30D), and a single **Push to Dashboard** action.
 - Screen 3 (Add Stock): live ticker search — query field, results with name/price/day change,
@@ -93,6 +94,26 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
   open-design `apple` (graphite dark ladder) + `linear-app` (dark-first indigo).
 - **The board is the preview** — there is no on-phone preview screen. The web server and the
   headless browser live on the same Pi, so a push is a local write + a refresh.
+
+**Design tokens (editor)** — spec lives in `index.html` §05; the values live in each studio
+file's `:root`.
+- **One component CSS, two palettes.** Light and dark share every component rule; dark mode
+  only overrides `:root`. If a rule needs to differ between modes, promote it to a token
+  first — do not fork the CSS.
+- **Color**: semantic groups — canvas (`--bg/--card/--inset`), ink (`--fg/--fg-2/--mut/--line`),
+  brand (`--accent/--accent-soft/--on-accent`), state (`--up/--down/--warn` + soft tints),
+  hardware (bezel/keyboard/homebar). Text is always the full hue; the `-soft` variant is its
+  background (light: near-white tint; dark: 12–18 % alpha of the hue). Outer page tokens
+  (`--page-*`) are always light in both files, so the phone bezel reads.
+- **Type**: Inter for UI, IBM Plex Mono for every live number (prices, changes, dates,
+  counters, calendar days). Scale 10/11/13/14/15/16/17/22; weights 500/600/700/800 (mono
+  never above 600). Labels: uppercase, +.10em tracking.
+- **Spacing**: 4 px scale (4·8·12·16·20·24·32·40·48·64, named jumps at 96). Named layout
+  constants: `--edge` 16, `--row-gap` 12, `--group-gap` 20, `--row-h` 84, `--clear-bot` 96.
+  1–2 px only for hairlines/optical tuning.
+- **Shape & controls**: radius 6/12/16/18/full; control sizes are named tokens (48 button,
+  36 icon, 28 action, 40 keycap, 32 day, 44×26 toggle, 80/52 seg span) — fixed component
+  metrics, not layout spacing.
 
 **Provenance**: the broadsheet "Post" exploration (now deleted) contributed two elements to
 Ledger: the previous-close dotted level + solid fill, and the boxed date chips.
