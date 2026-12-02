@@ -81,16 +81,23 @@ Google Fonts (Inter, IBM Plex Mono) via CDN.
 
 **Editor**
 - Screen 1: drag handles on every row; uniform card heights; section headers count against
-  board capacity ("Stocks · 5 / 4", "Tasks · 5 / 6"); cards beyond capacity are greyed out
-  with a **HIDDEN** tag (still editable). Two-tier list spacing: `--row-gap` 12 px within a
+  board capacity ("Stocks · 5 / 4", "Tasks · 5 / 6"); cards beyond capacity keep their
+  identical chrome — only the content (text + colors) greys out, no badge — still editable,
+  close button stays live. Tapping a card opens it in edit mode — reuses the Add Stock / Add Task
+  screens with fields populated and the header switched to "Edit Stock" / "Edit Task" (no
+  separate mock needed). Two-tier list spacing: `--row-gap` 12 px within a
   group, `--group-gap` 20 px between groups (section headers and the last card → buttons
   gap).
 - Screen 2 (Settings): clock format (24h/12h), market-day bar toggle, chart period
   (1D / 7D / 30D, default 30D), and a single **Push to Dashboard** action.
-- Screen 3 (Add Stock): live ticker search — query field, results with name/price/day change,
-  **ADDED** state for symbols already on the list, amber capacity warning when the board is
-  at 4/4.
-- Screen 4 (Add Task): title composer + due-date chips (No date / Today / Pick a date) +
+- Screen 3 (Add Stock — and Edit Stock when opened from a screen-1 card, pre-populated):
+  live ticker search — query field, results with name and exchange tag
+  (no price/day change: the search API returns identity only, and skipping a second call keeps
+  the type-ahead responsive). Fixed-width ticker column keeps names aligned; exchange tag always
+  shown; right-side checkbox is accent-filled when the symbol is already on the list (row stays
+  legible, no fade). Amber capacity warning when the board is at 4/4.
+- Screen 4 (Add Task — and Edit Task when opened from a screen-1 card, pre-populated):
+  title composer + due-date chips (No date / Today / Pick a date) +
   month calendar.
 - **Dark mode** (`editor-dark.html`): same four screens, dark palette — iOS-style graphite
   surfaces, semi-transparent white hairlines, indigo accent, dark keyboard. Token references:
@@ -116,8 +123,8 @@ file's `:root`. The dashboard carries its own separate, much smaller token set (
   constants: `--edge` 16, `--row-gap` 12, `--group-gap` 20, `--row-h` 84, `--clear-bot` 96.
   1–2 px only for hairlines/optical tuning.
 - **Shape & controls**: radius 6/12/16/18/full; control sizes are fixed component metrics,
-  not layout spacing (48/36/28 tap, 40 keycap, 32 day, 44×26 toggle, 80/52 seg span); tap
-  targets and seg spans are named tokens.
+  not layout spacing (48/36/28 tap, 40 keycap, 32 day, 44×26 toggle, 80/52 seg span, 22
+  checkbox); tap targets and seg spans are named tokens.
 
 **Design tokens (dashboard)** — spec lives in `index.html` §03 (Dashboard → Design tokens);
 values
