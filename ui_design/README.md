@@ -2,6 +2,8 @@
 
 Look-and-feel proposal (no technical design yet) for the spiritual successor of the original
 `initialxy-dashboard`: Raspberry Pi 7.5″ e-ink dashboard (800×480, 1-bit, full refresh every 60 s).
+800×480 is the **current target, guaranteed to work** — resolution is configuration, not a
+code constant, so the layout is expressed as named metrics on an 8 px grid (PRD FR-23).
 
 ## Files
 
@@ -9,7 +11,7 @@ Look-and-feel proposal (no technical design yet) for the spiritual successor of 
 |---|---|
 | `index.html` | **Start here.** Proposal hub: constraints, e-ink design rules, all mockups embedded (dashboard, editor light + dark), the design-token spec (editor + dashboard), decisions & open questions. |
 | `dashboard.html` | The dashboard. Mode: e-ink, exact 800×480, strictly black & white. Inverted header band, stock charts scaled to the full card height with the previous-close level (dotted line + solid fill to the price), 8 px optical spacing throughout, boxed due-date chips (overdue row inverts), session-progress bar under an “until market close” readout, striped texture for unused task slots. Capacity: 4 stocks / 6 tasks. |
-| `editor.html` | Editor mode, mobile (iPhone-class). Four screens: content editing with capacity counters (overflow cards greyed out); settings (clock format, market-day bar, chart period) + "Push to Dashboard"; add-stock ticker search (results with price/change, ADDED state, capacity warning); add-task composer (title, due-date chips, calendar). |
+| `editor.html` | Editor mode, mobile (iPhone-class). Four screens: content editing with capacity counters (overflow cards greyed out); settings (clock format 24h/12h, market-day bar, chart period 1D/7D/30D default 30D) + "Push to Dashboard"; add-stock ticker search (results with price/change, ADDED state, capacity warning); add-task composer (title, due-date chips, calendar). |
 | `editor-dark.html` | Dark mode of the editor — same four screens on a dark palette: graphite surfaces, white-on-dark type, indigo accent, dark keyboard. |
 
 Both editor files carry **the same component CSS** — dark mode only overrides its `:root`

@@ -1,0 +1,255 @@
+# PRD — initialxy-dashboard-neo
+
+**Status:** Draft v0.1 (requirements phase — no technical design)
+**Predecessor:** [`initialxy-dashboard`](https://github.com/initialxy/initialxy-dashboard)
+**Frontend proposal:** [`ui_design/`](ui_design/index.html) (source of truth for look & feel)
+
+---
+
+## 1. Background
+
+`initialxy-dashboard-neo` is the spiritual successor of `initialxy-dashboard`: an always-on
+personal dashboard on a **Waveshare 7.5″ 1-bit e-ink display (800×480)**, driven by a
+**Raspberry Pi 3**, showing **time, stocks and tasks**. The original is known to work on
+exactly this hardware; the successor must serve the **same purpose** while freeing the
+implementation from the original's tech stack (Tornado + Thrift + Vue + yfinance are all
+replaceable). Only one component is unavoidable: a **Python layer that controls the e-paper
+over GPIO/SPI using the vendor's own driver** (`waveshare-epaper`).
+
+The original's architecture, for reference:
+
+- A single Python process serves the web app, exposes a small REST API (binary Thrift
+  payloads), fetches market data via `yfinance`, persists to SQLite, and every 60 s takes a
+  **Selenium screenshot of headless Chromium** rendering the *same* Vue bundle, then pushes
+  the bitmap to the e-paper.
+- One shared bundle plays both roles: view mode (greyscale dashboard) and edit mode (color,
+  toggled by a corner button / `#e` hash).
+
+Two problems this successor must solve:
+
+1. **Render cost.** Headless Chromium on a Pi 3 is heavy (it works, but leaves little
+   headroom). The neo dashboard page is designed to be maximally lean (static HTML/CSS, no
+   JS at render time) so the browser acts as a printer, not a layout engine.
+2. **Shared-bundle coupling.** Reusing the same SPA for the phone editor and the board
+   render is not sustainable as the editor grows. Neo **splits them into two distinct
+   frontends** with different runtimes and constraints.
+
+## 2. Purpose & users
+
+- **Single user** (the owner), one display, one Pi, one home network.
+- The Pi is a headless appliance; all configuration happens from a **phone over the LAN**.
+- The board is glanceable ambient information: read at a distance, once per 60 s refresh.
+
+## 3. Goals / non-goals
+
+### Goals
+
+- **G1.** Reproduce all core value of the original: a live clock+date, a small set of stock
+  quotes with intraday charts, and a short task list with due dates — on the same 800×480
+  e-ink display, refreshed every 60 s.
+- **G2.** Edit everything (content and settings) from a **PWA on a phone**, installable to
+  the home screen, reachable over the LAN — no other device involved.
+- **G3.** Run comfortably on a Pi 3 for months at a time, unattended.
+- **G4.** Adopt the visual design already settled in `ui_design/` (dashboard + editor,
+  light & dark).
+
+### Non-goals
+
+- Multi-user, multi-board, or remote (WAN) access.
+- Any interactivity on the display itself (no touch, no input on the Pi).
+- Animation, scroll, partial refresh, 4-grey rendering.
+- Historical dashboards, theming beyond the two editor modes, localization.
+
+## 4. Environment (hardware constraints)
+
+These are facts, not design choices — with one exception: the display **resolution is the
+current target, not a permanent constraint** (see FR-23).
+
+| Item | Constraint |
+|---|---|
+| Compute | Raspberry Pi 3 (quad-core A53, ~1 GB RAM), 64-bit Raspberry Pi OS, headless |
+| Display | Waveshare 7.5″ e-ink — current target **800×480, 1-bit** (on/off; controller dithers in-betweens). The resolution is a **configuration datum, not a code constant**: the owner may swap in a different e-ink panel later, and the system must support that without code changes. 800×480 must be guaranteed to work. |
+| Display control | **Python + vendor driver** (`waveshare-epaper`) over GPIO/SPI — the one fixed tech component |
+| Network | Home LAN only; Pi serves the editor PWA; owner's phone is the client |
+| Storage | Micro SD — writes should be minimized (card longevity is a real concern the original already mitigates) |
+| Refresh model | **One full-screen bitmap per 60 s**; the board is a static composition that reprints itself |
+
+## 5. Functional requirements
+
+### 5.1 The board (dashboard)
+
+Requirements below follow the settled design in `ui_design/dashboard.html`; that file and
+its token spec are normative for appearance.
+
+- **FR-1. Composition.** Single full-screen static layout filling the panel exactly
+  (currently 800×480):
+  - **Header band** (inverted): date | clock with timezone | market readout (session-
+    progress bar + "Xh:Ym until market close"; collapses to a single **MARKET CLOSED** line
+    when the session is over).
+  - **Left column: stocks.** Each card: symbol, current price, previous close, day change
+    (▲/▼), and an intraday chart scaled to full card height with the previous-close level as
+    a dotted line and the move-to-close filled solid.
+  - **Right column: tasks.** Each row: title + boxed due-date chip. Overdue inverts the
+    whole row; due today inverts just the chip.
+- **FR-2. 1-bit rendering.** The dashboard page may use only `#000` and `#fff`: no grey,
+  opacity, gradient, shadow or border-radius (all dither into noise; the exception is the
+  intentional 45° stripe texture used to fill unused task slots).
+- **FR-3. Capacity.** Hard limits: **4 stocks / 6 tasks** — the board cannot scroll.
+  Unused task slots render the stripe texture. Items beyond stock capacity are never shown
+  on the board (the editor surfaces the overflow, see FR-10).
+- **FR-4. Tasks have no done state.** A finished task is removed; nothing is checked off,
+  struck through or archived.
+- **FR-5. Static, zero-interaction page.** No animation, no hover, no scroll, no client-side
+  layout intelligence. The page must render correctly from data embedded in the document or a
+  single fetch, with a minimal DOM and no frameworks at render time. The rendering browser is
+  used strictly as a bitmap printer (see A-2).
+- **FR-6. Time.** Clock + date update with every 60 s reprint (wall-clock aligned, as in the
+  original: refresh targets even minutes). Format is user-configurable (FR-16).
+- **FR-7. Resilience.** Transient failures of market data or the network must never break the
+  board. The board falls back to the last good data, and missing data renders as a defined
+  empty state — never a blank or crashed page.
+
+### 5.2 The editor (PWA)
+
+- **FR-8. Access.** The Pi serves an installable **PWA** on the LAN (manifest, standalone
+  display, icons). The editor runs only on modern mobile browsers (iPhone-class); full color,
+  motion, shadows and native inputs are allowed — none of the e-ink constraints apply.
+- **FR-9. Screens.** The editor has four screens (per `ui_design/editor.html`, with dark mode
+  per `ui_design/editor-dark.html`):
+  1. **Edit** — stock and task lists with drag-to-reorder, tap-to-edit (reusing the Add
+     screens in edit mode), delete, and section headers counting against board capacity
+     ("Stocks · 5 / 4"). Overflow cards are visually dimmed but remain editable; the close
+     button stays live.
+  2. **Settings** — clock format (24 h / 12 h), market-day bar toggle, chart period
+     (1D / 7D / 30D; default 30D).
+  3. **Add / edit stock** — live ticker search (name + exchange tag; identity only, no price
+     data in results), "already on the list" indicator, amber capacity warning at 4/4.
+  4. **Add / edit task** — title composer + due-date chips (No date / Today / Pick a date) +
+     month calendar.
+- **FR-10. Capacity visibility.** The board's hard limits (FR-3) are surfaced in the editor:
+  per-section counters and overflow styling. The board shows at most the first 4 stocks /
+  6 tasks in user order.
+- **FR-11. Explicit push.** Changes are staged in the editor and committed with a single
+  **Push to Dashboard** action (screen 2). There is **no live on-phone preview** of the
+  board; a push is a local write (server and browser share the Pi) that also triggers an
+  immediate reprint. (Exact wire protocol: open question Q1.)
+- **FR-12. Persistence & ordering.** All content and settings persist across Pi restarts and
+  power cycles. User ordering of stocks/tasks is preserved.
+- **FR-13. Concurrency.** Single-user, single-session is the supported case; at minimum, a
+  push must never leave the stored state half-written (atomic replace of the dashboard
+  definition).
+- **FR-14. Dark mode.** The editor honors light/dark (system or explicit preference) using
+  the two-token-palette approach already specified in the design files.
+
+### 5.3 Data & market logic
+
+- **FR-15. Stock data.** For each of the (≤ 4) symbols the system maintains: current price,
+  previous close, day change, and the selected-period price history needed by the chart
+  (default: 1D intraday, 5-minute granularity; 7D/30D per settings). A market data provider
+  with the same capability as the original (Yahoo Finance via `yfinance`) satisfies this;
+  the provider is a swappable component, not a requirement.
+- **FR-16. Settings surface.** At minimum: time format, date format, market-day bar toggle,
+  chart period, market session parameters (open 09:30, close 16:00, `America/New_York` —
+  configurable), e-ink model/resolution (fixed values in practice). The original's
+  `appconfig.json` is the floor; user-editable ones travel through the editor's Settings
+  screen.
+- **FR-17. Fetch discipline.** Market data is fetched on a minimum-interval cadence
+  (original: ≥ 275 s between updates while the session is open, ≥ 30 s between symbol-set
+  refetches) and **frozen when the market is closed** — the board keeps showing the closing
+  values. The session clock (weekdays, market timezone) also drives the header readout
+  (FR-1).
+- **FR-18. Ticker lookup.** The editor's search needs a symbol → (name, exchange) lookup,
+  type-ahead responsive, without depending on price data.
+
+### 5.4 Display pipeline
+
+- **FR-19. Reprint cadence.** The full board is re-rendered and re-inked on a 60 s
+  wall-clock schedule. An additional immediate reprint happens right after a successful push.
+- **FR-20. 1-bit guarantee.** Whatever is put on the panel must be 1-bit at the panel's
+  native resolution. The pipeline must dither/binarize deliberately (or, preferably, the page
+  must be designed so no dithering is needed — FR-5).
+- **FR-23. Resolution flexibility.** The dashboard must be implemented against a
+  configurable target (width × height, 1-bit), not a hardcoded one:
+  - **800×480 is the guaranteed target** — the fully-specified composition in
+    `ui_design/dashboard.html` must work exactly as designed. This is the acceptance bar.
+  - The layout should be expressed as the design already does — named metrics on an 8 px
+    grid — so a different 1-bit panel is a re-composition from the same tokens and content,
+    not a rewrite.
+  - Other 1-bit resolutions are a best-effort goal: they must render correct content and
+    visual language, may not be pixel-identical to the 800×480 spec, and are not part of the
+    acceptance criteria until one is actually deployed.
+- **FR-21. Power-safe behavior.** On unexpected loss of data or render failure the panel
+  simply keeps its last image (e-ink retains). A clean shutdown should clear or leave a
+  defined image; no partial writes.
+- **FR-22. Supervision.** The whole system (web service, data fetch, display pipeline) is a
+  single long-running service supervised on the Pi (restart on crash, start at boot). The
+  original's "one process, everything in it" shape is a reasonable starting point but not
+  mandated.
+
+## 6. Non-functional requirements
+
+- **NFR-1. Pi 3 headroom.** Steady-state resource use must leave real headroom on a Pi 3:
+  the original proves the workload is feasible, but neo should not run the web service and
+  the headless renderer as competing heavy processes with the SD card churning. (The exact
+  rendering tech is open — see A-2 and Q2.)
+- **NFR-2. SD-card longevity.** Bounded write amplification: no per-minute disk writes for
+  volatile data; persistence only on change (push).
+- **NFR-3. LAN-only, no account, no cloud.** All state lives on the Pi. The editor must work
+  fully offline *once loaded* except for pushes and data fetches (which require the Pi
+  online; the Pi requires internet for market data — a data outage degrades the board to
+  last-good, FR-7, it does not break the editor or the display).
+- **NFR-4. Deterministic rendering.** The board image for a given (data, settings, minute)
+  must be pixel-stable — a full e-ink refresh every 60 s that redraws nothing visible is
+  wasted flash and must not happen (the original re-inks unconditionally; a diff-and-skip
+  optimization is desirable, not required).
+- **NFR-5. Two independent frontends.** The board page and the editor PWA are separate
+  artifacts with separate budgets: the board page is lean static HTML/CSS (ideally zero JS);
+  the editor is a modern mobile web app. They share no runtime code requirement and only
+  what is explicitly chosen (e.g., a schema).
+- **NFR-6. Upgradability.** Deploying a new version of the system to the Pi should be a
+  scripted, recoverable operation (the original's dev experience — `./build && ./run` — is the
+  bar, not the spec).
+- **NFR-7. Data model as contract.** Stocks, tasks and settings are a small, versionable
+  document that is the single source of truth shared by the editor (write) and the board
+  (read). The original's Thrift structs (`Stock{symbol, ord}`, `Task{desc, ord, ts}`,
+  `FrontEndConfig`) are the floor for expressiveness; format is a design decision, not a
+  requirement.
+
+## 7. High-level architecture (component requirements, not implementation)
+
+The following components must exist; how they are packaged is a technical-design decision.
+
+- **A-1. Display controller (Python, fixed).** Owns the e-paper via the vendor
+  driver: init, buffer from bitmap, full refresh, close/clear. Everything else talks to it,
+  never to the hardware.
+- **A-2. Board renderer.** Produces a 1-bit image of the dashboard composition at the
+  configured panel resolution from (data, settings). *Constraint:* headless Chromium is the known-working approach and
+  remains the default candidate; the board page (FR-5) must be lean enough that it is not a
+  CPU/memory problem on the Pi 3. A lighter alternative renderer may replace it, but then it
+  must honor the exact CSS/visual spec in `ui_design/dashboard.html`. (Open: Q2.)
+- **A-3. Market data service.** Fetches and caches quotes/history per FR-17, exposes current
+  (data, settings) to A-2 and to the editor.
+- **A-4. Web service (LAN).** Serves the editor PWA, receives pushes (FR-11), serves/accepts
+  reads of the dashboard document, and triggers A-2→A-1 on schedule (FR-19).
+- **A-5. Storage.** Persistent, bounded-write, single-writer store for the dashboard
+  document (content + settings).
+- **A-6. Editor PWA.** The four screens of FR-9; talks only to A-4.
+
+Data flow (steady state): `A-4 schedule → A-3 (cached data) → A-2 render → A-1 ink`,
+repeating every 60 s. Data flow (edit): `phone PWA → A-4 → A-5 (atomic) → immediate A-2 → A-1`.
+
+## 8. Open questions
+
+| # | Question | Notes |
+|---|---|---|
+| **Q1** | **Push protocol** — how content+settings travel phone → Pi (plain HTTP endpoint? something else?)? | The last loose piece: once a push lands locally, A-4 simply triggers a refresh. Carried over from `ui_design` §05. |
+| **Q2** | **Board renderer** — keep headless Chromium (proven, flexible, heavy) or a lighter engine? | Must render the exact `ui_design/dashboard.html` spec at exactly 800×480. Decision at technical-design time; the board page's zero-JS design makes both viable. |
+| Q3 | Data provider — stay with Yahoo Finance, or abstract now (e.g., allow a static/fake source for dev)? | Leans toward "keep yfinance, isolate behind the A-3 interface." |
+| Q4 | Do 7D/30D chart periods change the *data* the board needs, or only the chart's time range? | Affects what A-3 must cache. Confirm against `dashboard.html` chart spec. |
+
+## 9. Definition of done (for the requirements phase)
+
+- [ ] Push protocol (Q1) decided → recorded in the design doc.
+- [ ] Renderer choice (Q2) decided → recorded in the design doc.
+- [ ] Dashboard document schema (NFR-7) drafted.
+- [ ] Technical design (components A-1…A-6, processes, packaging) written and linked from this PRD.

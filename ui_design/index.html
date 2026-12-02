@@ -143,8 +143,8 @@
   <div class="grid">
     <div class="ccard">
       <div class="tag">C1 · DISPLAY</div>
-      <h3>800×480, pure 1-bit</h3>
-      <p>Waveshare 7.5″ mono e-ink. Every pixel is on or off; the controller dithers anything in between. Design only with #000 and #fff and it survives.</p>
+      <h3>Pure 1-bit — target 800×480</h3>
+      <p>Waveshare 7.5″ mono e-ink. Every pixel is on or off; the controller dithers anything in between. Design only with #000 and #fff and it survives. 800×480 is the current target — resolution is a configuration datum, not a law, so the layout is named metrics on an 8 px grid that a different 1-bit panel could re-compose.</p>
     </div>
     <div class="ccard">
       <div class="tag">C2 · REFRESH</div>
@@ -195,11 +195,13 @@
   <p class="mnote">
     Keeps the old dashboard's information architecture (clock + date top-left, stocks left, tasks
     right) but flattens it: a single full-bleed inverted band carries the header, and
-    every row sits on a 2 px rule. Each stock chart is <b>scaled to the full height of its
-    card</b> — the y-range spans the price line <i>and</i> the previous-close level, so a prev-close
-    far above or below the line becomes the top or bottom edge — and draws a <b>dotted
-    previous-close level with the area between it and the price line filled solid</b>: the
-    day's move reads as a shape, not a second line to compare. Every visible gap in a card
+    every row sits on a 2 px rule. <b>Every header cell is optically centered</b> — the 42 px
+    clock line-box carries a bottom margin so its ink centers, not its box. Each stock chart is
+    <b>scaled to the full height of its card</b> — the y-range spans the price line <i>and</i> the
+    previous-close level, so a prev-close far above or below the line becomes the top or bottom
+    edge — and draws a <b>dotted previous-close level with the area between it and the price line
+    filled solid</b>: the day's move reads as a shape, not a second line to compare. No endpoint
+    dots on the price line. Every visible gap in a card
     (rule → ticker, ticker → chart, chart → rule) is <b>optically set to 8 px</b>. The header
     right carries the <b>session-progress bar under a large “0:08 UNTIL MARKET CLOSE”
     readout</b>, right-aligned to the default 20 px inset — and when
@@ -321,8 +323,9 @@
     pills showing the real date; stock and task cards share one fixed height so the list reads as
     a uniform rhythm; list spacing is two-tier — 12 px within a group, 20 px between groups
     (section headers, the last card and the bottom buttons all sit 20 px apart). Screen 2 is a
-    plain <b>Settings</b> screen — clock format, the market-day bar toggle, the stock chart
-    period (1D / 7D / 30D), and a single <b>“Push to Dashboard”</b> action. No on-phone
+    plain <b>Settings</b> screen — clock format (24 h / 12 h), the market-day bar toggle, the
+    stock chart period (1D / 7D / 30D; default 30D), and a single <b>“Push to Dashboard”</b>
+    action. No on-phone
     preview — the board simply refreshes from whatever is pushed.
   </p>
   <p class="mnote" style="margin-top:6px;">
@@ -350,6 +353,9 @@
     graphite surfaces with semi-transparent white hairlines, white-on-dark type, the same
     indigo accent, and a dark keyboard. Tokens referenced from the open-design
     <span class="mono">apple</span> and <span class="mono">linear-app</span> design systems.
+    The outer page around the phone mockup stays <b>light in both files</b> (dedicated
+    <span class="mono">--page-*</span> tokens) so the dark phone bezel reads; only the screens
+    are dark.
   </p>
 
   <div class="mode-h"><span class="sq"></span>Design tokens</div>
