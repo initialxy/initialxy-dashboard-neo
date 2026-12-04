@@ -1,19 +1,138 @@
 # initialxy-dashboard-neo
 
-Spiritual successor of [`initialxy-dashboard`](https://github.com/initialxy/initialxy-dashboard) —
-time, stocks and tasks on an always-on 800×480 1-bit e-ink display (Pi 3), configured from a
-phone.
+An always-on personal dashboard on a 1-bit e-ink display: the date and a live clock, stock
+prices with sparklines, and a task list — reprinted every 60 seconds on a
+**Waveshare 7.5″ 800×480 e-paper panel** driven by a **Raspberry Pi 3**, and configured from a
+phone over the home LAN.
 
-Requirements are settled; the technical design and the editor component plan are written.
-Implementation status lives in [`TODO.md`](TODO.md).
+It is the spiritual successor of
+[`initialxy-dashboard`](https://github.com/initialxy/initialxy-dashboard), rebuilt around two
+independent frontends:
 
-## Repository
+- **Board page** — a lean, zero-JavaScript HTML composition rendered server-side to a 1-bit
+  image (WeasyPrint → threshold → e-paper). The browser is a printer, not a layout engine.
+- **Editor PWA** — an installable React app (Vite + Tailwind + shadcn) for the phone: edit
+  stocks and tasks, pick chart period / clock format / theme, and hit **Push to Dashboard** to
+  force an immediate reprint. Every edit saves instantly; the board picks it up on the next
+  60 s cycle.
+
+One FastAPI process on the Pi serves both, backed by SQLite (WAL, bounded writes) and a
+swappable market-data provider (yfinance behind a `MarketProvider` protocol).
+
+**Stack:** Python 3.13 + FastAPI + WeasyPrint · React 19 + TypeScript (strict) + Vite ·
+SQLite · fully typed OpenAPI contract across the Python↔TypeScript boundary.
+
+## Documentation
 
 | Path | What |
 |---|---|
-| [`TODO.md`](TODO.md) | **Start here for implementation** — the checkable execution plan, milestone by milestone. |
-| [`AGENTS.md`](AGENTS.md) | Context for AI coding agents: constraints, design rules, established decisions, working agreements. |
-| [`docs/PRD.md`](docs/PRD.md) | Requirements: purpose, FR-1…23, NFR-1…7, component requirements A-1…A-6. The contract. |
-| [`docs/ARCH_DESIGN.md`](docs/ARCH_DESIGN.md) | Technical design: stack, component map, render pipeline, API, storage, deploy. |
-| [`docs/EDITOR_UI.md`](docs/EDITOR_UI.md) | Editor PWA component architecture: theme tokens, shadcn adoption, composite components. |
-| [`ui_design/`](ui_design/) | **Look-&-feel only** — mockups and token specs; never a code base. Start with [`ui_design/index.html`](ui_design/index.html). |
+| [`docs/PRD.md`](docs/PRD.md) | Requirements — the contract (FR/NFR lists). |
+| [`docs/ARCH_DESIGN.md`](docs/ARCH_DESIGN.md) | Technical design: stack, components, render pipeline, API, storage. |
+| [`docs/EDITOR_UI.md`](docs/EDITOR_UI.md) | Editor component architecture and design tokens. |
+| [`docs/DEPLOY.md`](docs/DEPLOY.md) | Full step-by-step Pi deployment guide. |
+| [`docs/ON_PI_CHECKLIST.md`](docs/ON_PI_CHECKLIST.md) | On-hardware acceptance checklist. |
+| [`ui_design/`](ui_design/) | Look-&-feel mockups — source of truth for appearance only. |
+| [`TODO.md`](TODO.md) | Checkable implementation plan, milestone by milestone. |
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+## Install (development)
+
+Requires **Python 3.13+** and **Node 20+**.
+
+```bash
+git clone https://github.com/initialxy/initialxy-dashboard-neo.git
+cd initialxy-dashboard-neo
+
+# 1. Python environment + server deps
+python3.13 -m venv .venv
+.venv/bin/pip install -r server/requirements.txt
+
+# 2. Frontend deps + production build (the server serves frontend/dist)
+cd frontend && npm ci && npm run build && cd ..
+
+# 3. Generate the typed API contract (frontend/src/api/schema.d.ts)
+bash scripts/gen_api.sh
+
+# 4. Enable the pre-commit hook (ruff + mypy --strict + prettier/eslint + tsc)
+bash scripts/install-hooks.sh
+```
+
+WeasyPrint needs the system Pango/Cairo libraries. On Debian/Ubuntu:
+
+```bash
+sudo apt install -y libpango-1.0-0 libpangocairo-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 shared-mime-info
+```
+
+## Run the dev server
+
+Headless mode — no e-paper required; the board renders to `data/board.png` instead of GPIO:
+
+```bash
+.venv/bin/python -m server.main --no-display
+```
+
+This starts everything on **http://localhost:8010** (`port` in `config.json`):
+
+| URL | What |
+|---|---|
+| `http://localhost:8010/` | The editor PWA (serves the built `frontend/dist`) |
+| `http://localhost:8010/board` | The board page HTML (what the renderer prints) |
+| `http://localhost:8010/api/dashboard` | The JSON document (stocks/tasks/settings) |
+
+Useful flags: `--once` renders a single board and exits · `--static` uses bundled fixture
+market data instead of yfinance · `--config`/`--db` point elsewhere · `--png` chooses the
+output image path.
+
+For frontend work with hot reload, run Vite alongside (it proxies `/api` and `/board` to
+:8010):
+
+```bash
+cd frontend && npm run dev    # http://localhost:5173
+```
+
+After changing any Pydantic model or route, regenerate the contract and verify no drift:
+
+```bash
+bash scripts/gen_api.sh && bash scripts/check_contract.sh
+```
+
+## Checks
+
+```bash
+bash scripts/check.sh          # ruff (format+lint) + mypy --strict
+.venv/bin/python -m pytest server/tests
+python3 scripts/parity.py      # production render vs Chromium mockup baseline
+```
+
+All three (plus the frontend gates) run on every commit via the pre-commit hook and in
+[CI](.github/workflows/ci.yml).
+
+## Deploy (Raspberry Pi)
+
+The full guide lives in [`docs/DEPLOY.md`](docs/DEPLOY.md); the short version, from a fresh
+Raspberry Pi OS (Bookworm) on a Pi 3 with SPI enabled (`raspi-config` → Interface Options →
+SPI) and the system packages from the install section above:
+
+```bash
+# from the dev box: build, rsync, install Pi deps, restart the service
+PI_HOST=pi@dashboard.local bash scripts/deploy.sh
+
+# on the Pi: install + enable the systemd service
+sudo cp systemd/dashboard.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now dashboard
+systemctl status dashboard       # active (running)
+```
+
+Notes:
+
+- `scripts/deploy.sh` **excludes `data/`** — the Pi's SQLite database is never overwritten.
+- `config.json` is versioned: panel model/resolution, timezones and port belong in git.
+- Clean shutdown (`systemctl stop`) clears the panel to white; a crash or power loss leaves
+  the last image on the panel — e-paper holds state (power-safe by design).
+- From the phone on the same LAN: open `http://dashboard.local:8010/`, add the PWA to the
+  Home Screen, and edit away — the board reprints within 60 s, or immediately on
+  **Push to Dashboard**.
