@@ -1,9 +1,9 @@
 """Display controller (A-1) — the one fixed tech component.
 
-Everything talks to a `Display`, never to the hardware. The vendor driver
-(`waveshare_epaper`) is imported **guarded/lazily** inside `EPDDisplay` so dev
-boxes and CI never need it (ARCH §2). `NoDisplay` writes PNGs for dev, CI and
-the `--no-display` mode.
+Everything talks to a `Display`, never to the hardware. The vendor stack
+(PyPI `waveshare-epaper`, top-level module `epaper`) is imported
+**guarded/lazily** inside `EPDDisplay` so dev boxes and CI never need it
+(ARCH §2). `NoDisplay` writes PNGs for dev, CI and the `--no-display` mode.
 
 Power-safe behavior (FR-21): `clear()` whites the panel on clean shutdown;
 crashes/power loss simply keep the last image (e-ink retains); `refresh()` is
@@ -25,15 +25,22 @@ _log = logging.getLogger(__name__)
 
 
 class _VendorDriver(Protocol):
-    """The slice of the vendor driver API we use (kept typed, not Any)."""
+    """The slice of the vendor driver API we use (kept typed, not Any).
 
-    def init(self, width: int, height: int) -> None: ...
+    Matches `waveshare_epd.epd7in5_V2.EPD`: fixed-resolution driver module,
+    `init()` with no args, `getbuffer`/`display`, `sleep()` for low power.
+    """
+
+    width: int
+    height: int
+
+    def init(self) -> None: ...
 
     def getbuffer(self, image: object) -> object: ...
 
     def display(self, buffer: object) -> None: ...
 
-    def close(self) -> None: ...
+    def sleep(self) -> None: ...
 
 
 @runtime_checkable
@@ -83,27 +90,37 @@ class EPDDisplay:
 
     def init(self) -> None:
         try:
-            import waveshare_epaper  # type: ignore[import-not-found]  # vendor driver: Pi-only, installed via requirements-pi.txt
+            # vendor loader module (the PyPI package is `waveshare-epaper`;
+            # Pi-only, server/requirements-pi.txt)
+            import epaper
         except ImportError as exc:
             raise RuntimeError(
-                "waveshare_epaper not installed — this is a Pi-only dependency "
+                "waveshare-epaper not installed — this is a Pi-only dependency "
                 "(server/requirements-pi.txt)"
             ) from exc
-        # `waveshare-7.5` → vendor class attribute `waveshare_7_5`; the model
-        # string is config, so a panel swap is a config edit (FR-23).
-        model_attr = self._panel.model.replace("-", "_").replace(".", "_")
-        cls = getattr(waveshare_epaper, model_attr, None)
-        if cls is None:
-            raise RuntimeError(f"unknown panel model: {self._panel.model!r}")
-        driver: _VendorDriver = cls(reset=True)
-        driver.init(self._panel.width, self._panel.height)
-        self._epd = driver
+        # `panel.model` is the vendor driver module name (e.g. "epd7in5_V2");
+        # a panel swap is a config edit (FR-23).
+        try:
+            driver_module = epaper.epaper(self._panel.model)
+        except ImportError as exc:
+            raise RuntimeError(f"unknown panel model: {self._panel.model!r}") from exc
+        epd: _VendorDriver = driver_module.EPD()
+        epd.init()
+        # the vendor driver bakes its resolution in; refuse a config mismatch
+        # instead of letting getbuffer() silently blank the panel
+        if (epd.width, epd.height) != (self._panel.width, self._panel.height):
+            raise RuntimeError(
+                f"driver {self._panel.model!r} is {epd.width}x{epd.height}, "
+                f"config says {self._panel.width}x{self._panel.height}"
+            )
+        self._epd = epd
 
     def refresh(self, bitmap: Bitmap) -> None:
         epd = self._epd
         if epd is None:
             raise RuntimeError("EPDDisplay.init() not called")
         epd.display(epd.getbuffer(bitmap))
+        epd.sleep()  # vendor pattern: one full repaint, then low power (FR-19/FR-21)
 
     def clear(self) -> None:
         epd = self._epd
@@ -113,13 +130,14 @@ class EPDDisplay:
 
         white = Image.new("1", (self._panel.width, self._panel.height), 255)
         epd.display(epd.getbuffer(white))
+        epd.sleep()
         _log.info("panel cleared to white")
 
     def close(self) -> None:
         epd = self._epd
         if epd is not None:
             try:
-                epd.close()
+                epd.sleep()
             except Exception:
                 _log.warning("epd close failed", exc_info=True)
             self._epd = None

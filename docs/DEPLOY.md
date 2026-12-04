@@ -41,8 +41,8 @@ PI_HOST=pi@dashboard.local bash scripts/deploy.sh
 
 `scripts/deploy.sh` builds the frontend here (`npm ci && npm run build`), rsyncs the repo to
 `/home/pi/dashboard` (**`data/` is excluded — the Pi's SQLite DB is never touched**), creates
-the venv, installs `server/requirements-pi.txt` (includes `waveshare-epaper`, `RPi.GPIO`,
-`spidev`) and restarts the service.
+the venv, installs `server/requirements-pi.txt` (the vendor e-paper stack: `waveshare-epaper`,
+`spidev`, `gpiozero`, `lgpio`, `RPi.GPIO`) and restarts the service.
 
 > `config.json` is versioned and synced with the repo — panel resolution, timezone and port
 > belong in git. Edit it on the dev box, not on the Pi.
@@ -78,7 +78,7 @@ reprints immediately.
 
 | Symptom | Fix |
 |---|---|
-| Panel stays blank / import error on `waveshare` | SPI not enabled (`raspi-config`), reboot |
+| Panel stays blank / import error on `epaper`/`gpiozero` | SPI not enabled (`raspi-config`), reboot; deps via `requirements-pi.txt` |
 | `ImportError: _cairo` | missing apt packages from step 2 |
 | Board renders but wrong resolution | check `config.json` panel profile (FR-23) |
 | Service restart-looping | `journalctl -u dashboard -e`; with `--no-display` on a dev box it exits by design |

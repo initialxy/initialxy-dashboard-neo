@@ -24,7 +24,7 @@ def test_defaults_when_file_missing(tmp_path: Path) -> None:
     assert cfg.market.open == "09:30"
     assert cfg.market.close == "16:00"
     assert str(cfg.market.time_zone) == "America/New_York"
-    assert (cfg.panel.model, cfg.panel.width, cfg.panel.height) == ("waveshare-7.5", 800, 480)
+    assert (cfg.panel.model, cfg.panel.width, cfg.panel.height) == ("epd7in5_V2", 800, 480)
 
 
 def test_repo_config_loads() -> None:

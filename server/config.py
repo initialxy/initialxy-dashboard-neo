@@ -23,7 +23,7 @@ _DEFAULTS: dict[str, object] = {
     "dashboardTimeZone": "America/Los_Angeles",
     "dateFormat": "%a %b %d",
     "market": {"open": "09:30", "close": "16:00", "timeZone": "America/New_York"},
-    "panel": {"model": "waveshare-7.5", "width": 800, "height": 480},
+    "panel": {"model": "epd7in5_V2", "width": 800, "height": 480},
 }
 
 
