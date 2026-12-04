@@ -12,6 +12,8 @@ from enum import StrEnum
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
+_DUE_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
+
 __all__ = [
     "DOC_VERSION",
     "BaseModel",
@@ -70,7 +72,7 @@ class Task(_Camel):
     """
 
     title: str = Field(min_length=1)
-    due: str | None = None
+    due: str | None = Field(default=None, pattern=_DUE_PATTERN)
 
 
 class DashboardDoc(_Camel):

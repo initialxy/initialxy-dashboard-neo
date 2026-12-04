@@ -17,8 +17,8 @@ module = ["server.models", "server.market.static"]
 disable_error_code = ["explicit-any"]
 
 [[tool.mypy.overrides]]
-module = ["yfinance.*"]
-# yfinance ships no stubs and no py.typed marker.
+# WeasyPrint and yfinance ship no stubs / no py.typed marker.
+module = ["weasyprint", "weasyprint.*", "yfinance.*"]
 ignore_missing_imports = true
 
 [tool.ruff]

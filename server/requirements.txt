@@ -5,6 +5,7 @@ pydantic
 jinja2
 weasyprint
 pymupdf
+pillow
 yfinance
 
 # Dev / test tooling (static gates per NFR-8 + pytest).

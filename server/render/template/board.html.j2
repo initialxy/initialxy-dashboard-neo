@@ -1,0 +1,204 @@
+<!doctype html>
+<!--
+  Board page — zero-JS, strictly #000/#fff, exactly panel-sized (FR-2/FR-5).
+  Mirrors ui_design/dashboard.html 1:1; re-expressed for WeasyPrint:
+  - charts arrive as presentation-attribute SVG from charts.py;
+  - the stripe texture uses expanded gradient stops;
+  - no -webkit-line-clamp (invalid CSS — titles are server-clamped).
+  All composition dimensions come from the metrics dict (FR-23 re-composition).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard</title>
+<style>
+{% include "fonts.css" %}
+  :root{
+    /* — 1-bit palette: the entire design system — */
+    --ink:#000; --paper:#fff;
+
+    /* — strokes — */
+    --rule:{{ m.rule }}px;
+    --dash:1 5;
+    --stripe-ink:{{ m.stripe_ink }}px;
+    --stripe-paper:{{ m.stripe_paper }}px;
+
+    /* — type: Inter for text, IBM Plex Mono for every number; 12 px minimum — */
+    --font-ui:Inter, system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', ui-monospace, monospace;
+    --t-label:{{ m.t_label }}px; --t-text:{{ m.t_text }}px;   --t-head:{{ m.t_head }}px;
+    --t-ticker:{{ m.t_ticker }}px; --t-price:{{ m.t_price }}px; --t-clock:{{ m.t_clock }}px;
+    --w-data:600; --w-mono-lbl:700; --w-display:800;
+
+    /* — rhythm — */
+    --gap:{{ m.gap }}px;
+    --gap-in:{{ m.gap_in }}px;
+
+    /* — composition: every dimension is named (metrics dict) — */
+    --stage-w:{{ m.stage_w }}px; --stage-h:{{ m.stage_h }}px;
+    --header-h:{{ m.header_h }}px;
+    --w-date:{{ m.w_date }}px;  --w-mkt:{{ m.w_mkt }}px;
+    --w-col-stock:{{ m.w_col_stock }}px; --w-col-task:{{ m.w_col_task }}px;
+    --w-tk:{{ m.w_tk }}px;  --w-px:{{ m.w_px }}px;
+    --seclabel-h:{{ m.seclabel_h }}px;
+    --row-stock:{{ m.row_stock }}px;  --topline-h:{{ m.topline_h }}px;  --spark-h:{{ m.spark_h }}px;
+    --row-task:{{ m.row_task }}px;   --bar-h:{{ m.bar_h }}px;
+    --edge:{{ m.edge }}px;
+    --edge-time:{{ m.edge_time }}px;  --edge-task:{{ m.edge_task }}px;
+  }
+  @page{ size:{{ m.stage_w }}px {{ m.stage_h }}px; margin:0; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{ background:var(--paper); }
+  body{ font-family:var(--font-ui); }
+  .mono{ font-family:var(--font-mono); }
+
+  /* the stage: exactly the panel */
+  .stage{
+    width:var(--stage-w); height:var(--stage-h);
+    background:var(--paper); color:var(--ink);
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+
+  /* header band (inverted) */
+  .band{
+    background:var(--ink); color:var(--paper);
+    display:flex; align-items:stretch;
+  }
+  .band.header{ height:var(--header-h); }
+  .band .cell{ display:flex; flex-direction:column; justify-content:center; }
+  .date{ width:var(--w-date); padding-left:var(--edge); border-right:var(--rule) solid var(--paper); }
+  .date .dow{ font-size:var(--t-head); font-weight:var(--w-display); letter-spacing:.18em; text-transform:uppercase; }
+  .date .yr{ font-size:var(--t-label); font-weight:var(--w-data); letter-spacing:.30em; margin-top:2px; margin-bottom:2px; }
+  .time{ flex:1; padding-left:var(--edge-time); }
+  .time .clock{ font-family:var(--font-mono); font-size:var(--t-clock); font-weight:var(--w-data); letter-spacing:-.01em; line-height:1; }
+  /* ink-centering: the 42px clock line-box holds ~10px of dead descent space below
+     the digits, so the group needs a 4px bottom margin to optically center in the
+     72px band; margin-top 2 keeps clock→timezone at ~11px like the sibling cells */
+  .time .sub{ font-size:var(--t-label); font-weight:var(--w-data); letter-spacing:.18em; margin-top:2px; margin-bottom:4px; }
+  .band .cell.mkt{ width:var(--w-mkt); flex-direction:column; justify-content:center; align-items:flex-end; padding-right:var(--edge); }
+  .mkt .mk{ display:flex; flex-direction:column; gap:var(--gap-in); width:max-content; margin-bottom:3px; /* optical */ }
+  .mkt .lbl{ font-family:var(--font-mono); font-size:var(--t-text); font-weight:var(--w-mono-lbl); letter-spacing:.10em; white-space:nowrap; }
+  .mkt .bar{ display:block; width:100%; height:var(--bar-h); border:var(--rule) solid var(--paper); }
+  .mkt .bar i{ display:block; height:100%; background:var(--paper); }
+
+  /* body */
+  .body{ flex:1; display:grid; grid-template-columns:var(--w-col-stock) var(--rule) var(--w-col-task); min-height:0; overflow:hidden; }
+  .col{ display:flex; flex-direction:column; }
+  .rule-v{ background:var(--ink); }
+
+  .seclabel{
+    height:var(--seclabel-h); display:flex; align-items:center; gap:var(--gap);
+    font-size:var(--t-label); font-weight:var(--w-display); letter-spacing:.30em;
+  }
+  .seclabel .sq{ width:var(--gap); height:var(--gap); background:var(--ink); }
+  .seclabel .count{ margin-left:auto; font-family:var(--font-mono); font-weight:var(--w-data); font-size:var(--t-label); letter-spacing:.1em; }
+  .col .seclabel{ padding:0 var(--edge); }
+
+  /* stock rows — optical rhythm: every VISIBLE (ink-to-ink) gap is 8px */
+  .stock{
+    height:var(--row-stock); border-top:var(--rule) solid var(--ink);
+    padding:2px var(--edge) 7px var(--edge);
+    display:grid; grid-template-rows:var(--topline-h) 1fr; gap:4px;
+  }
+  .stock .topline{ display:flex; align-items:baseline; height:var(--topline-h); }
+  .stock .tk{ font-size:var(--t-ticker); font-weight:var(--w-display); width:var(--w-tk); letter-spacing:.04em; }
+  .stock .px{ font-family:var(--font-mono); font-size:var(--t-price); font-weight:var(--w-data); width:var(--w-px); }
+  .stock .chg{ font-family:var(--font-mono); font-size:var(--t-price); font-weight:var(--w-data); display:flex; align-items:center; gap:var(--gap-in); }
+  .stock .spark{ width:100%; height:var(--spark-h); }
+  .stock .spark svg{ width:100%; height:var(--spark-h); display:block; }
+  .stock .nodata{
+    height:var(--spark-h); display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-mono); font-size:var(--t-label); font-weight:var(--w-mono-lbl); letter-spacing:.30em;
+  }
+
+  /* task rows */
+  .task{
+    height:var(--row-task); border-top:var(--rule) solid var(--ink);
+    display:grid; grid-template-columns:1fr auto; align-items:center;
+    padding:0 var(--edge-task);
+  }
+  /* empty slot: 45° stripes — expanded gradient stops (WeasyPrint-validated) */
+  .task.empty{
+    background:repeating-linear-gradient(45deg, #000 0, #000 {{ m.stripe_ink }}px, #fff {{ m.stripe_ink }}px, #fff {{ m.stripe_ink + m.stripe_paper }}px);
+  }
+  .task .txt{ font-size:var(--t-text); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
+    overflow:hidden; }
+  .task .due{
+    font-family:var(--font-mono); font-size:var(--t-label); font-weight:var(--w-mono-lbl); letter-spacing:.08em;
+    border:var(--rule) solid var(--ink); padding:3px var(--gap-in); white-space:nowrap;
+  }
+  .task.today .due{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  .task.overdue{ background:var(--ink); color:var(--paper); }
+  .task.overdue .due{ background:var(--paper); color:var(--ink); border-color:var(--paper); }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- HEADER -->
+  <div class="band header">
+    <div class="cell date">
+      <div class="dow">{{ date_line }}</div>
+      <div class="yr">{{ year_spaced }}</div>
+    </div>
+    <div class="cell time">
+      <div class="clock mono">{{ clock }}</div>
+      <div class="sub">{{ tz_label }}</div>
+    </div>
+    <div class="cell mkt">
+      {% if market_open %}
+      <div class="mk">
+        <span class="lbl">{{ until_close }}</span>
+        <span class="bar"><i style="width:{{ progress_pct }}%"></i></span>
+      </div>
+      {% else %}
+      <div class="mk">
+        <span class="lbl">MARKET CLOSED</span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- STOCKS -->
+    <div class="col left">
+      <div class="seclabel"><span class="sq"></span>STOCKS<span class="count">{{ period_label }}</span></div>
+
+      {% for s in stocks %}
+      <div class="stock">
+        <div class="topline">
+          <span class="tk">{{ s.symbol }}</span><span class="px">{{ s.price }}</span>
+          <span class="chg">{{ s.change }}</span>
+        </div>
+        <div class="spark">
+          {% if s.chart %}{{ s.chart }}
+          {% else %}<div class="nodata">NO DATA</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="rule-v"></div>
+
+    <!-- TASKS -->
+    <div class="col right">
+      <div class="seclabel"><span class="sq"></span>TASKS<span class="count">{{ task_count_label }}</span></div>
+
+      {% for t in tasks %}
+      <div class="task{{ ' ' ~ t.state if t.state }}">
+        <span class="txt">{{ t.title }}</span>
+        <span class="due">{{ t.due }}</span>
+      </div>
+      {% endfor %}
+      {% for _ in range(empty_slots) %}
+      <div class="task empty"></div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
