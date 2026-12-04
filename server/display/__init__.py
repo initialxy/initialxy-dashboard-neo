@@ -89,7 +89,9 @@ class EPDDisplay:
                 "waveshare_epaper not installed — this is a Pi-only dependency "
                 "(server/requirements-pi.txt)"
             ) from exc
-        model_attr = self._panel.model.replace("-", "_")
+        # `waveshare-7.5` → vendor class attribute `waveshare_7_5`; the model
+        # string is config, so a panel swap is a config edit (FR-23).
+        model_attr = self._panel.model.replace("-", "_").replace(".", "_")
         cls = getattr(waveshare_epaper, model_attr, None)
         if cls is None:
             raise RuntimeError(f"unknown panel model: {self._panel.model!r}")

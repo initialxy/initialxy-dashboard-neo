@@ -70,7 +70,7 @@ M0/M1 items are prerequisites for everything else — do them first.
 
 ## M4 — Display controller (A-1)
 
-- [ ] **4.1 `server/display/`** — `EPDDisplay` wrapping `waveshare-epaper` (model + resolution from `config.json`): init, buffer bitmap, full refresh, clear; guarded vendor import; `NoDisplay` (PNG writer) shared with `--no-display`. Acceptance: interface tests with a fake driver; vendor code path is the only import of `waveshare_epaper`.
+- [x] **4.1 `server/display/`** — `EPDDisplay` wrapping `waveshare-epaper` (model + resolution from `config.json`): init, buffer bitmap, full refresh, clear; guarded vendor import; `NoDisplay` (PNG writer) shared with `--no-display`. Acceptance: interface tests with a fake driver; vendor code path is the only import of `waveshare_epaper`.
 - [ ] **4.2 Power-safe behavior (FR-21)** — clean shutdown (SIGTERM / systemd `ExecStop`) clears panel to white; crash/power loss keeps last image; no partial writes. Acceptance: SIGTERM during idle ⇒ clear called; render failure ⇒ no clear.
 
 ## M5 — Web service & scheduler (A-4)
