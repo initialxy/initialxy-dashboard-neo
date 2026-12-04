@@ -177,15 +177,19 @@ its token spec are normative for appearance.
 - **FR-17. Fetch discipline.** Market data is fetched on a minimum-interval cadence
   (original: ≥ 275 s between updates while the session is open, ≥ 30 s between symbol-set
   refetches) and **frozen when the market is closed** — the board keeps showing the closing
-  values. The session clock (weekdays, market timezone) also drives the header readout
-  (FR-1).
+  values. Closing is inclusive of a short post-close polling grace (5 minutes, the original's
+  `close + 300 s` leeway) so one last poll catches the official closing print; after the grace
+  the day is frozen. The session clock (weekdays, market timezone) also drives the header
+  readout (FR-1).
 - **FR-18. Ticker lookup.** The editor's search needs a symbol → (name, exchange) lookup,
   type-ahead responsive, without depending on price data.
 
 ### 5.4 Display pipeline
 
 - **FR-19. Reprint cadence.** The full board is re-rendered and re-inked on a 60 s
-  wall-clock schedule. An additional immediate reprint happens right after a successful push.
+  wall-clock schedule, and once at startup (a fresh boot must not leave the panel blank or
+  stale until the first boundary — as in the original). An additional immediate reprint
+  happens right after a successful push.
 - **FR-20. 1-bit guarantee.** Whatever is put on the panel must be 1-bit at the panel's
   native resolution. The pipeline must dither/binarize deliberately (or, preferably, the page
   must be designed so no dithering is needed — FR-2).

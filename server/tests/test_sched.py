@@ -73,6 +73,26 @@ def test_reprint_trigger_wakes_the_loop(fast_ticks: None) -> None:
     assert len(cycles) >= 2
 
 
+def test_startup_print_is_immediate(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The boundary is an hour away, yet the startup print must happen at once:
+    # a fresh boot must not leave the panel blank until the first tick.
+    def far_future(now: datetime) -> datetime:
+        return now + timedelta(hours=1)
+
+    monkeypatch.setattr(sched_mod, "next_tick", far_future)
+    cycles: list[float] = []
+    sched = Scheduler(lambda: cycles.append(time.monotonic()), _config())
+
+    async def main() -> None:
+        task = asyncio.create_task(sched.run())
+        await _wait_until(lambda: len(cycles) >= 1, timeout=2.0)
+        sched.stop()
+        await task
+
+    asyncio.run(main())
+    assert len(cycles) == 1
+
+
 def test_failure_keeps_serving(fast_ticks: None) -> None:
     calls = 0
 

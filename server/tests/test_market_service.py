@@ -94,6 +94,26 @@ def test_closed_market_frozen_on_closing_values() -> None:
     assert not svc.is_open()
 
 
+def test_post_close_grace_catches_closing_print() -> None:
+    # Last poll 15:56; the 275 s gate expires inside the 5-minute grace,
+    # so one more poll catches the official closing print. Past the grace
+    # the day is frozen (the original project's `close_ts + 300` leeway).
+    clock = FakeClock(datetime(2025, 6, 4, 15, 56, tzinfo=NY))
+    provider = FakeProvider()
+    svc = MarketService(provider, _market(), clock)
+    svc.get_snapshot(["AAPL"], ChartPeriod.D1)
+    assert provider.snapshot_calls == 1
+
+    clock.advance(minutes=5)  # 16:01 — inside grace, past the 275 s gate
+    svc.get_snapshot(["AAPL"], ChartPeriod.D1)
+    assert provider.snapshot_calls == 2
+
+    clock.advance(minutes=10)  # 16:11 — grace over: frozen for the night
+    svc.get_snapshot(["AAPL"], ChartPeriod.D1)
+    assert provider.snapshot_calls == 2
+    assert not svc.is_open()
+
+
 def test_symbol_set_change_refetch_gate() -> None:
     clock = _during_session()
     provider = FakeProvider()

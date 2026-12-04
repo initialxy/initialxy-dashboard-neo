@@ -1,9 +1,11 @@
-"""Reprint scheduler (TODO 5.2): 60 s wall-clock-aligned cycle + push trigger.
+"""Reprint scheduler (TODO 5.2): startup print + 60 s wall-clock-aligned cycle + push trigger.
 
 The steady state is `schedule → market → board → renderer → display` every
 60 s, aligned to the top of a minute (FR-6/FR-19 — "refresh targets even
 minutes": the phase comes from the wall clock, not from process start).
-`POST /api/reprint` sets the trigger event; the loop wakes early.
+Like the original project, the loop prints once at startup instead of
+leaving the panel blank until the first boundary. `POST /api/reprint`
+sets the trigger event; the loop wakes early.
 
 Failures are logged and the last image stays on the panel (FR-21): the
 render step never raises into the loop. Rendering runs off the event
@@ -51,7 +53,11 @@ class Scheduler:
         self._reprint.set()
 
     async def run(self) -> None:
-        _log.info("scheduler started (60 s wall-clock aligned)")
+        _log.info("scheduler started (startup print, then 60 s wall-clock aligned)")
+        # Startup print: a fresh boot must not leave the panel blank (or on
+        # the last image) until the first minute boundary — the original
+        # project prints shortly after init for the same reason.
+        await self._cycle()
         while not self._stop.is_set():
             delay = (next_tick(self._now()) - self._now()).total_seconds()
             self._reprint.clear()

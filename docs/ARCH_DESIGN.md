@@ -101,7 +101,7 @@ picks them up on the next 60 s tick or immediately on a reprint trigger.
 initialxy-dashboard-neo/
   server/
     main.py          # FastAPI app, router, startup/shutdown
-    sched.py         # 60 s wall-clock-aligned tick (even minutes, as the original)
+    sched.py         # startup print + 60 s wall-clock-aligned tick (even minutes)
     config.py        # config.json load + validation
     store.py         # document models + atomic store
     market/          # A-3
@@ -119,7 +119,7 @@ initialxy-dashboard-neo/
 
 ## 3. Data flows
 
-**Steady state (every 60 s, aligned to even minutes as the original):**
+**Steady state (one print at startup, then every 60 s aligned to even minutes):**
 
 ```
 sched tick → store.get_doc() → market.get_snapshot()   # frozen when market closed
@@ -266,7 +266,7 @@ at config load).
 | Source | Frequency | On SD? |
 |---|---|---|
 | Editor edits → `dashboard.db` | per user action | yes, SQLite transaction, KB-scale |
-| Market fetch + search cache | ≥275 s while open; **zero when closed** | **no** — in-memory |
+| Market fetch + search cache | ≥275 s while open (+5 min post-close grace); **zero once frozen** | **no** — in-memory |
 | Render artifacts (PDF/bitmap) | every render | **no** — in-memory; tmpfs only if spilled |
 | Logs | runtime | journald (optionally `Storage=volatile`) |
 | Chromium oracle | design-time/CI only | profile+cache on tmpfs when it runs |

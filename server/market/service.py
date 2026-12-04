@@ -6,7 +6,9 @@ memory only, for the process lifetime. Nothing here touches the SD card.
 Discipline:
 - market open  → fetch at most once per `min_update_interval` (275 s);
 - symbol-set/period change → refetch allowed after `min_refetch_interval` (30 s);
-- market closed → frozen on the closing values (one cold-start fetch only);
+- market closed → frozen on the closing values (one cold-start fetch only),
+  except for a short post-close polling grace that catches the official
+  closing print (the original project keeps a 5-minute leeway for it);
 - provider errors → keep last-good (cold start ⇒ empty ⇒ board shows NO DATA).
 """
 
@@ -27,6 +29,17 @@ _log = logging.getLogger(__name__)
 
 _MIN_UPDATE_INTERVAL = timedelta(seconds=275)
 _MIN_REFETCH_INTERVAL = timedelta(seconds=30)
+# Minutes past the close that still count as "worth polling" (the official
+# closing print lands just after the bell; the original project uses a
+# 300 s leeway for exactly this).
+_CLOSE_GRACE_MINUTES = 5
+
+
+def _minutes_of_day(hhmm: str) -> int:
+    hours, minutes = hhmm.split(":")
+    return int(hours) * 60 + int(minutes)
+
+
 _SEARCH_TTL = timedelta(hours=12)
 _SEARCH_CAP = 100
 
@@ -62,6 +75,24 @@ class MarketService:
         hhmm = local.strftime("%H:%M")
         return self._market.open <= hhmm < self._market.close
 
+    def _polling(self, now: datetime) -> bool:
+        """Open, or inside the post-close grace that catches the closing print.
+
+        Weekends never poll. The grace is inclusive of the close minute plus
+        `_CLOSE_GRACE_MINUTES`, mirroring the original project's
+        `close_ts + 300` leeway; `is_open` itself stays strict so any future
+        UI consumer sees the true session state.
+        """
+        local = now.astimezone(self._market.time_zone)
+        if local.weekday() >= 5:
+            return False
+        now_min = local.hour * 60 + local.minute
+        return (
+            _minutes_of_day(self._market.open)
+            <= now_min
+            <= _minutes_of_day(self._market.close) + _CLOSE_GRACE_MINUTES
+        )
+
     # -- snapshots -----------------------------------------------------------
 
     def _should_fetch(self, key: tuple[str, ...], now: datetime) -> bool:
@@ -70,7 +101,7 @@ class MarketService:
         if key != self._last_key:
             # Symbol set (or period) changed — refetch, but rate-limited.
             return now - self._last_fetch >= self._min_refetch
-        if not self.is_open(now):
+        if not self._polling(now):
             # Closed ⇒ frozen on closing values; unfreeze only on cold start.
             return not self._last_good
         return now - self._last_fetch >= self._min_update
