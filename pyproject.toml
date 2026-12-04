@@ -8,6 +8,14 @@ warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "possibly-undefined"]
 files = ["server"]
 
+[[tool.mypy.overrides]]
+module = ["server.models"]
+# Explained suppression (NFR-8): pydantic's own stubs expose `Any` inside
+# BaseModel's signatures, so *every* subclass definition trips
+# disallow_any_explicit through no fault of ours. The pydantic boundary is
+# type-checked end-to-end by the OpenAPI→TypeScript contract instead (ARCH §5.1).
+disable_error_code = ["explicit-any"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"
