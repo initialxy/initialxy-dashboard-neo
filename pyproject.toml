@@ -9,12 +9,17 @@ enable_error_code = ["ignore-without-code", "redundant-expr", "possibly-undefine
 files = ["server"]
 
 [[tool.mypy.overrides]]
-module = ["server.models"]
+module = ["server.models", "server.market.static"]
 # Explained suppression (NFR-8): pydantic's own stubs expose `Any` inside
 # BaseModel's signatures, so *every* subclass definition trips
 # disallow_any_explicit through no fault of ours. The pydantic boundary is
 # type-checked end-to-end by the OpenAPI→TypeScript contract instead (ARCH §5.1).
 disable_error_code = ["explicit-any"]
+
+[[tool.mypy.overrides]]
+module = ["yfinance.*"]
+# yfinance ships no stubs and no py.typed marker.
+ignore_missing_imports = true
 
 [tool.ruff]
 line-length = 100

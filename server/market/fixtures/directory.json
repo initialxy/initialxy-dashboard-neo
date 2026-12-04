@@ -1,0 +1,32 @@
+{
+ "AAPL": {
+  "symbol": "AAPL",
+  "name": "Apple Inc.",
+  "exchange": "NMS"
+ },
+ "MSFT": {
+  "symbol": "MSFT",
+  "name": "Microsoft Corporation",
+  "exchange": "NMS"
+ },
+ "NVDA": {
+  "symbol": "NVDA",
+  "name": "NVIDIA Corporation",
+  "exchange": "NMS"
+ },
+ "TSLA": {
+  "symbol": "TSLA",
+  "name": "Tesla, Inc.",
+  "exchange": "NMS"
+ },
+ "AMD": {
+  "symbol": "AMD",
+  "name": "Advanced Micro Devices, Inc.",
+  "exchange": "NMS"
+ },
+ "SPY": {
+  "symbol": "SPY",
+  "name": "SPDR S&P 500 ETF Trust",
+  "exchange": "PCQ"
+ }
+}

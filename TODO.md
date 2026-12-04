@@ -55,9 +55,9 @@ M0/M1 items are prerequisites for everything else — do them first.
 
 ## M2 — Market data (A-3)
 
-- [ ] **2.1 `MarketProvider` protocol + `StaticProvider`** — protocol: snapshot(symbols, period) → `{price, prevClose, history[]}` per FR-15; search(q) → `{symbol, name, exchange}` per FR-18 (identity only). Change value computed per period semantics (1D vs prev close; 7D/30D period change). `StaticProvider` serves committed fixtures for dev/CI (ARCH §9 Q3). Acceptance: pytest — history shapes per period; change math both semantics.
-- [ ] **2.2 `YFinanceProvider` + fetch discipline (FR-17)** — ≥275 s between updates while session open; ≥30 s between symbol-set refetches; **frozen when market closed** (weekdays in `market.timeZone`, open/close from config); in-memory last-good snapshot (cold start ⇒ NO DATA, FR-7). Acceptance: pytest with fake clock — freeze/refetch gates, last-good fallback on provider error.
-- [ ] **2.3 Search cache** — last 100 results, 12 h TTL, in-memory (ARCH §5/§6). Acceptance: TTL + cap tests; no disk writes.
+- [x] **2.1 `MarketProvider` protocol + `StaticProvider`** — protocol: snapshot(symbols, period) → `{price, prevClose, history[]}` per FR-15; search(q) → `{symbol, name, exchange}` per FR-18 (identity only). Change value computed per period semantics (1D vs prev close; 7D/30D period change). `StaticProvider` serves committed fixtures for dev/CI (ARCH §9 Q3). Acceptance: pytest — history shapes per period; change math both semantics.
+- [x] **2.2 `YFinanceProvider` + fetch discipline (FR-17)** — ≥275 s between updates while session open; ≥30 s between symbol-set refetches; **frozen when market closed** (weekdays in `market.timeZone`, open/close from config); in-memory last-good snapshot (cold start ⇒ NO DATA, FR-7). Acceptance: pytest with fake clock — freeze/refetch gates, last-good fallback on provider error.
+- [x] **2.3 Search cache** — last 100 results, 12 h TTL, in-memory (ARCH §5/§6). Acceptance: TTL + cap tests; no disk writes.
 
 ## M3 — Board page & renderer (A-2)
 
