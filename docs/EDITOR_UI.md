@@ -1,0 +1,167 @@
+# EDITOR_UI — editor PWA component architecture
+
+**Status:** Plan — governs the A-6 build (`frontend/`).
+**Look source:** [`../ui_design/editor.html`](../ui_design/editor.html) ·
+[`../ui_design/editor-dark.html`](../ui_design/editor-dark.html) · token spec
+[`../ui_design/index.html`](../ui_design/index.html) §04. Look & feel only — the mockups are
+**never** a code base; every value below is re-expressed as a theme token, no markup/CSS copied.
+
+## 0. The three rules (and how they're enforced)
+
+1. **Theme first.** The mock's design becomes the shadcn theme as closely as possible: every
+   color, radius, shadow, font size and tracking in the mockups is a token in
+   `globals.css` (`:root` + `.dark`). Components consume semantic utilities
+   (`bg-card`, `text-muted-foreground`, `rounded-xl`), never raw hex or arbitrary values.
+2. **Reuse shadcn.** Every pattern that a shadcn primitive already covers is built on it
+   (Button, Badge, Card, Command, Calendar, Alert, ToggleGroup, Separator, Skeleton, Sonner,
+   Textarea, Input). shadcn components are copied into the repo and extended **only** through
+   their CVA variant tables — never restyled ad hoc.
+3. **No one-off styling for recurring patterns.** A pattern that appears twice or more is
+   encapsulated as an app-level component (§4) and reused everywhere. One-offs are allowed
+   but must be justified; anything visual that recurs gets a token, not a class.
+
+Enforcement: no arbitrary Tailwind values (`p-[13px]`, `text-[#fff]`) — token or bust; new
+`ui/` files come from `npx shadcn@latest add`; app composites live in `src/components/` and
+are listed in §4; a new visual pattern meeting a second occurrence blocks the PR until
+extracted.
+
+---
+
+## 1. Token → theme mapping (`globals.css`)
+
+shadcn semantic variables, exact mock values. Extended tokens (shadcn has none) are listed
+last; they exist so state colors are semantic, not ad hoc.
+
+| Theme token | Light (`:root`) | Dark (`.dark`) | Mock source |
+|---|---|---|---|
+| `--background` | `#eef1f6` | `#14161c` | `--bg` |
+| `--foreground` | `#101828` | `#f4f5f7` | `--fg` |
+| `--card` / `--card-foreground` | `#ffffff` / `#101828` | `#1e2128` / `#f4f5f7` | `--card` |
+| `--popover` / `--popover-foreground` | `#ffffff` / `#101828` | `#1e2128` / `#f4f5f7` | cards on overlays |
+| `--primary` / `--primary-foreground` | `#2e4de6` / `#ffffff` | `#466ef1` / `#ffffff` | `--accent` / `--on-accent` |
+| `--secondary` / `--secondary-foreground` | `#f2f4f7` / `#475467` | `white 8%` / `#a6adb8` | `--inset` / `--fg-2` |
+| `--muted` / `--muted-foreground` | `#f2f4f7` / `#98a2b3` | `white 8%` / `#6d7480` | `--inset` / `--mut` |
+| `--accent` / `--accent-foreground` | `#edeffd` / `#2e4de6` | `indigo 18%` / `#466ef1` | `--accent-soft` |
+| `--destructive` / `--destructive-foreground` | `#e11d48` / `#ffffff` | `#fb7185` / `#ffffff` | `--down` |
+| `--border`, `--input` | `#e4e7ec` | `white 8%` | `--line` |
+| `--ring` | `#2e4de6` | `#466ef1` | focus = accent |
+| *ext* `--success` / `--success-soft` | `#0e9f6e` / `#ecfdf3` | `#34d399` / `green 14%` | `--up` |
+| *ext* `--danger-soft` | `#fff1f2` | `rose 14%` | `--down-soft` |
+| *ext* `--warning` / `-soft` / `-border` / `-text` | `#f79009` / `#fffaeb` / `#f8ddb0` / `#b25e09` | `#fbbf24` / `amber 12%` / `35%` / `#fbbf24` | `--warn*` |
+
+Three ink levels matter in the mock (`--fg`, `--fg-2`, `--mut`). They map to
+`--foreground`, `--secondary-foreground`, `--muted-foreground` — no custom ink tokens.
+
+**Shape & type scale** (Tailwind v4 `@theme` keys — standard utilities, custom scale):
+
+- Radius: `--radius-md: 6px` (tags) · `--radius-lg: 12px` (controls) · `--radius-xl: 16px`
+  (buttons) · `--radius-2xl: 18px` (cards) · pills use `rounded-full`. Mock's 4 px spacing
+  scale **is** Tailwind's default spacing scale — no tokens needed.
+- Shadows: `--shadow-card` (two-layer, mock `--shadow`) and `--shadow-accent` (primary
+  button); dark variants swap to black shadows per `editor-dark.html`.
+- Type: `--text-micro: 10px` · `--text-caption: 11px` · `--text-body: 13px` ·
+  `--text-title: 14px` · `--text-symbol: 15px` · `--text-lead: 16px` · `--text-input: 17px` ·
+  `--text-display: 22px`; weights 500/600/700/800 = `font-medium/semibold/bold/extrabold`;
+  `--tracking-label: .1em` for uppercase labels.
+- Fonts: `--font-sans: Inter` · `--font-mono: 'IBM Plex Mono'`, both **self-hosted** (same
+  woff2 discipline as the board; no Google Fonts on a LAN appliance). The "live numbers in
+  mono" rule is a convention: prices, changes, dates, counters, calendar days use
+  `font-mono`.
+
+Dark mode: class strategy (`.dark` on `<html>`), system or explicit preference (FR-14) via
+`next-themes`. Dark differs **only** in the variable blocks — exactly like the mockups.
+
+---
+
+## 2. shadcn primitives adopted (via CLI, copied into repo)
+
+| shadcn component | Used for | Extension needed |
+|---|---|---|
+| `button` | every button: primary block (Push, Add Stock/Task), ghost `＋ Stock`, icon buttons | sizes: `icon-sm` (28 px), `xl` (48 px tap); variant `destructive-soft` (rose-soft bg, rose fg) |
+| `badge` | change chips, due-date pills, exchange tags | variants `up`/`down` (soft tints), `mono` sizing |
+| `card` | stock cards, task rows, settings card, search rows, composer, calendar card | none |
+| `input` / `textarea` | ticker query, task title composer | none |
+| `command` (cmdk) | ticker type-ahead: input + keyboard-navigable result list | none |
+| `calendar` (react-day-picker) | month calendar, screen 4 | day cells in `font-mono`, selected day = accent circle (via its documented `classNames` props) |
+| `alert` | capacity warning | variant `warning` (amber tokens) |
+| `toggle-group` | segmented controls (single-select) | none (themed via tokens) |
+| `separator` | settings row dividers | none |
+| `skeleton` | search-result loading rows | none |
+| `sonner` | save-failure toasts (ARCH §5.1) | none |
+
+Deliberately **not** adopted: `scroll-area` (phones scroll natively; the mock's hidden
+scrollbar is native behavior), `dialog`/`sheet` (no modals in the settled design), `switch`
+(the mock's `.toggle` CSS has no user since the Market-day toggle was removed), `tooltip`
+(no hover on phones), `select`/`tabs` (segmented + chips cover every choice pattern).
+
+---
+
+## 3. Mock pattern → component map
+
+| Mock class(es) | Built as | On top of |
+|---|---|---|
+| `.nav` `.title` `.iconbtn` `.cancel` `.sbar` | `AppScreen` (nav slot: centered title, leading `IconButton`, trailing `IconButton`/Cancel text; scroll slot; sticky bottom-bar slot with the mock's fade gradient) | `Button` |
+| `.card.off` `.trow.off` | `StockCard` / `TaskRow` `muted` prop (same chrome, muted content) | `Card`, `Badge` |
+| `.sec` `.rlabel` | `SectionHeader` (uppercase `--tracking-label`, counter in `font-mono`, optional `+ Add`) | — |
+| `.grip` | `Grip` (drag handle, dnd-kit listeners) | `Button` icon-sm ghost |
+| `.del` | delete button inside row shells | `Button` destructive-soft icon-sm |
+| `.chip.up/.down` | `ChangeChip` | `Badge` variant |
+| `.dpill` (+today/overdue) | `DuePill` (variants: plain/today/overdue/none) | `Badge` |
+| `.botbar` `.btn.primary/.ghost` | `AppScreen` footer; buttons via shadcn variants | `Button` |
+| `.setcard` `.setrow` | `SettingsCard` / `SettingsRow` (label + sub + control slot) | `Card`, `Separator` |
+| `.seg` (track style) | `SegmentedControl variant="track"` | `ToggleGroup` |
+| `.dchips` (pill style) | `SegmentedControl variant="chips"` — same primitive, two visual variants | `ToggleGroup` |
+| `.searchbar` `.sres` `.sres.added` | `TickerSearch` + `SearchResultRow` (fixed 64 px ticker column; added = muted + non-selectable) | `Command` |
+| `.capwarn` | `CapacityWarning` (text pattern recurring on both add screens) | `Alert` warning |
+| `.tinput` | task composer | `Textarea` |
+| `.cal*` | shadcn `Calendar`, themed | `Calendar` |
+| `.spark` (editor sparkline) | `Sparkline` — attribute-styled SVG (same discipline as the board charts) | — |
+
+## 4. App-level composite components (`src/components/`)
+
+1. **`AppScreen`** — the recurring screen chrome (nav / scroll / bottom bar). All four screens.
+2. **`IconButton`** — circular card-bg/border/shadow button (back, gear). Wraps `Button`.
+3. **`SectionHeader`** — uppercase label + mono counter + optional add action.
+4. **`RowShell`** — grip + content slot + delete button; the stock/task rows' shared skeleton.
+5. **`StockCard`** — `RowShell` + symbol/price (`font-mono`), `Sparkline`, `ChangeChip`, `muted`.
+6. **`TaskRow`** — `RowShell` + title (+ sub line), `DuePill`, `muted`, overdue text tint.
+7. **`ChangeChip` / `DuePill`** — thin `Badge` wrappers encoding the chip vocabularies.
+8. **`CapacityWarning`** — `Alert`-warning wrapper with the recurring capacity copy.
+9. **`TickerSearch` / `SearchResultRow`** — cmdk-based type-ahead; results from
+   `GET /api/market/search` (server caches: last 100, 12 h TTL).
+10. **`SegmentedControl`** — single-select `ToggleGroup`, variants `track` (settings) /
+    `chips` (due date). One primitive for "choose one of N" everywhere.
+11. **`SettingsCard` / `SettingsRow`** — grouped settings rows with dividers.
+12. **`Sparkline`** — tiny SVG line, attribute-styled, `font`-agnostic.
+13. **`Toaster` + `toast()` helper** — sonner, wired to API-error toasts.
+
+Data hooks (presentational UI stays dumb): `useDashboard` (boot `GET /api/dashboard`),
+`useTickerSearch` (debounced, TTL-cached), `useReprint` (POST + toast on failure). Optimistic
+list-replace `PUT`s keep saves snappy; failed saves toast, never drop (ARCH §5.1).
+
+## 5. Screens → composition
+
+- **Edit** — `AppScreen` (title *Dashboard*, gear) → `SectionHeader`+`StockCard[]` (dnd-kit
+  sortable) → `SectionHeader`+`TaskRow[]` → footer `Button ghost` + `Button primary`.
+- **Settings** — `AppScreen` (back, *Settings*) → `SettingsCard` with two `SettingsRow`s
+  (`SegmentedControl track`) → footer `Button primary block` *Push to Dashboard*.
+- **Add/Edit stock** — `AppScreen` (back, title, Cancel) → `TickerSearch` →
+  `CapacityWarning` (at 4/4) → results list → footer block button. Add and edit are the same
+  component, pre-populated (mock's own note); routes `/stock/new`, `/stock/:symbol`.
+- **Add/Edit task** — `AppScreen` → `Textarea` → `SectionHeader` *Due date* →
+  `SegmentedControl chips` → `Calendar` when *Pick a date* → footer block button. Same
+  reuse for edit.
+
+Reordering uses **dnd-kit** (the dependency behind shadcn's own sortable-list recipe); list
+order is the stored `ord` (FR-12), sent as list-replace `PUT`s.
+
+## 6. Conventions & guardrails
+
+- Tokens only: no hex, no arbitrary values; extended state tokens (§1) cover up/down/warn.
+- `ui/` = shadcn copies, extended only via CVA variants; `components/` = §4 composites.
+- Every color/state/radius/shadow/size traces to a §1 token; if it can't, it's a one-off and
+  needs a comment saying why.
+- Dark mode touches only `.dark` variable blocks.
+- Numbers in mono; labels uppercase + `--tracking-label`; tap targets ≥ 28 px (48 primary).
+- Visual parity: each screen screenshot-reviewed against its mock during build (the mock is
+  the spec, but re-expressed — the AGENTS.md rule, applied to the editor).

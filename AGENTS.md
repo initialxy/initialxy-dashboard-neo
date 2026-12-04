@@ -20,6 +20,7 @@ technical-design time.
 | Path | What |
 |---|---|
 | `docs/PRD.md` | **Start here.** Requirements: purpose, FR-1…23, NFR-1…7, component requirements A-1…A-6, open questions Q1…Q4 (Q1–Q3 resolved in `docs/ARCH_DESIGN.md`). |
+| `docs/EDITOR_UI.md` | Editor PWA component architecture: mock→shadcn theme token mapping, adopted primitives, composite-component inventory, guardrails. |
 | `docs/ARCH_DESIGN.md` | Technical design draft: stack choices (one FastAPI process, React 19 + shadcn editor PWA, Jinja zero-JS board page, WeasyPrint renderer with Chromium as baseline oracle, SQLite, yfinance behind a provider protocol), component map A-1…A-6, render pipeline, API/storage schemas. |
 | `ui_design/index.html` | Look-&-feel hub: constraints, e-ink design rules, mockups (live iframes), design-token specs (dashboard §03, editor §04), design decisions. **Source of truth for look & feel only — not a code base.** |
 | `ui_design/dashboard.html` | Dashboard mockup — exact 800×480, strictly `#000`/`#fff`, self-contained. |

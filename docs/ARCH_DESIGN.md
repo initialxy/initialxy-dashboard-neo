@@ -93,7 +93,7 @@ picks them up on the next 60 s tick or immediately on a reprint trigger.
 | A-3 Market data service | `server/market/` — `MarketProvider` protocol, `YFinanceProvider`, `StaticProvider`; fetch discipline + freeze per FR-17; in-memory snapshot + search caches (no SD writes) |
 | A-4 Web service | `server/main.py` — FastAPI app: PWA statics, `/board`, JSON API, scheduler loop, reprint trigger |
 | A-5 Storage | `server/store.py` — stdlib `sqlite3`, pydantic models at the boundary; one transaction per edit |
-| A-6 Editor PWA | `frontend/` — React 19 + Vite + shadcn/ui; talks only to A-4 |
+| A-6 Editor PWA | `frontend/` — React 19 + Vite + shadcn/ui; talks only to A-4; component architecture plan: [`EDITOR_UI.md`](EDITOR_UI.md) |
 
 ```
 initialxy-dashboard-neo/
