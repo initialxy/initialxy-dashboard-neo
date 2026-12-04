@@ -1,0 +1,7 @@
+{
+  "port": 8010,
+  "dashboardTimeZone": "America/Los_Angeles",
+  "dateFormat": "%a %b %d",
+  "market": { "open": "09:30", "close": "16:00", "timeZone": "America/New_York" },
+  "panel": { "model": "waveshare-7.5", "width": 800, "height": 480 }
+}

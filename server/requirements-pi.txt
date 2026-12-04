@@ -1,0 +1,5 @@
+# Pi-only additions on top of requirements.txt (TODO M0.3, ARCH §8).
+-r requirements.txt
+waveshare-epaper
+RPi.GPIO
+spidev

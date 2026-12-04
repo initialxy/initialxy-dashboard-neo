@@ -1,0 +1,42 @@
+[tool.mypy]
+python_version = "3.13"
+strict = true
+disallow_any_explicit = true
+warn_unused_ignores = true
+extra_checks = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "possibly-undefined"]
+files = ["server"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+# docs/ holds illustrative snippets, not formatted code.
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = [
+  "E",    # pycodestyle errors
+  "W",    # pycodestyle warnings
+  "F",    # pyflakes
+  "I",    # isort (ruff sorts imports)
+  "N",    # pep8-naming
+  "ANN",  # flake8-annotations (100 % type annotations)
+  "B",    # flake8-bugbear
+  "UP",   # pyupgrade
+  "RUF",  # ruff-specific rules
+  "SIM",  # flake8-simplify
+]
+ignore = [
+  "ANN401", # allow `object` / bounded dynamic typing where genuinely needed
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN201"] # test functions need no return annotation
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.pytest.ini_options]
+testpaths = ["server/tests"]
+addopts = "-q"
