@@ -28,24 +28,49 @@ function AppScreen({
   footer,
   scrollClassName,
 }: AppScreenProps) {
+  const headerRef = React.useRef<HTMLElement>(null);
+  const [headerHeight, setHeaderHeight] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const measure = () => { setHeaderHeight(el.offsetHeight); };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => { observer.disconnect(); };
+  }, []);
+
   return (
     <div className="relative flex h-dvh flex-col bg-background text-foreground">
-      {/* Mock `.nav`: 4 px below the (real) status bar; on a PWA the status bar
-          floats over the page, so reserve safe-area + breathing room. Slots are
-          fixed-width wrappers so a lone leading/trailing button lands on the
-          correct edge (justify-between alone parks a single child at the start). */}
-      <nav
-        className="relative flex items-center justify-between px-4 pb-3"
-        style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}
+      {/* Overlay header with the botbar's gentle fade (downward instead of
+          upward) so scrolled content melts under it. Slots are fixed-width
+          wrappers so a lone leading/trailing button lands on the correct edge
+          (justify-between alone parks a single child at the start). */}
+      <header
+        ref={headerRef}
+        className="absolute inset-x-0 top-0 z-10 bg-linear-to-b from-background from-60% to-transparent"
       >
-        <div className="flex items-center">{leading}</div>
-        <h1 className="absolute left-1/2 -translate-x-1/2 text-display font-extrabold tracking-tight">
-          {title}
-        </h1>
-        <div className="flex items-center justify-end">{trailing}</div>
-      </nav>
-      {fixed}
-      <main className={cn("flex-1 overflow-y-auto px-4 pb-24", scrollClassName)}>{children}</main>
+        <nav
+          className="flex items-center justify-between px-4 pb-3"
+          style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}
+        >
+          <div className="flex items-center">{leading}</div>
+          <h1 className="absolute left-1/2 -translate-x-1/2 text-display font-extrabold tracking-tight">
+            {title}
+          </h1>
+          <div className="flex items-center justify-end">{trailing}</div>
+        </nav>
+        {fixed}
+      </header>
+      {/* paddingTop keeps the first card clear of the (now overlaying) header
+          plus the screen's usual 12 px content gap — and gives the focus ring
+          of the first input room so it never looks clipped by the header. */}
+      <main
+        className={cn("flex-1 overflow-y-auto px-4 pt-3 pb-24", scrollClassName)}
+        style={{ paddingTop: headerHeight + 12 }}
+      >
+        {children}
+      </main>
       {/* mock `.botbar`: 12/16/24 padding — the 16 px edge matches the cards'
           inset so the buttons are exactly as wide as the cards above them */}
       {footer ? (
