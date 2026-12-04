@@ -83,20 +83,30 @@ its token spec are normative for appearance.
 
 - **FR-1. Composition.** Single full-screen static layout filling the panel exactly
   (currently 800×480):
-  - **Header band** (inverted): date | clock with timezone | market readout (session-
-    progress bar + "Xh:Ym until market close"; collapses to a single **MARKET CLOSED** line
-    when the session is over).
-  - **Left column: stocks.** Each card: symbol, current price, previous close, day change
-    (▲/▼), and an intraday chart scaled to full card height with the previous-close level as
-    a dotted line and the move-to-close filled solid.
+  - **Header band** (inverted): date | clock rendered in the configured dashboard timezone
+    (`dashboardTimeZone`, a config-file datum — FR-16) with that timezone as its label |
+    market readout (session-progress bar +
+    "Xh:Ym until market close"; collapses to a single **MARKET CLOSED** line when the
+    session is over). The market readout is always present — there is no toggle for it.
+  - **Section labels** carry live counters: STOCKS shows the current chart period
+    (e.g., "30D"); TASKS shows the number of tasks — every task on the list is open
+    (e.g., "5 OPEN").
+  - **Left column: stocks.** Each card: symbol, current price, previous close, and a change
+    (▲/▼). The chart is scaled to full card height and its semantics depend on the chart
+    period: **1D** draws the previous-close level as a dotted line with the move-to-close
+    filled solid; **7D/30D** have no baseline or fill — the y-range spans the line's lowest
+    to highest point — and the change shown is the period's change, not the day's.
   - **Right column: tasks.** Each row: title + boxed due-date chip. Overdue inverts the
     whole row; due today inverts just the chip.
+  - **Order is purely manual** (FR-12): the board renders stocks and tasks in the user's
+    editor order — no automatic sorting by urgency, due date or symbol.
 - **FR-2. 1-bit rendering.** The dashboard page may use only `#000` and `#fff`: no grey,
   opacity, gradient, shadow or border-radius (all dither into noise; the exception is the
   intentional 45° stripe texture used to fill unused task slots).
 - **FR-3. Capacity.** Hard limits: **4 stocks / 6 tasks** — the board cannot scroll.
-  Unused task slots render the stripe texture. Items beyond stock capacity are never shown
-  on the board (the editor surfaces the overflow, see FR-10).
+  Unused task slots render the stripe texture. Items beyond either limit are never shown on
+  the board: it renders at most the first 4 stocks / first 6 tasks in user order. Users may
+  store more of either; the editor surfaces and warns about the overflow (FR-9, FR-10).
 - **FR-4. Tasks have no done state.** A finished task is removed; nothing is checked off,
   struck through or archived.
 - **FR-5. Static, zero-interaction page.** No animation, no hover, no scroll, no client-side
@@ -106,8 +116,8 @@ its token spec are normative for appearance.
 - **FR-6. Time.** Clock + date update with every 60 s reprint (wall-clock aligned, as in the
   original: refresh targets even minutes). Format is user-configurable (FR-16).
 - **FR-7. Resilience.** Transient failures of market data or the network must never break the
-  board. The board falls back to the last good data, and missing data renders as a defined
-  empty state — never a blank or crashed page.
+  board. The board falls back to the last good data, and a stock whose data is unavailable
+  renders a **NO DATA** label in place of its chart — never a blank or crashed page.
 
 ### 5.2 The editor (PWA)
 
@@ -120,39 +130,47 @@ its token spec are normative for appearance.
      screens in edit mode), delete, and section headers counting against board capacity
      ("Stocks · 5 / 4"). Overflow cards are visually dimmed but remain editable; the close
      button stays live.
-  2. **Settings** — clock format (24 h / 12 h), market-day bar toggle, chart period
-     (1D / 7D / 30D; default 30D).
+  2. **Settings** — exactly two controls: clock format (24 h / 12 h) and chart period
+     (1D / 7D / 30D; default **1D**). A setting change is saved the moment it is made;
+     the screen's **Push to Dashboard** button forces an immediate reprint (FR-11).
   3. **Add / edit stock** — live ticker search (name + exchange tag; identity only, no price
      data in results), "already on the list" indicator, amber capacity warning at 4/4.
   4. **Add / edit task** — title composer + due-date chips (No date / Today / Pick a date) +
-     month calendar.
+     month calendar, and the same amber capacity warning at 6/6.
 - **FR-10. Capacity visibility.** The board's hard limits (FR-3) are surfaced in the editor:
-  per-section counters and overflow styling. The board shows at most the first 4 stocks /
-  6 tasks in user order.
-- **FR-11. Explicit push.** Changes are staged in the editor and committed with a single
-  **Push to Dashboard** action (screen 2). There is **no live on-phone preview** of the
-  board; a push is a local write (server and browser share the Pi) that also triggers an
-  immediate reprint. (Exact wire protocol: open question Q1.)
+  per-section counters ("Stocks · 5 / 4", "Tasks · 7 / 6"), greyed-out overflow cards
+  (beyond the 4th stock / 6th task — identical card chrome, muted content, still fully
+  editable), and capacity warnings on both add screens. The board shows at most the first
+  4 stocks / 6 tasks in user order.
+- **FR-11. Immediate save, explicit reprint.** Every edit — content (add / edit / delete /
+  reorder) and settings alike — persists server-side as it is made; nothing is staged. The
+  **Push to Dashboard** action (screen 2) saves nothing: it only forces an immediate reprint
+  on top of the regular 60 s cadence (FR-19). There is **no live on-phone preview** of the
+  board. (Exact wire protocol: open question Q1.)
 - **FR-12. Persistence & ordering.** All content and settings persist across Pi restarts and
   power cycles. User ordering of stocks/tasks is preserved.
-- **FR-13. Concurrency.** Single-user, single-session is the supported case; at minimum, a
-  push must never leave the stored state half-written (atomic replace of the dashboard
-  definition).
+- **FR-13. Concurrency.** Single-user, single-session is the supported case; at minimum, no
+  persisted edit may ever leave the stored state half-written (atomic update of the dashboard
+  document).
 - **FR-14. Dark mode.** The editor honors light/dark (system or explicit preference) using
   the two-token-palette approach already specified in the design files.
 
 ### 5.3 Data & market logic
 
 - **FR-15. Stock data.** For each of the (≤ 4) symbols the system maintains: current price,
-  previous close, day change, and the selected-period price history needed by the chart
-  (default: 1D intraday, 5-minute granularity; 7D/30D per settings). A market data provider
+  previous close, the selected chart period's price history (default: 1D intraday,
+  5-minute granularity; 7D/30D per settings), and the card's change value — vs previous
+  close for 1D, the period's change for 7D/30D. A market data provider
   with the same capability as the original (Yahoo Finance via `yfinance`) satisfies this;
   the provider is a swappable component, not a requirement.
-- **FR-16. Settings surface.** At minimum: time format, date format, market-day bar toggle,
-  chart period, market session parameters (open 09:30, close 16:00, `America/New_York` —
-  configurable), e-ink model/resolution (fixed values in practice). The original's
-  `appconfig.json` is the floor; user-editable ones travel through the editor's Settings
-  screen.
+- **FR-16. Settings surface.** Two tiers, with the editor's Settings screen (FR-9.2) as the
+  exhaustive list of what the phone can change:
+  - **Editor-editable:** clock format, chart period.
+  - **Config-file only** (as in the original's `appconfig.json`, which is the floor for
+    expressiveness): date format, dashboard timezone (`dashboardTimeZone`, pre-populated as
+    `America/Los_Angeles` — the clock's timezone, FR-1), market session parameters (open
+    09:30, close 16:00, market timezone `America/New_York`), e-ink model and panel
+    resolution (FR-23).
 - **FR-17. Fetch discipline.** Market data is fetched on a minimum-interval cadence
   (original: ≥ 275 s between updates while the session is open, ≥ 30 s between symbol-set
   refetches) and **frozen when the market is closed** — the board keeps showing the closing
@@ -168,6 +186,13 @@ its token spec are normative for appearance.
 - **FR-20. 1-bit guarantee.** Whatever is put on the panel must be 1-bit at the panel's
   native resolution. The pipeline must dither/binarize deliberately (or, preferably, the page
   must be designed so no dithering is needed — FR-5).
+- **FR-21. Power-safe behavior.** On unexpected loss of data or render failure the panel
+  simply keeps its last image (e-ink retains). A clean shutdown clears the panel; no partial
+  writes.
+- **FR-22. Supervision.** The whole system (web service, data fetch, display pipeline) is a
+  single long-running service supervised on the Pi (restart on crash, start at boot). The
+  original's "one process, everything in it" shape is a reasonable starting point but not
+  mandated.
 - **FR-23. Resolution flexibility.** The dashboard must be implemented against a
   configurable target (width × height, 1-bit), not a hardcoded one:
   - **800×480 is the guaranteed target** — the fully-specified composition in
@@ -178,13 +203,6 @@ its token spec are normative for appearance.
   - Other 1-bit resolutions are a best-effort goal: they must render correct content and
     visual language, may not be pixel-identical to the 800×480 spec, and are not part of the
     acceptance criteria until one is actually deployed.
-- **FR-21. Power-safe behavior.** On unexpected loss of data or render failure the panel
-  simply keeps its last image (e-ink retains). A clean shutdown should clear or leave a
-  defined image; no partial writes.
-- **FR-22. Supervision.** The whole system (web service, data fetch, display pipeline) is a
-  single long-running service supervised on the Pi (restart on crash, start at boot). The
-  original's "one process, everything in it" shape is a reasonable starting point but not
-  mandated.
 
 ## 6. Non-functional requirements
 
@@ -193,15 +211,14 @@ its token spec are normative for appearance.
   the headless renderer as competing heavy processes with the SD card churning. (The exact
   rendering tech is open — see A-2 and Q2.)
 - **NFR-2. SD-card longevity.** Bounded write amplification: no per-minute disk writes for
-  volatile data; persistence only on change (push).
+  volatile data; persistence only on user edits (FR-11) — never on the 60 s reprint cadence.
 - **NFR-3. LAN-only, no account, no cloud.** All state lives on the Pi. The editor must work
   fully offline *once loaded* except for pushes and data fetches (which require the Pi
   online; the Pi requires internet for market data — a data outage degrades the board to
   last-good, FR-7, it does not break the editor or the display).
 - **NFR-4. Deterministic rendering.** The board image for a given (data, settings, minute)
-  must be pixel-stable — a full e-ink refresh every 60 s that redraws nothing visible is
-  wasted flash and must not happen (the original re-inks unconditionally; a diff-and-skip
-  optimization is desirable, not required).
+  must be pixel-stable. The 60 s re-ink is unconditional: the clock changes every minute, so
+  the composition always carries new information — no diffing or skip logic is wanted.
 - **NFR-5. Two independent frontends.** The board page and the editor PWA are separate
   artifacts with separate budgets: the board page is lean static HTML/CSS (ideally zero JS);
   the editor is a modern mobile web app. They share no runtime code requirement and only
@@ -229,23 +246,24 @@ The following components must exist; how they are packaged is a technical-design
   must honor the exact CSS/visual spec in `ui_design/dashboard.html`. (Open: Q2.)
 - **A-3. Market data service.** Fetches and caches quotes/history per FR-17, exposes current
   (data, settings) to A-2 and to the editor.
-- **A-4. Web service (LAN).** Serves the editor PWA, receives pushes (FR-11), serves/accepts
-  reads of the dashboard document, and triggers A-2→A-1 on schedule (FR-19).
+- **A-4. Web service (LAN).** Serves the editor PWA, receives the phone's edits and reprint
+  triggers (FR-11), serves/accepts reads of the dashboard document, and triggers A-2→A-1 on
+  schedule (FR-19).
 - **A-5. Storage.** Persistent, bounded-write, single-writer store for the dashboard
   document (content + settings).
 - **A-6. Editor PWA.** The four screens of FR-9; talks only to A-4.
 
 Data flow (steady state): `A-4 schedule → A-3 (cached data) → A-2 render → A-1 ink`,
-repeating every 60 s. Data flow (edit): `phone PWA → A-4 → A-5 (atomic) → immediate A-2 → A-1`.
+repeating every 60 s. Data flow (edit): `phone PWA → A-4 → A-5 (atomic save)`; the board picks
+it up on the next 60 s cycle, or immediately when a Push trigger fires `A-2 → A-1`.
 
 ## 8. Open questions
 
 | # | Question | Notes |
 |---|---|---|
-| **Q1** | **Push protocol** — how content+settings travel phone → Pi (plain HTTP endpoint? something else?)? | The last loose piece: once a push lands locally, A-4 simply triggers a refresh. Carried over from `ui_design` §05. |
+| **Q1** | **Push protocol** — how content+settings travel phone → Pi (plain HTTP endpoint? something else?)? | Semantics are settled (FR-11: every edit saves immediately; "Push" is only a reprint trigger); the wire format is the last loose piece. Carried over from `ui_design` §05. |
 | **Q2** | **Board renderer** — keep headless Chromium (proven, flexible, heavy) or a lighter engine? | Must render the exact `ui_design/dashboard.html` spec at exactly 800×480. Decision at technical-design time; the board page's zero-JS design makes both viable. |
 | Q3 | Data provider — stay with Yahoo Finance, or abstract now (e.g., allow a static/fake source for dev)? | Leans toward "keep yfinance, isolate behind the A-3 interface." |
-| Q4 | Do 7D/30D chart periods change the *data* the board needs, or only the chart's time range? | Affects what A-3 must cache. Confirm against `dashboard.html` chart spec. |
 
 ## 9. Definition of done (for the requirements phase)
 

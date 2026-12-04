@@ -54,8 +54,9 @@ shared SPA:
    `ui_design/dashboard.html` exactly at 800×480 (the guaranteed target; other panel
    resolutions are a flexibility goal — PRD FR-23).
 2. **Editor PWA** — installable, four screens (edit · settings · add/edit stock · add/edit
-   task), light + dark mode. Changes are staged and committed with an explicit
-   **Push to Dashboard**; there is **no on-phone preview** of the board.
+   task), light + dark mode. Every edit — content and settings alike — saves immediately;
+   **Push to Dashboard** only forces an immediate reprint; there is **no on-phone
+   preview** of the board.
 
 **The board**: header band (date | clock+timezone | market readout with session-progress
 bar), stocks left, tasks right. Hard capacity **4 stocks / 6 tasks** — the board can't
@@ -92,6 +93,10 @@ look decisions; if a requirement forces a visual change, update mockups + `index
   a push lands locally, A-4 just triggers a refresh.
 - **Q2 Board renderer** — keep headless Chromium or go lighter.
 - **Q3 Data provider** — keep yfinance behind A-3 or abstract now.
+
+(Former **Q4 chart periods** is resolved: 7D/30D drop the prev-close baseline and fill —
+the chart spans its low to high — and the change shown becomes the period's change; see
+FR-1/FR-15.)
 - **Q4 Chart periods** — do 7D/30D change the data A-3 must cache?
 
 ## Working agreements learned the hard way

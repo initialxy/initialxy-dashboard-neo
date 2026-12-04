@@ -201,7 +201,9 @@
     previous-close level, so a prev-close far above or below the line becomes the top or bottom
     edge — and draws a <b>dotted previous-close level with the area between it and the price line
     filled solid</b>: the day's move reads as a shape, not a second line to compare. No endpoint
-    dots on the price line. Every visible gap in a card
+    dots on the price line. This is the <b>1D</b> treatment (the default period); at
+    <b>7D/30D</b> the baseline and fill are dropped — the chart spans its own low to high —
+    and the change shown becomes the period's change, not the day's. Every visible gap in a card
     (rule → ticker, ticker → chart, chart → rule) is <b>optically set to 8 px</b>. The header
     right carries the <b>session-progress bar under a large “0:08 UNTIL MARKET CLOSE”
     readout</b>, right-aligned to the default 20 px inset — and when
@@ -323,10 +325,11 @@
     pills showing the real date; stock and task cards share one fixed height so the list reads as
     a uniform rhythm; list spacing is two-tier — 12 px within a group, 20 px between groups
     (section headers, the last card and the bottom buttons all sit 20 px apart). Screen 2 is a
-    plain <b>Settings</b> screen — clock format (24 h / 12 h), the market-day bar toggle, the
-    stock chart period (1D / 7D / 30D; default 30D), and a single <b>“Push to Dashboard”</b>
-    action in the bottom bar — the same confirm pattern as Screens 3 and 4. No on-phone
-    preview — the board simply refreshes from whatever is pushed.
+    plain <b>Settings</b> screen — exactly two controls: clock format (24 h / 12 h) and the
+    stock chart period (1D / 7D / 30D; default 1D) — and a single <b>“Push to
+    Dashboard”</b> action in the bottom bar. A setting change is saved the moment it is made;
+    Push saves nothing — it only forces an immediate reprint. No on-phone preview — the board
+    simply refreshes from whatever is stored.
   </p>
   <p class="mnote" style="margin-top:6px;">
     <b>Screen 3</b> is the add-stock flow: a live ticker search — query in a focused field,
@@ -338,7 +341,9 @@
     action is a <b>bottom bar button</b>, mirroring Screen 4 (the on-screen keyboard is left to the
     OS — mocking it would only hide the results list). <b>Screen 4</b>
     is the add-task composer: a plain title field, quick due-date chips (<i>No date / Today /
-    Pick a date</i>) and a month calendar.
+    Pick a date</i>) and a month calendar. Task overflow is surfaced the same way as stocks —
+    greyed-out cards on Screen 1 and a 6/6 capacity warning (PRD FR-9/FR-10; not drawn on this
+    screen, to keep it identical to the edit flow).
   </p>
 
   <div class="mock">
@@ -494,9 +499,10 @@
   </div>
   <p class="mnote" style="margin-top:14px;">
     Open question before technical design: the <b>push protocol</b> — how content and settings
-    travel from phone to Pi (HTTP endpoint on the Pi? MQTT?). It's the last loose piece: once a
-    push lands, the server and the browser are on the same box, so the server just triggers a
-    refresh.
+    travel from phone to Pi (HTTP endpoint on the Pi? MQTT?). The semantics are settled
+    (PRD FR-11): every edit saves immediately, and “Push to Dashboard” only triggers a
+    reprint — the server and the browser are on the same box, so a push is just a refresh.
+    The wire format is the last loose piece.
   </p>
 
   <footer>
