@@ -23,12 +23,12 @@ function StockScreen() {
   const params = useParams<{ symbol?: string }>();
   const editing = params.symbol !== undefined;
   const { doc, saveStocks } = useDashboard();
-  // edit mode pre-fills the symbol (EDITOR_UI §5: add and edit are the same
-  // component, pre-populated)
+  // edit mode pre-fills the symbol in the input (EDITOR_UI §5: add and edit
+  // are the same component, pre-populated) but does NOT pre-select it — the
+  // saved stock greys out in the results list like the add flow, owner
+  // feedback: no "focused current stock" highlight in edit mode.
   const [query, setQuery] = React.useState(params.symbol ?? "");
-  const [selected, setSelected] = React.useState<SearchHit | null>(
-    params.symbol ? { symbol: params.symbol, name: "", exchange: "" } : null,
-  );
+  const [selected, setSelected] = React.useState<SearchHit | null>(null);
   const { hits, loading } = useTickerSearch(query);
 
   if (!doc) {
@@ -46,7 +46,7 @@ function StockScreen() {
   // selecting a hit does NOT re-order or hoist the results list: it just fills
   // the input with the ticker (and enables the footer button) — owner feedback.
   const onSelect = (hit: SearchHit) => {
-    if (addedSymbols.has(hit.symbol) && !editing) return;
+    if (addedSymbols.has(hit.symbol)) return;
     setSelected(hit);
     setQuery(hit.symbol);
   };
@@ -119,7 +119,7 @@ function StockScreen() {
           ) : null}
           <div className="flex flex-col gap-2">
             {hits.map((hit) => {
-              const added = !editing && addedSymbols.has(hit.symbol);
+              const added = addedSymbols.has(hit.symbol);
               const isSelected = selected?.symbol === hit.symbol;
               return (
                 <button
