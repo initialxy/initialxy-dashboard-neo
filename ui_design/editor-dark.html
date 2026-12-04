@@ -122,7 +122,8 @@
     font-size:var(--t-body); font-weight:var(--w-display); letter-spacing:var(--ls-label);
     text-transform:uppercase; color:var(--fg-2);
   }
-  .sec h2 .cap{ color:var(--mut); font-weight:var(--w-strong); font-family:var(--font-mono); }
+  /* capacity counter: same size as the label, only the color differs */
+  .sec h2 .cap{ color:var(--mut); }
   .sec .add{ font-size:var(--t-body); font-weight:var(--w-title); color:var(--accent); cursor:pointer; }
   /* stock card */
   .card{
@@ -455,6 +456,10 @@
           <div class="setrow">
             <span class="k">Chart period<small>Sparkline window</small></span>
             <span class="seg s3"><span class="on">1D</span><span>7D</span><span>30D</span></span>
+          </div>
+          <div class="setrow">
+            <span class="k">Appearance<small>Editor theme</small></span>
+            <span class="seg s3"><span>Auto</span><span>Light</span><span class="on">Dark</span></span>
           </div>
         </div>
 

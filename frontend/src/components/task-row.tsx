@@ -27,12 +27,14 @@ function TaskRow({ title, due, todayISO, muted, grip, onDelete, onOpen }: TaskRo
       muted={muted}
       onDelete={onDelete}
       onOpen={onOpen}
-      className="mb-3 rounded-lg"
+      className="mb-3 rounded-lg px-4 py-3"
     >
       <div className="min-w-0 flex-1">
+        {/* mock `.trow .txt`: wraps to (at most) two lines — never
+            ellipsised mid-word; owner feedback against the mock */}
         <div
           className={cn(
-            "truncate text-title font-medium",
+            "line-clamp-2 text-title leading-snug font-medium",
             overdue && "text-destructive",
             muted && "text-muted-foreground",
           )}

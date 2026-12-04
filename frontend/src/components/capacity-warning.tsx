@@ -14,7 +14,11 @@ const KIND_LABEL: Record<CapacityWarningProps["kind"], string> = {
 
 function CapacityWarning({ kind, count, max }: CapacityWarningProps) {
   return (
-    <Alert variant="warning" className="mx-0 mb-3 gap-2 rounded-lg px-3 py-2">
+    // mock `.capwarn`: icon vertically centered against the wrapped text
+    <Alert
+      variant="warning"
+      className="mx-0 mb-3 items-center gap-2 rounded-lg px-3 py-2 [&>svg]:translate-y-0"
+    >
       {/* mock `.capwarn` icon: filled amber disc with an exclamation mark
           (inline svg so the Alert grid's has-[>svg] icon column applies) */}
       <svg viewBox="0 0 20 20" aria-hidden>

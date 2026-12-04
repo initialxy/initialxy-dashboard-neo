@@ -43,9 +43,12 @@ function StockScreen() {
   const addedSymbols = new Set(stocks.map((s) => s.symbol));
   const atCapacity = stocks.length >= MAX_STOCKS && !editing;
 
+  // selecting a hit does NOT re-order or hoist the results list: it just fills
+  // the input with the ticker (and enables the footer button) — owner feedback.
   const onSelect = (hit: SearchHit) => {
     if (addedSymbols.has(hit.symbol) && !editing) return;
     setSelected(hit);
+    setQuery(hit.symbol);
   };
 
   const save = () => {
@@ -86,13 +89,14 @@ function StockScreen() {
         </Button>
       }
     >
-      <TickerSearch query={query} onQueryChange={setQuery} />
-
-      {selected ? (
-        <div className="mt-3 rounded-lg bg-card px-4 py-3 shadow-card ring-2 ring-accent">
-          <SearchResultRow hit={selected} added={false} selected />
-        </div>
-      ) : null}
+      <TickerSearch
+        query={query}
+        onQueryChange={(next) => {
+          setQuery(next);
+          // typing past the chosen ticker invalidates the selection
+          if (selected && next !== selected.symbol) setSelected(null);
+        }}
+      />
 
       {atCapacity ? (
         <div className="mt-3">
@@ -127,7 +131,8 @@ function StockScreen() {
                   }}
                   className={cn(
                     "rounded-lg bg-card px-4 py-3 text-left shadow-card",
-                    added && "opacity-50",
+                    // mock `.sres.added`: chrome identical, content greys
+                    // (SearchResultRow) — never fade the whole row.
                     isSelected && "ring-2 ring-accent",
                   )}
                 >

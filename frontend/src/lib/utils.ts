@@ -9,6 +9,9 @@ const cn = createCn({
     classGroups: {
       // custom type scale from globals.css @theme
       "font-size": [{ text: ["title", "lead", "body", "caption", "micro", "display"] }],
+      // token shadows: without these, tailwind-merge classifies `shadow-card`
+      // as a shadow COLOR and silently keeps the base `shadow-sm`/`shadow-xs`
+      shadow: [{ shadow: ["card", "accent"] }],
       // shadcn/shadcn-neutral token colors (globals.css --color-*)
       "text-color": [
         {

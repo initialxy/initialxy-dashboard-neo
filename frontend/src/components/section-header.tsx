@@ -18,10 +18,8 @@ function SectionHeader({ label, count, max, onAdd }: SectionHeaderProps) {
           <>
             {" "}
             · {count}
-            <span className="font-mono text-caption font-semibold text-muted-foreground">
-              {" "}
-              / {max}
-            </span>
+            {/* mock `.cap`: same size as the label, only the color differs */}
+            <span className="text-muted-foreground"> / {max}</span>
           </>
         ) : null}
       </h2>

@@ -50,8 +50,11 @@ function SegmentedControl<T extends string>({
     );
   }
   return (
+    // spacing={2} defeats shadcn's data-[spacing=0] rounded-none overrides —
+    // the mock's inner selector is a 6 px rounded chip in a 2 px-padded track.
     <ToggleGroup
       type="single"
+      spacing={2}
       value={value}
       onValueChange={(next) => {
         if (next) onChange(next as T);

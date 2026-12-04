@@ -65,7 +65,7 @@ Three ink levels matter in the mock (`--fg`, `--fg-2`, `--mut`). They map to
   `--tracking-label: .1em` for uppercase labels.
 - Fonts: `--font-sans: Inter` · `--font-mono: 'IBM Plex Mono'`, both **self-hosted** (same
   woff2 discipline as the board; no Google Fonts on a LAN appliance). The "live numbers in
-  mono" rule is a convention: prices, changes, dates, counters, calendar days use
+  mono" rule is a convention: prices, changes, dates, calendar days use
   `font-mono`.
 
 Dark mode: class strategy (`.dark` on `<html>`), system or explicit preference (FR-14) via
@@ -102,7 +102,7 @@ scrollbar is native behavior), `dialog`/`sheet` (no modals in the settled design
 |---|---|---|
 | `.nav` `.title` `.iconbtn` `.cancel` `.sbar` | `AppScreen` (nav slot: centered title, leading `IconButton`, trailing `IconButton`/Cancel text; scroll slot; sticky bottom-bar slot with the mock's fade gradient) | `Button` |
 | `.card.off` `.trow.off` | `StockCard` / `TaskRow` `muted` prop (same chrome, muted content) | `Card`, `Badge` |
-| `.sec` `.rlabel` | `SectionHeader` (uppercase `--tracking-label`, counter in `font-mono`, optional `+ Add`) | — |
+| `.sec` `.rlabel` | `SectionHeader` (uppercase `--tracking-label`, capacity counter in the same size with muted color, optional `+ Add`) | — |
 | `.grip` | `Grip` (drag handle, dnd-kit listeners) | `Button` icon-sm ghost |
 | `.del` | delete button inside row shells | `Button` destructive-soft icon-sm |
 | `.chip.up/.down` | `ChangeChip` | `Badge` variant |
@@ -121,7 +121,7 @@ scrollbar is native behavior), `dialog`/`sheet` (no modals in the settled design
 
 1. **`AppScreen`** — the recurring screen chrome (nav / scroll / bottom bar). All four screens.
 2. **`IconButton`** — circular card-bg/border/shadow button (back, gear). Wraps `Button`.
-3. **`SectionHeader`** — uppercase label + mono counter + optional add action.
+3. **`SectionHeader`** — uppercase label + muted same-size capacity counter + optional add action.
 4. **`RowShell`** — grip + content slot + delete button; the stock/task rows' shared skeleton.
 5. **`StockCard`** — `RowShell` + symbol/price (`font-mono`), `Sparkline`, `ChangeChip`, `muted`.
 6. **`TaskRow`** — `RowShell` + title (+ sub line), `DuePill`, `muted`, overdue text tint.

@@ -73,7 +73,7 @@ function SettingsScreen() {
         />
         <SettingsRow
           label="Appearance"
-          sub="Editor theme (FR-14)"
+          sub="Editor theme"
           control={
             <SegmentedControl
               compact

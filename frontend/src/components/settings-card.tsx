@@ -1,11 +1,12 @@
 import type * as React from "react";
 
-import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
-/** Grouped settings card with divided rows (EDITOR_UI §4.11, `.setcard`). */
+/** Grouped settings card with divided rows (EDITOR_UI §4.11, `.setcard`).
+ *  Plain div, not the shadcn Card: the mock's `.setcard` has no border and
+ *  the project `shadow-card`, while Card's base brings `border shadow-sm`. */
 function SettingsCard({ children }: { children: React.ReactNode }) {
-  return <Card className="gap-0 overflow-hidden rounded-lg p-0 shadow-card">{children}</Card>;
+  return <div className="overflow-hidden rounded-lg bg-card shadow-card">{children}</div>;
 }
 
 interface SettingsRowProps {

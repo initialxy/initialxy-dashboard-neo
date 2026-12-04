@@ -30,17 +30,26 @@ function AppScreen({
 }: AppScreenProps) {
   return (
     <div className="relative flex h-dvh flex-col bg-background text-foreground">
-      <nav className="relative flex items-center justify-between px-4 pt-1 pb-3">
-        {leading}
+      {/* Mock `.nav`: 4 px below the (real) status bar; on a PWA the status bar
+          floats over the page, so reserve safe-area + breathing room. Slots are
+          fixed-width wrappers so a lone leading/trailing button lands on the
+          correct edge (justify-between alone parks a single child at the start). */}
+      <nav
+        className="relative flex items-center justify-between px-4 pb-3"
+        style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}
+      >
+        <div className="flex items-center">{leading}</div>
         <h1 className="absolute left-1/2 -translate-x-1/2 text-display font-extrabold tracking-tight">
           {title}
         </h1>
-        {trailing}
+        <div className="flex items-center justify-end">{trailing}</div>
       </nav>
       {fixed}
       <main className={cn("flex-1 overflow-y-auto px-4 pb-24", scrollClassName)}>{children}</main>
+      {/* mock `.botbar`: 12/16/24 padding — the 16 px edge matches the cards'
+          inset so the buttons are exactly as wide as the cards above them */}
       {footer ? (
-        <div className="absolute inset-x-0 bottom-0 flex gap-3 bg-linear-to-t from-background from-60% to-transparent p-3 pb-6">
+        <div className="absolute inset-x-0 bottom-0 flex gap-3 bg-linear-to-t from-background from-60% to-transparent px-4 pt-3 pb-6">
           {footer}
         </div>
       ) : null}

@@ -119,7 +119,7 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
         onChange={(event) => {
           setTitle(event.target.value);
         }}
-        placeholder="Book flights to Tokyo"
+        placeholder="What to do..."
         autoFocus
         // text-(length:--text-input) forces the font-size reading: bare
         // text-input collides with --color-input (Tailwind picks the color).
@@ -147,15 +147,19 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
         ]}
       />
 
-      {choice === "pick" ? (
-        <div className="mt-3 rounded-lg bg-card p-4 shadow-card">
+      {/* Mock: the calendar stays visible for "Today" too — the selection
+          just moves to today's date; clicking any day switches to "pick". */}
+      {choice !== "none" ? (
+        <div className="mt-3 rounded-lg bg-card p-4 pb-3 shadow-card">
           <Calendar
             mode="single"
-            selected={picked}
-            onSelect={setPicked}
-            className="w-full bg-transparent p-0 [--cell-size:--spacing(10)]"
+            selected={choice === "today" ? new Date() : picked}
+            onSelect={(date) => {
+              setPicked(date);
+              setChoice("pick");
+            }}
+            className="w-full bg-transparent p-0 [--cell-size:--spacing(8)]"
             classNames={{
-              day: "font-mono",
               // mock: bold month title left, both chevrons grouped right
               month_caption: "flex h-(--cell-size) w-full items-center justify-start pr-16 pl-1",
               caption_label: "text-body font-bold",

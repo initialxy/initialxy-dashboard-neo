@@ -62,7 +62,8 @@ function TickerSearch({ query, onQueryChange, className }: TickerSearchProps) {
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-lg bg-card px-4 shadow-card focus-within:ring-2 focus-within:ring-accent",
+        // mock `.searchbar`: 12/16 padding around the 16 px query text
+        "flex items-center gap-3 rounded-lg bg-card px-4 py-3 shadow-card focus-within:ring-2 focus-within:ring-accent",
         className,
       )}
     >
@@ -76,7 +77,7 @@ function TickerSearch({ query, onQueryChange, className }: TickerSearchProps) {
         placeholder="Ticker or company"
         aria-label="Ticker or company"
         autoFocus
-        className="h-13 w-full min-w-0 bg-transparent text-lead font-semibold outline-none placeholder:text-muted-foreground"
+        className="w-full min-w-0 bg-transparent text-lead font-semibold outline-none placeholder:text-muted-foreground"
       />
       {query ? (
         <button
