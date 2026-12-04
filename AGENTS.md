@@ -76,7 +76,7 @@ shared SPA:
    **Push to Dashboard** only forces an immediate reprint; there is **no on-phone
    preview** of the board.
 
-**The board**: header band (date | clock+timezone | market readout with session-progress
+**The board**: header band (date | clock | market readout with session-progress
 bar), stocks left, tasks right. Hard capacity **4 stocks / 6 tasks** — the board can't
 scroll. Tasks have **no done state**; a finished task is simply removed.
 

@@ -26,7 +26,7 @@
     /* — type: Inter for text, IBM Plex Mono for every number; 12 px minimum — */
     --font-ui:Inter, system-ui, sans-serif;
     --font-mono:'IBM Plex Mono', ui-monospace, monospace;
-    --t-label:{{ m.t_label }}px; --t-text:{{ m.t_text }}px;   --t-head:{{ m.t_head }}px;
+    --t-label:{{ m.t_label }}px; --t-text:{{ m.t_text }}px;
     --t-ticker:{{ m.t_ticker }}px; --t-price:{{ m.t_price }}px; --t-clock:{{ m.t_clock }}px;
     --w-data:600; --w-mono-lbl:700; --w-display:800;
 
@@ -67,17 +67,15 @@
   .band.header{ height:var(--header-h); }
   .band .cell{ display:flex; flex-direction:column; justify-content:center; }
   .date{ width:var(--w-date); padding-left:var(--edge); border-right:var(--rule) solid var(--paper); }
-  .date .dow{ font-size:var(--t-head); font-weight:var(--w-display); letter-spacing:.18em; text-transform:uppercase; }
-  .date .yr{ font-size:var(--t-label); font-weight:var(--w-data); letter-spacing:.30em; margin-top:2px; margin-bottom:2px; }
+  .date .dow{ font-size:var(--t-ticker); font-weight:var(--w-display); letter-spacing:.18em; text-transform:uppercase; }
   .time{ flex:1; padding-left:var(--edge-time); }
   /* No letter-spacing here on purpose: WeasyPrint double-counts negative
      tracking and balloons the clock's box to 2x (84 px), pushing the tz label
      out of the band — the mock's -.01em is imperceptible anyway. */
-  .time .clock{ font-family:var(--font-mono); font-size:var(--t-clock); font-weight:var(--w-data); line-height:1; }
   /* ink-centering: the 42px clock line-box holds ~10px of dead descent space below
-     the digits, so the group needs a 4px bottom margin to optically center in the
-     72px band; margin-top 2 keeps clock→timezone at ~11px like the sibling cells */
-  .time .sub{ font-size:var(--t-label); font-weight:var(--w-data); letter-spacing:.18em; margin-top:2px; margin-bottom:4px; }
+     the digits, so the clock carries a 4px bottom margin to optically center
+     its ink (not its box) in the 72px band. */
+  .time .clock{ font-family:var(--font-mono); font-size:var(--t-clock); font-weight:var(--w-data); line-height:1; margin-bottom:4px; }
   .band .cell.mkt{ width:var(--w-mkt); flex-direction:column; justify-content:center; align-items:flex-end; padding-right:var(--edge); }
   .mkt .mk{ display:flex; flex-direction:column; gap:var(--gap-in); width:max-content; margin-bottom:3px; /* optical */ }
   .mkt .lbl{ font-family:var(--font-mono); font-size:var(--t-text); font-weight:var(--w-mono-lbl); letter-spacing:.10em; white-space:nowrap; }
@@ -127,7 +125,7 @@
     border-top:var(--rule) solid var(--ink);
     background:repeating-linear-gradient(45deg, #000 0, #000 {{ m.stripe_ink }}px, #fff {{ m.stripe_ink }}px, #fff {{ m.stripe_ink + m.stripe_paper }}px);
   }
-  .task .txt{ font-size:var(--t-text); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
+  .task .txt{ font-size:var(--t-ticker); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
     overflow:hidden; }
   .task .due{
     font-family:var(--font-mono); font-size:var(--t-label); font-weight:var(--w-mono-lbl); letter-spacing:.08em;
@@ -146,11 +144,9 @@
   <div class="band header">
     <div class="cell date">
       <div class="dow">{{ date_line }}</div>
-      <div class="yr">{{ year_spaced }}</div>
     </div>
     <div class="cell time">
       <div class="clock mono">{{ clock }}</div>
-      <div class="sub">{{ tz_label }}</div>
     </div>
     <div class="cell mkt">
       {% if market_open %}

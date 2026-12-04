@@ -26,7 +26,7 @@
     /* — type: Inter for text, IBM Plex Mono for every number; 12 px minimum — */
     --font-ui:Inter, system-ui, sans-serif;
     --font-mono:'IBM Plex Mono', ui-monospace, monospace;
-    --t-label:12px; --t-text:14px;   --t-head:15px;    --t-ticker:17px;
+    --t-label:12px; --t-text:14px;   --t-ticker:17px;
     --t-price:19px; --t-clock:42px;
     --w-data:600;   --w-mono-lbl:700;  --w-display:800;
 
@@ -37,8 +37,8 @@
     /* — composition: 800×480 is fixed; every dimension is named — */
     --stage-w:800px; --stage-h:480px;
     --header-h:72px;
-    --w-date:150px;  --w-mkt:290px;                  /* header cells */
-    --w-col-stock:484px; --w-col-task:314px;         /* 484 + 2 rule + 314 = 800 */
+    --w-date:200px;  --w-mkt:290px;                  /* header cells */
+    --w-col-stock:399px; --w-col-task:399px;         /* 399 + 2 rule + 399 = 800 */
     --w-tk:62px;  --w-px:96px;                       /* topline columns */
     --seclabel-h:36px;
     --row-stock:93px;  --topline-h:23px;  --spark-h:55px;
@@ -73,14 +73,12 @@
   .band.header{ height:var(--header-h); }
   .band .cell{ display:flex; flex-direction:column; justify-content:center; }
   .date{ width:var(--w-date); padding-left:var(--edge); border-right:var(--rule) solid var(--paper); }
-  .date .dow{ font-size:var(--t-head); font-weight:var(--w-display); letter-spacing:.18em; }
-  .date .yr{ font-size:var(--t-label); font-weight:var(--w-data); letter-spacing:.30em; margin-top:2px; margin-bottom:2px; }
+  .date .dow{ font-size:var(--t-ticker); font-weight:var(--w-display); letter-spacing:.18em; }
   .time{ flex:1; padding-left:var(--edge-time); }
-  .time .clock{ font-family:var(--font-mono); font-size:var(--t-clock); font-weight:var(--w-data); letter-spacing:-.01em; line-height:1; }
   /* ink-centering: the 42px clock line-box holds ~10px of dead descent space below
-     the digits, so the group needs a 4px bottom margin to optically center in the
-     72px band; margin-top 2 keeps clock→timezone at ~11px like the sibling cells */
-  .time .sub{ font-size:var(--t-label); font-weight:var(--w-data); letter-spacing:.18em; margin-top:2px; margin-bottom:4px; opacity:1; }
+     the digits, so the clock carries a 4px bottom margin to optically center
+     its ink (not its box) in the 72px band. */
+  .time .clock{ font-family:var(--font-mono); font-size:var(--t-clock); font-weight:var(--w-data); letter-spacing:-.01em; line-height:1; margin-bottom:4px; }
   .band .cell.mkt{ width:var(--w-mkt); flex-direction:column; justify-content:center; align-items:flex-end; padding-right:var(--edge); }
   .mkt .mk{ display:flex; flex-direction:column; gap:var(--gap-in); width:max-content; margin-bottom:3px; /* optical */ }
   .mkt .lbl{ font-family:var(--font-mono); font-size:var(--t-text); font-weight:var(--w-mono-lbl); letter-spacing:.10em; white-space:nowrap; }
@@ -132,7 +130,7 @@
   .task.empty{
     background:repeating-linear-gradient(45deg, var(--ink) 0 var(--stripe-ink), var(--paper) var(--stripe-ink) calc(var(--stripe-ink) + var(--stripe-paper)));
   }
-  .task .txt{ font-size:var(--t-text); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
+  .task .txt{ font-size:var(--t-ticker); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
     overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .task .due{
     font-family:var(--font-mono); font-size:var(--t-label); font-weight:var(--w-mono-lbl); letter-spacing:.08em;
@@ -157,11 +155,9 @@
   <div class="band header">
     <div class="cell date">
       <div class="dow">TUE MAR 24</div>
-      <div class="yr">2 0 2 5</div>
     </div>
     <div class="cell time">
       <div class="clock mono">15:52</div>
-      <div class="sub">AMERICA / LOS ANGELES</div>
     </div>
     <div class="cell mkt" title="market session progress">
       <div class="mk">

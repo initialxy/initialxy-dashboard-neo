@@ -246,11 +246,11 @@
       <div class="tok-panel-h">COMPOSITION · FIXED 800×480</div>
       <div class="tok-grp">Header band</div>
       <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--header-h</span><span class="tv">72 px</span></div>
-      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-date</span><span class="tv">150 px</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-date</span><span class="tv">200 px</span></div>
       <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-mkt</span><span class="tv">290 px</span></div>
       <div class="tok-grp">Body columns</div>
-      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-col-stock</span><span class="tv">484 px</span></div>
-      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-col-task</span><span class="tv">314 px (484 + 2 + 314 = 800)</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-col-stock</span><span class="tv">399 px</span></div>
+      <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--w-col-task</span><span class="tv">399 px (399 + 2 + 399 = 800 — 50/50 split)</span></div>
       <div class="tok-grp">Rows</div>
       <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--seclabel-h</span><span class="tv">36 px</span></div>
       <div class="tok-row"><i style="background:#e4e7ec"></i><span class="tn">--row-stock</span><span class="tv">93 px (topline 23 + spark 55)</span></div>
@@ -269,16 +269,16 @@
     <div class="type-row"><span class="sz">42 / 600</span><span class="spec" style="font-size:42px;font-weight:600;font-family:'IBM Plex Mono',monospace;line-height:1;">15:52</span><span class="use">clock</span></div>
     <div class="type-row"><span class="sz">19 / 600</span><span class="spec" style="font-size:19px;font-weight:600;font-family:'IBM Plex Mono',monospace;">435.62&nbsp;&nbsp;▲ 2.22%</span><span class="use">price · change</span></div>
     <div class="type-row"><span class="sz">17 / 800</span><span class="spec" style="font-size:17px;font-weight:800;letter-spacing:.04em;">SPY</span><span class="use">ticker symbols</span></div>
-    <div class="type-row"><span class="sz">15 / 800</span><span class="spec" style="font-size:15px;font-weight:800;letter-spacing:.18em;">TUE MAR 24</span><span class="use">day · date</span></div>
+    <div class="type-row"><span class="sz">17 / 800</span><span class="spec" style="font-size:17px;font-weight:800;letter-spacing:.18em;">TUE MAR 24</span><span class="use">day · date (ticker size)</span></div>
     <div class="type-row"><span class="sz">14 / 700</span><span class="spec" style="font-size:14px;font-weight:700;font-family:'IBM Plex Mono',monospace;letter-spacing:.1em;">0:08 UNTIL MARKET CLOSE</span><span class="use">market label</span></div>
-    <div class="type-row"><span class="sz">14 / 600</span><span class="spec" style="font-size:14px;font-weight:600;">Watch fed's rate hike</span><span class="use">task text</span></div>
+    <div class="type-row"><span class="sz">17 / 600</span><span class="spec" style="font-size:17px;font-weight:600;">Watch fed's rate hike</span><span class="use">task text (ticker size)</span></div>
     <div class="type-row"><span class="sz">12 / 800</span><span class="spec" style="font-size:12px;font-weight:800;letter-spacing:.3em;">STOCKS</span><span class="use">section labels, +.3em</span></div>
-    <div class="type-row"><span class="sz">12 / 600</span><span class="spec" style="font-size:12px;font-weight:600;letter-spacing:.3em;">2 0 2 5</span><span class="use">year · timezone · counters</span></div>
+    <div class="type-row"><span class="sz">12 / 600</span><span class="spec" style="font-size:12px;font-weight:600;font-family:'IBM Plex Mono',monospace;letter-spacing:.1em;">4 OPEN</span><span class="use">section counters</span></div>
     <div class="type-row"><span class="sz">12 / 700</span><span class="spec" style="font-size:12px;font-weight:700;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;">MAR 16</span><span class="use">due chips</span></div>
     <ul class="tok-rules">
       <li><span>Same two faces as the editor: <b>Inter</b> for text, <b>IBM Plex Mono for every number</b> — clock, prices, changes, dates, counts — so the 42 px clock ticks without shifting.</span></li>
       <li><span>Weights by role: <b>600 data · 700 mono labels · 800 display</b> (tickers, day, section labels). No italics, ever.</span></li>
-      <li><span><b>12 px is the floor.</b> Nothing on the board is smaller — the micro labels (year, timezone, due chips) ride the same 12 px step as everything else.</span></li>
+      <li><span><b>12 px is the floor.</b> Nothing on the board is smaller — the micro labels (due chips, counters) ride the same 12 px step as everything else.</span></li>
     </ul>
   </div>
 
@@ -290,7 +290,7 @@
       <span>--gap 8 (ink gap) · --gap-in 6 (within element)</span>
     </div>
     <div class="sp-named">
-      <span>stage 800×480 · header 72 · cols 484/314 · section label 36</span>
+      <span>stage 800×480 · header 72 · cols 399/399 · section label 36</span>
       <span>stock row 93 (topline 23 + spark 55) · task row 62 · bar 10</span>
       <span>edges 20 (time 24 · tasks 16) · topline cols 62/96</span>
     </div>

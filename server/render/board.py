@@ -11,7 +11,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
@@ -46,10 +45,10 @@ class BoardMetrics:
     stage_w: int = 800
     stage_h: int = 480
     header_h: int = 72
-    w_date: int = 150
+    w_date: int = 200
     w_mkt: int = 290
-    w_col_stock: int = 484
-    w_col_task: int = 314
+    w_col_stock: int = 399
+    w_col_task: int = 399
     w_tk: int = 62
     w_px: int = 96
     seclabel_h: int = 36
@@ -68,7 +67,6 @@ class BoardMetrics:
     stripe_paper: int = 8
     t_label: int = 12
     t_text: int = 14
-    t_head: int = 15
     t_ticker: int = 17
     t_price: int = 19
     t_clock: int = 42
@@ -78,13 +76,6 @@ class BoardMetrics:
         """Re-compose for another panel: columns absorb the width change."""
         m = cls(stage_w=width, stage_h=height)
         return cls(**{**m.__dict__, "w_col_stock": width - m.rule - m.w_col_task})
-
-
-def _tz_label(tz: ZoneInfo | str) -> str:
-    """`America/Los_Angeles` → `AMERICA / LOS ANGELES` (FR-1)."""
-    key = str(tz)
-    parts = [p.strip().replace("_", " ").upper() for p in key.split("/")]
-    return " / ".join(parts)
 
 
 def _clock_str(now: datetime, clock_format: str) -> str:
@@ -185,9 +176,7 @@ def board_html(
     return template.render(
         m=metrics,
         date_line=local_now.strftime(config.date_format),
-        year_spaced=" ".join(str(local_now.year)),
         clock=_clock_str(local_now, settings.clock_format.value),
-        tz_label=_tz_label(config.dashboard_time_zone),
         market_open=market_open,
         until_close=until_close,
         progress_pct=f"{progress * 100:.0f}",

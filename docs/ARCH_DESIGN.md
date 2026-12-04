@@ -146,9 +146,9 @@ and for the Chromium oracle, which needs a URL.
   a re-composition from the same named metrics (FR-23) — the template reads panel size and
   chart geometry from a metrics dict, not magic numbers.
 - **Server-side computation:** clock/date formatted in `dashboardTimeZone` via `zoneinfo`
-  (a valid IANA ID); the header's timezone label is derived from it (`America/Los_Angeles`
-  → "AMERICA / LOS ANGELES"); the date line follows `dateFormat` (strftime — the mockup's
-  uppercase is CSS, the year line is fixed composition); market readout ("Xh Ym until close" / MARKET CLOSED) computed from session params; SVG
+  (a valid IANA ID); the date line follows `dateFormat` (strftime — the mockup's
+  uppercase is CSS); no timezone or year line on the board (owner decision: unreadable at
+  glance distance); market readout ("Xh Ym until close" / MARKET CLOSED) computed from session params; SVG
   chart polylines scaled to the card box with period semantics per FR-1/FR-15 (1D: prev-close
   dotted baseline + solid fill; 7D/30D: low→high range, no baseline). Missing data → **NO
   DATA** label (FR-7).

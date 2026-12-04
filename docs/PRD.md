@@ -84,9 +84,8 @@ its token spec are normative for appearance.
 - **FR-1. Composition.** Single full-screen static layout filling the panel exactly
   (currently 800×480):
   - **Header band** (inverted): date | clock rendered in the configured dashboard timezone
-    (`dashboardTimeZone`, a config-file datum — FR-16; a valid IANA ID) labeled with a
-    human-readable form derived from it (e.g. `America/Los_Angeles` → "AMERICA / LOS
-    ANGELES") |
+    (`dashboardTimeZone`, a config-file datum — FR-16; a valid IANA ID; no timezone label on
+    the board — the owner reads one clock, in one zone, from one room) |
     market readout (session-progress bar +
     "Xh:Ym until market close"; collapses to a single **MARKET CLOSED** line when the
     session is over). The market readout is always present — there is no toggle for it.
