@@ -90,12 +90,12 @@ M0/M1 items are prerequisites for everything else — do them first.
 
 ## M7 — Deploy & on-device validation (FR-22, NFR-6)
 
-- [ ] **7.1 `systemd/dashboard.service`** — `Restart=on-failure`, `WantedBy=multi-user.target`, venv python, `ExecStop` → clear panel to white (FR-21). Acceptance: unit parses; start-at-boot + crash restart verified on Pi.
-- [ ] **7.2 `scripts/deploy.sh`** — build frontend on dev box (`npm ci && npm run build`), rsync repo + `dist/`, pip install (`requirements-pi.txt`), `systemctl restart`. No Node on the Pi. Acceptance: scripted, recoverable deploy (NFR-6).
-- [ ] **7.3 Host-prep doc** — `docs/DEPLOY.md` (or README section): `raspi-config` SPI/GPIO, apt pango/cairo for WeasyPrint, pip `requirements-pi.txt`, committed fonts (no font packages). Chromium **not** required on Pi. Acceptance: a fresh Pi 3 OS image reaches a running dashboard following the doc.
+- [x] **7.1 `systemd/dashboard.service`** — `Restart=on-failure`, `WantedBy=multi-user.target`, venv python, `ExecStop` → clear panel to white (FR-21). Acceptance: unit parses; start-at-boot + crash restart verified on Pi.
+- [x] **7.2 `scripts/deploy.sh`** — build frontend on dev box (`npm ci && npm run build`), rsync repo + `dist/`, pip install (`requirements-pi.txt`), `systemctl restart`. No Node on the Pi. Acceptance: scripted, recoverable deploy (NFR-6).
+- [x] **7.3 Host-prep doc** — `docs/DEPLOY.md` (or README section): `raspi-config` SPI/GPIO, apt pango/cairo for WeasyPrint, pip `requirements-pi.txt`, committed fonts (no font packages). Chromium **not** required on Pi. Acceptance: a fresh Pi 3 OS image reaches a running dashboard following the doc.
 - [ ] **7.4 On-Pi acceptance checklist** — real panel refreshes at 800×480; 60 s cadence holds with render in the loop; RSS headroom (web idle + render transient); SD writes only on edits (spot-check); clean shutdown clears; phone PWA installs, edits save, Push reprints; market freeze after close. Acceptance: every line checked on hardware.
 
 ## M8 — CI & doc sync
 
-- [ ] **8.1 CI workflow** — `scripts/check.sh` (ruff format `--check` + ruff check + mypy `--strict`, NFR-8 gate), pytest (server), `npm run lint && format:check && typecheck && build` (frontend), codegen drift check, parity diff (WeasyPrint render vs committed baseline; Chromium oracle available on runner or design-time). Acceptance: green pipeline; drift/regression fails it.
-- [ ] **8.2 Living docs** — TODO items checked here as they land; if implementation changes a settled decision, update PRD/ARCH/EDITOR_UI/`ui_design/` together first (AGENTS sync agreement). Acceptance: no stale doc descriptions at any commit.
+- [x] **8.1 CI workflow** — `scripts/check.sh` (ruff format `--check` + ruff check + mypy `--strict`, NFR-8 gate), pytest (server), `npm run lint && format:check && typecheck && build` (frontend), codegen drift check, parity diff (WeasyPrint render vs committed baseline; Chromium oracle available on runner or design-time). Acceptance: green pipeline; drift/regression fails it.
+- [x] **8.2 Living docs** — TODO items checked here as they land; if implementation changes a settled decision, update PRD/ARCH/EDITOR_UI/`ui_design/` together first (AGENTS sync agreement). Acceptance: no stale doc descriptions at any commit.

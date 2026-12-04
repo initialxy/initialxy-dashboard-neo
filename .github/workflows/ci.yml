@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    name: Python gates (check.sh, pytest, parity)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      # WeasyPrint native deps (same set as docs/DEPLOY.md step 2)
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpango-1.0-0 libpangocairo-1.0-0 \
+            libcairo2 libgdk-pixbuf-2.0-0 shared-mime-info
+      - name: Create venv + install
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r server/requirements.txt
+      - name: Static gates (ruff format --check, ruff check, mypy --strict)
+        run: bash scripts/check.sh
+      - name: Server tests
+        run: .venv/bin/python -m pytest server/tests
+      - name: Render parity vs committed Chromium baseline
+        run: |
+          mkdir -p data
+          .venv/bin/python scripts/parity.py
+
+  contract:
+    name: OpenAPI contract drift check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Create venv + install
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r server/requirements.txt
+      - name: Frontend deps (openapi-typescript)
+        working-directory: frontend
+        run: npm ci
+      - name: Regenerate contract and fail on drift
+        run: bash scripts/check_contract.sh
+
+  frontend:
+    name: Frontend gates (lint, format, typecheck, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+      - name: Lint + format check + typecheck + build
+        working-directory: frontend
+        run: |
+          npm run lint
+          npm run format:check
+          npm run typecheck
+          npm run build

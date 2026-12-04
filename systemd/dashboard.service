@@ -1,0 +1,25 @@
+# Dashboard service (TODO 7.1, ARCH §8) — install per docs/DEPLOY.md.
+#
+# Clean shutdown clears the panel to white (FR-21): server/main.py traps
+# SIGTERM/SIGINT, stops the scheduler and clears the panel itself, so no
+# separate ExecStop is needed — systemd's default KillSignal=SIGTERM is
+# enough. A crash or power loss leaves the last image on the panel by
+# design (e-paper holds state; FR-21).
+[Unit]
+Description=initialxy dashboard (e-ink board + LAN editor)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# deploy.sh installs to /home/pi/dashboard with a venv at .venv/
+WorkingDirectory=/home/pi/dashboard
+ExecStart=/home/pi/dashboard/.venv/bin/python -m server.main --config /home/pi/dashboard/config.json
+Restart=on-failure
+RestartSec=5
+# SD-card friendly: journal writes go to RAM only
+# (uncomment on the Pi; keep disk journaling during bring-up debugging)
+#Storage=volatile
+
+[Install]
+WantedBy=multi-user.target

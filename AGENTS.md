@@ -21,12 +21,16 @@ technical-design time.
 |---|---|
 | `TODO.md` | **Start here for implementation** — checkable execution plan (M0–M8) with per-item context and acceptance bars. |
 | `docs/PRD.md` | **Start here.** Requirements: purpose, FR-1…23, NFR-1…8, component requirements A-1…A-6, open questions Q1…Q4 (Q1–Q3 resolved in `docs/ARCH_DESIGN.md`). |
+| `docs/DEPLOY.md` | Pi deployment: host prep, `scripts/deploy.sh`, systemd service, smoke test. |
+| `docs/ON_PI_CHECKLIST.md` | **7.4 acceptance** — every line must be checked on real hardware. |
 | `docs/EDITOR_UI.md` | Editor PWA component architecture: mock→shadcn theme token mapping, adopted primitives, composite-component inventory, guardrails. |
 | `docs/ARCH_DESIGN.md` | Technical design draft: stack choices (one FastAPI process, React 19 + shadcn editor PWA, Jinja zero-JS board page, WeasyPrint renderer with Chromium as baseline oracle, SQLite, yfinance behind a provider protocol), component map A-1…A-6, render pipeline, API/storage schemas. |
 | `ui_design/index.html` | Look-&-feel hub: constraints, e-ink design rules, mockups (live iframes), design-token specs (dashboard §03, editor §04), design decisions. **Source of truth for look & feel only — not a code base.** |
 | `ui_design/dashboard.html` | Dashboard mockup — exact 800×480, strictly `#000`/`#fff`, self-contained. |
 | `ui_design/editor.html` · `editor-dark.html` | Editor mockups, light + dark. Four phone screens each; share the same component CSS, dark only overrides `:root`. |
 | `ui_design/README.md` | Proposal summary. |
+| `systemd/dashboard.service` | Pi service unit (restart-on-failure; SIGTERM clears the panel, FR-21). |
+| `.github/workflows/ci.yml` | CI: Python gates, pytest, parity, contract drift, frontend gates. |
 
 ## Hard constraints (non-negotiable)
 
