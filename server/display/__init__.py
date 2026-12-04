@@ -105,7 +105,6 @@ class EPDDisplay:
         except ImportError as exc:
             raise RuntimeError(f"unknown panel model: {self._panel.model!r}") from exc
         epd: _VendorDriver = driver_module.EPD()
-        epd.init()
         # the vendor driver bakes its resolution in; refuse a config mismatch
         # instead of letting getbuffer() silently blank the panel
         if (epd.width, epd.height) != (self._panel.width, self._panel.height):
@@ -113,14 +112,22 @@ class EPDDisplay:
                 f"driver {self._panel.model!r} is {epd.width}x{epd.height}, "
                 f"config says {self._panel.width}x{self._panel.height}"
             )
+        # no hardware init here: the vendor lifecycle is per repaint
+        # (init -> display -> sleep), and sleep() releases the SPI/GPIO
+        # handles — see refresh().
         self._epd = epd
 
     def refresh(self, bitmap: Bitmap) -> None:
         epd = self._epd
         if epd is None:
             raise RuntimeError("EPDDisplay.init() not called")
+        # Vendor lifecycle, per repaint (the original project does the same):
+        # init() re-opens SPI/GPIO, display() writes one full frame, sleep()
+        # deep-sleeps the panel AND closes those handles (module_exit) — so a
+        # write against a slept panel raises EBADF. Never skip the init().
+        epd.init()
         epd.display(epd.getbuffer(bitmap))
-        epd.sleep()  # vendor pattern: one full repaint, then low power (FR-19/FR-21)
+        epd.sleep()
 
     def clear(self) -> None:
         epd = self._epd
@@ -129,15 +136,12 @@ class EPDDisplay:
         from PIL import Image  # local import: keeps module import light
 
         white = Image.new("1", (self._panel.width, self._panel.height), 255)
+        epd.init()
         epd.display(epd.getbuffer(white))
         epd.sleep()
         _log.info("panel cleared to white")
 
     def close(self) -> None:
-        epd = self._epd
-        if epd is not None:
-            try:
-                epd.sleep()
-            except Exception:
-                _log.warning("epd close failed", exc_info=True)
-            self._epd = None
+        # every cycle ends in sleep(), which already released the SPI/GPIO
+        # handles (module_exit) — nothing left to close.
+        self._epd = None

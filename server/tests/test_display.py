@@ -95,9 +95,12 @@ def test_init_without_vendor_raises_clearly(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_init_constructs_driver_and_checks_geometry(fake_vendor: ModuleType) -> None:
+    # construction must NOT touch hardware: the vendor lifecycle is per
+    # repaint (sleep() releases the SPI/GPIO handles), so init() only
+    # validates the model/geometry.
     epd = EPDDisplay(PANEL)
     epd.init()
-    assert FakeDriver.instances[0].calls == ["init"]
+    assert FakeDriver.instances[0].calls == []
 
 
 def test_init_geometry_mismatch_raises(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -139,12 +142,14 @@ def test_refresh_before_init_raises(fake_vendor: ModuleType) -> None:
         epd.refresh(_bitmap())
 
 
-def test_close_swallows_hardware_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_close_is_safe_and_idempotent(monkeypatch: pytest.MonkeyPatch) -> None:
     _install_fake_vendor(monkeypatch, ExplodingDriver)
     epd = EPDDisplay(PANEL)
     epd.init()
     epd.close()  # must not raise (clean-shutdown path, FR-21)
     epd.close()  # idempotent
+    with pytest.raises(RuntimeError, match="init"):
+        epd.refresh(_bitmap())
 
 
 def test_unknown_model_raises(fake_vendor: ModuleType) -> None:
