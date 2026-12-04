@@ -9,7 +9,7 @@ Guidance for AI coding agents working in this repository.
 tasks on an always-on **800×480 1-bit e-ink display** (Waveshare 7.5″) driven by a
 **Raspberry Pi 3**, configured from an **iPhone-class phone** over the LAN.
 
-**Current phase: requirements.** `PRD.md` is the central document — goals, functional and
+**Current phase: requirements.** `docs/PRD.md` is the central document — goals, functional and
 non-functional requirements, the high-level component architecture, and open questions.
 `ui_design/` is the settled look-&-feel proposal that the requirements build on. There is no
 technical design yet: data layer, push protocol and rendering pipeline are decided at
@@ -19,8 +19,9 @@ technical-design time.
 
 | Path | What |
 |---|---|
-| `PRD.md` | **Start here.** Requirements: purpose, FR-1…22, NFR-1…7, component requirements A-1…A-6, open questions Q1…Q4. |
-| `ui_design/index.html` | Look-&-feel hub: constraints, e-ink design rules, mockups (live iframes), design-token specs (dashboard §03, editor §04), design decisions. **Source of truth for everything visual.** |
+| `docs/PRD.md` | **Start here.** Requirements: purpose, FR-1…23, NFR-1…7, component requirements A-1…A-6, open questions Q1…Q4 (Q1–Q3 resolved in `docs/ARCH_DESIGN.md`). |
+| `docs/ARCH_DESIGN.md` | Technical design draft: stack choices (one FastAPI process, React 19 + shadcn editor PWA, Jinja zero-JS board page, WeasyPrint renderer with Chromium as baseline oracle, SQLite, yfinance behind a provider protocol), component map A-1…A-6, render pipeline, API/storage schemas. |
+| `ui_design/index.html` | Look-&-feel hub: constraints, e-ink design rules, mockups (live iframes), design-token specs (dashboard §03, editor §04), design decisions. **Source of truth for look & feel only — not a code base.** |
 | `ui_design/dashboard.html` | Dashboard mockup — exact 800×480, strictly `#000`/`#fff`, self-contained. |
 | `ui_design/editor.html` · `editor-dark.html` | Editor mockups, light + dark. Four phone screens each; share the same component CSS, dark only overrides `:root`. |
 | `ui_design/README.md` | Proposal summary. |
@@ -44,7 +45,7 @@ technical-design time.
 - **Editor runtime**: modern iPhone-class device — full color, radius, shadow, motion and
   inputs are all allowed. The old app's "edit mode in a corner" pattern is dead.
 
-## Product shape (see PRD.md for the full requirements)
+## Product shape (see `docs/PRD.md` for the full requirements)
 
 **Two independent frontends** — the defining architectural decision vs. the original's
 shared SPA:
@@ -71,28 +72,29 @@ lookup only.
 - **A-1 Display controller** (Python, fixed) — owns the e-paper; everything talks to it,
   never to the hardware.
 - **A-2 Board renderer** — (data, settings) → 1-bit image at the configured panel
-  resolution (guaranteed target: 800×480). Headless Chromium is the
-  proven default candidate; a lighter engine may replace it but must honor the exact visual
-  spec. *(Open: Q2.)*
+  resolution (guaranteed target: 800×480). Q2 resolved: WeasyPrint is the production
+  renderer (spike-validated against the mockup); headless Chromium is the baseline oracle
+  and fallback. Any engine must honor the exact visual spec.
 - **A-3 Market data service** — fetch + cache, exposes current data.
 - **A-4 Web service (LAN)** — serves the PWA, receives pushes, schedules reprints.
 - **A-5 Storage** — persistent, bounded-write, single-writer; pushes are atomic.
 - **A-6 Editor PWA** — talks only to A-4.
 
-Steady state: `schedule → A-3 → A-2 → A-1` every 60 s. Edit: `phone → A-4 → A-5 (atomic) →
-immediate A-2 → A-1`.
+Steady state: `schedule → A-3 → A-2 → A-1` every 60 s. Edit: `phone → A-4 → A-5 (atomic)`;
+the board picks it up on the next 60 s cycle, or immediately on a Push trigger.
 
 **Visual design**: all appearance decisions (e-ink rules, dashboard layout, editor screens,
 design tokens) live in `ui_design/index.html` and the mockups. Do not re-litigate settled
 look decisions; if a requirement forces a visual change, update mockups + `index.html` +
-`PRD.md` together.
+`docs/PRD.md` together.
 
 ## Open questions (PRD §8)
 
-- **Q1 Push protocol** — how content/settings travel phone → Pi. The last loose piece: once
-  a push lands locally, A-4 just triggers a refresh.
-- **Q2 Board renderer** — keep headless Chromium or go lighter.
-- **Q3 Data provider** — keep yfinance behind A-3 or abstract now.
+- **Q1 Push protocol** — resolved: plain JSON HTTP; edits save immediately, "Push" is only a
+  reprint trigger.
+- **Q2 Board renderer** — resolved: WeasyPrint primary, headless Chromium as baseline
+  oracle/fallback.
+- **Q3 Data provider** — resolved: yfinance behind a `MarketProvider` protocol.
 
 (Former **Q4 chart periods** is resolved: 7D/30D drop the prev-close baseline and fill —
 the chart spans its low to high — and the change shown becomes the period's change; see
@@ -110,8 +112,15 @@ FR-1/FR-15.)
 - The dashboard stage must render at **exactly 800×480** (1:1 pixel mapping — the guaranteed
   target; the layout must stay re-composable for other 1-bit resolutions, PRD FR-23). Verify
   row/col budgets add up to the integers.
-- **Keep the documents in sync**: mockups, `ui_design/index.html` and `PRD.md` describe the
-  same product from three angles (look, narrative, requirements). Stale descriptions are a
-  recurring defect — if one changes, check the other two.
-- Requirements-phase work stays in `PRD.md`; do not start technical design (stack choices,
-  protocols, packaging) until Q1/Q2 are decided.
+- **Don't name the original's binary RPC framework in this project's documentation.** The
+  successor moves past it, not in its shadow — if you must mention it, say "the original's
+  binary RPC layer" or "the original's stack."
+- **The design proposal is look & feel only.** `ui_design/` is the visual reference, never a
+  source of code: implementers re-express its tokens (editor: Tailwind + shadcn theme
+  variables; board: Jinja/CSS matching the spec) and do not copy mockup markup or CSS.
+- **Keep the documents in sync**: mockups, `ui_design/index.html` and `docs/PRD.md` describe
+  the same product from three angles (look, narrative, requirements). Stale descriptions are
+  a recurring defect — if one changes, check the other two.
+- Requirements live in `docs/PRD.md`; technical design lives in `docs/ARCH_DESIGN.md`. Keep
+  the two in sync — if a design decision contradicts a requirement, update the PRD first,
+  then the design.
