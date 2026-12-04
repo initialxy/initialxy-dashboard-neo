@@ -150,7 +150,10 @@ and for the Chromium oracle, which needs a URL.
   uppercase is CSS); no timezone or year line on the board (owner decision: unreadable at
   glance distance); market readout ("Xh Ym until close" / MARKET CLOSED) computed from session params; SVG
   chart polylines scaled to the card box with period semantics per FR-1/FR-15 (1D: prev-close
-  dotted baseline + solid fill; 7D/30D: low→high range, no baseline). Missing data → **NO
+  dotted baseline (full width) + solid fill; 7D/30D: low→high range, no baseline). Mid-session
+  the 1D chart's x-axis is compressed to the session-progress fraction — the newest point
+  lands at progress × card width, inking only as far as the header bar (FR-1). Missing data
+  → **NO
   DATA** label (FR-7).
 - **Self-hosted fonts** (Inter + IBM Plex Mono woff2 committed to the repo, `@font-face`):
   deterministic shaping, no system-font drift on the Pi.

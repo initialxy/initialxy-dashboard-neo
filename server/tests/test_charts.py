@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import re
 
+import pytest
+
 from server.market.provider import StockSnapshot
 from server.models import ChartPeriod
-from server.render.charts import SPARK_H, SPARK_W, sparkline_svg
+from server.render.charts import SPARK_H, SPARK_W, _fmt, sparkline_svg
 
 
 def _svg_attrs(svg: str) -> None:
@@ -63,6 +65,47 @@ def test_flat_history_stays_in_box() -> None:
     assert svg is not None
     for y in (float(m) for m in re.findall(r"y1=\"([\d.]+)\"", svg)):
         assert 0 <= y <= SPARK_H
+
+
+def test_draw_fraction_stops_at_session_progress() -> None:
+    # FR-1: mid-session the newest point must land at draw_fraction * SPARK_W,
+    # not at the right edge (matches the header progress bar, as in the original).
+    hist = (2.0, 3.0, 4.0, 5.0)
+    snap = StockSnapshot(symbol="A", price=5.0, prev_close=1.0, history=hist)
+    svg = sparkline_svg(snap, ChartPeriod.D1, draw_fraction=0.5)
+    assert svg is not None
+    points = re.search(r'points="([^"]+)"', svg)
+    assert points is not None
+    xs = [float(pair.split(",")[0]) for pair in points.group(1).split()]
+    assert xs[-1] == pytest.approx(SPARK_W / 2)
+    assert all(0 <= x <= SPARK_W / 2 + 1e-9 for x in xs)
+    # the solid fill must also stop at the newest point, not at SPARK_W
+    fill = re.search(r'<path d="([^"]+)"', svg)
+    assert fill is not None
+    assert f"L{_fmt(SPARK_W / 2)}," in fill.group(1)
+
+
+def test_draw_fraction_full_by_default() -> None:
+    hist = (2.0, 3.0, 4.0, 5.0)
+    snap = StockSnapshot(symbol="A", price=5.0, prev_close=1.0, history=hist)
+    svg = sparkline_svg(snap, ChartPeriod.D1)
+    assert svg is not None
+    points = re.search(r'points="([^"]+)"', svg)
+    assert points is not None
+    xs = [float(pair.split(",")[0]) for pair in points.group(1).split()]
+    assert xs[-1] == pytest.approx(SPARK_W)
+
+
+def test_draw_fraction_is_clamped() -> None:
+    hist = (2.0, 3.0)
+    snap = StockSnapshot(symbol="A", price=3.0, prev_close=1.0, history=hist)
+    for fraction in (-1.0, 2.0):
+        svg = sparkline_svg(snap, ChartPeriod.D1, draw_fraction=fraction)
+        assert svg is not None
+        points = re.search(r'points="([^"]+)"', svg)
+        assert points is not None
+        xs = [float(pair.split(",")[0]) for pair in points.group(1).split()]
+        assert min(xs) >= 0.0 and max(xs) <= SPARK_W
 
 
 def test_polyline_point_count_matches_history() -> None:

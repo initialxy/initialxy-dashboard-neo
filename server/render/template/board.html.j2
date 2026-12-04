@@ -79,7 +79,12 @@
   .band .cell.mkt{ width:var(--w-mkt); flex-direction:column; justify-content:center; align-items:flex-end; padding-right:var(--edge); }
   .mkt .mk{ display:flex; flex-direction:column; gap:var(--gap-in); width:max-content; margin-bottom:3px; /* optical */ }
   .mkt .lbl{ font-family:var(--font-mono); font-size:var(--t-text); font-weight:var(--w-mono-lbl); letter-spacing:.10em; white-space:nowrap; }
-  .mkt .bar{ display:block; width:100%; height:var(--bar-h); border:var(--rule) solid var(--paper); }
+  /* No width:100% here on purpose: WeasyPrint mis-resolves a flex item's
+     percentage width against the grandparent's content box when the parent is
+     a max-content flex item — the bar overflows past the cell's right padding
+     to the panel edge. Default cross-axis stretch gives the same box the
+     mock's width:100% produces in Chromium. */
+  .mkt .bar{ display:block; height:var(--bar-h); border:var(--rule) solid var(--paper); }
   .mkt .bar i{ display:block; height:100%; background:var(--paper); }
 
   /* body */

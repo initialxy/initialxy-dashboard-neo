@@ -95,9 +95,15 @@ its token spec are normative for appearance.
   - **Left column: stocks.** Each card: symbol, current price, and a change (▲/▼). Previous
     close is a data datum (FR-15) and the 1D chart baseline — never a displayed value. The
     chart is scaled to full card height and its semantics depend on the chart
-    period: **1D** draws the previous-close level as a dotted line with the move-to-close
-    filled solid; **7D/30D** have no baseline or fill — the y-range spans the line's lowest
-    to highest point — and the change shown is the period's change, not the day's.
+    period: **1D** draws the previous-close level as a dotted line (spanning the full card
+    width, like the original's reference line) with the move-to-close filled solid; while
+    the session is open the 1D line and fill are **drawn only as far as the session has
+    progressed** — the newest point lands at the session-progress fraction of the card
+    width, so at 50 % of the session the chart inks halfway from the left, stopping exactly
+    where the header's progress bar stops (as in the original); when the market is closed
+    the chart fills the whole card. **7D/30D** have no baseline or fill — the y-range spans
+    the line's lowest to highest point — and the change shown is the period's change, not
+    the day's.
   - **Right column: tasks.** Each row: title + boxed due-date chip. Overdue inverts the
     whole row; due today inverts just the chip.
   - **Order is purely manual** (FR-12): the board renders stocks and tasks in the user's

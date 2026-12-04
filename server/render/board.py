@@ -145,6 +145,12 @@ def board_html(
     settings = settings or doc.settings
     metrics = metrics or BoardMetrics.for_panel(config.panel.width, config.panel.height)
     local_now = now.astimezone(config.dashboard_time_zone)
+    market_open, until_close, progress = _market_readout(local_now, config)
+
+    # FR-1: while the session is open, the 1D chart inks only as far as the
+    # session has progressed (mirrors the header progress bar); every other
+    # state/period draws the full box.
+    chart_fraction = progress if market_open and settings.chart_period is ChartPeriod.D1 else 1.0
 
     stocks = []
     for stock in doc.stocks[:MAX_STOCKS]:
@@ -158,7 +164,7 @@ def board_html(
                 # never user input) — safe to insert unescaped.
                 "chart": (
                     None
-                    if (svg := sparkline_svg(snap, settings.chart_period)) is None
+                    if (svg := sparkline_svg(snap, settings.chart_period, chart_fraction)) is None
                     else Markup(svg)
                 ),
             }
@@ -169,8 +175,6 @@ def board_html(
         due, state = _due_str(task.due, local_now.date())
         tasks.append({"title": _clamp_title(task.title), "due": due, "state": state})
     empty_slots = max(0, MAX_TASKS - len(tasks))
-
-    market_open, until_close, progress = _market_readout(local_now, config)
 
     template = _env.get_template("board.html.j2")
     return template.render(

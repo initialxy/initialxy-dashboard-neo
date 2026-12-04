@@ -203,7 +203,11 @@
     filled solid</b>: the day's move reads as a shape, not a second line to compare. No endpoint
     dots on the price line. This is the <b>1D</b> treatment (the default period); at
     <b>7D/30D</b> the baseline and fill are dropped — the chart spans its own low to high —
-    and the change shown becomes the period's change, not the day's. Every visible gap in a card
+    and the change shown becomes the period's change, not the day's. Mid-session, the <b>1D
+    line and fill ink only as far as the session has progressed</b> — at 50 % of the session
+    the chart stops halfway across the card, exactly where the header's progress bar stops
+    (the dotted prev-close baseline still spans the full card, as in the original). Every
+    visible gap in a card
     (rule → ticker, ticker → chart, chart → rule) is <b>optically set to 8 px</b>. The header
     right carries the <b>session-progress bar under a large “0:08 UNTIL MARKET CLOSE”
     readout</b>, right-aligned to the default 20 px inset — and when

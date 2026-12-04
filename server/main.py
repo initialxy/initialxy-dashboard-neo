@@ -1,10 +1,12 @@
 """Entry point — one asyncio process: web service + scheduler + pipeline (ARCH §0).
 
-- `python -m server.main --no-display [--once]` — headless pipeline:
+- `python -m server.main --once` — headless one-shot pipeline:
   config → store → market → board HTML → WeasyPrint → 1-bit PNG (dev/CI).
 - `python -m server.main` — serves the LAN API (A-4) and runs the 60 s
   reprint scheduler against the e-paper (A-1). SIGTERM clears the panel
   to white (FR-21 clean shutdown).
+- `--no-display` composes with either: swaps the e-paper for a PNG writer,
+  so the full server can be exercised on a dev machine without hardware.
 """
 
 from __future__ import annotations
@@ -95,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, default=REPO / "config.json")
     parser.add_argument("--db", type=Path, default=REPO / "data" / "dashboard.db")
     parser.add_argument(
-        "--no-display", action="store_true", help="swap the e-paper for a PNG writer"
+        "--no-display", action="store_true", help="swap the e-paper for a PNG writer (dev box)"
     )
     parser.add_argument("--png", type=Path, default=REPO / "data" / "board.png")
     parser.add_argument("--once", action="store_true", help="render one board and exit")
@@ -115,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     pipeline.display.init()
 
-    if args.no_display or args.once:
+    if args.once:
         pipeline.render_board()
         pipeline.store.close()
         return 0

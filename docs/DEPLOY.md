@@ -81,4 +81,4 @@ reprints immediately.
 | Panel stays blank / import error on `epaper`/`gpiozero` | SPI not enabled (`raspi-config`), reboot; deps via `requirements-pi.txt` |
 | `ImportError: _cairo` | missing apt packages from step 2 |
 | Board renders but wrong resolution | check `config.json` panel profile (FR-23) |
-| Service restart-looping | `journalctl -u dashboard -e`; with `--no-display` on a dev box it exits by design |
+| Service restart-looping | `journalctl -u dashboard -e`; with `--once` it exits by design after one render |

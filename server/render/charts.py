@@ -11,6 +11,12 @@ Period semantics (FR-15):
 
 Empty history ⇒ the builder returns `None` and the template renders NO DATA
 (FR-7).
+
+Intraday partial draw (FR-1): while the session is open the 1D chart only
+occupies the leftmost `draw_fraction` of the box — the newest point lands at
+`draw_fraction * SPARK_W`, so the ink stops exactly where the header's
+session-progress bar stops (as in the original). The prev-close baseline still
+spans the full width, like the original's reference line.
 """
 
 from __future__ import annotations
@@ -41,11 +47,18 @@ def _fmt(n: float) -> str:
     return f"{n:.1f}".rstrip("0").rstrip(".")
 
 
-def sparkline_svg(snap: StockSnapshot | None, period: ChartPeriod) -> str | None:
-    """Return the chart SVG markup, or None when there is no data (NO DATA)."""
+def sparkline_svg(
+    snap: StockSnapshot | None, period: ChartPeriod, draw_fraction: float = 1.0
+) -> str | None:
+    """Return the chart SVG markup, or None when there is no data (NO DATA).
+
+    `draw_fraction` (0-1) compresses the x-axis so the newest point lands at
+    `draw_fraction * SPARK_W`; 1.0 (default) draws the full box.
+    """
     if snap is None or not snap.history:
         return None
     history = list(snap.history)
+    fraction = min(max(draw_fraction, 0.0), 1.0)
 
     if period is ChartPeriod.D1 and snap.prev_close is not None:
         values = [*history, snap.prev_close]
@@ -55,7 +68,8 @@ def sparkline_svg(snap: StockSnapshot | None, period: ChartPeriod) -> str | None
 
     ys = _scale(history, lo, hi)
     n = len(history)
-    xs = [i * SPARK_W / (n - 1) for i in range(n)] if n > 1 else [SPARK_W / 2]
+    span_w = SPARK_W * fraction
+    xs = [i * span_w / (n - 1) for i in range(n)] if n > 1 else [span_w / 2]
     pts = " ".join(f"{_fmt(x)},{_fmt(y)}" for x, y in zip(xs, ys, strict=True))
 
     parts = [
@@ -69,7 +83,7 @@ def sparkline_svg(snap: StockSnapshot | None, period: ChartPeriod) -> str | None
         fill_d = (
             "M"
             + " L".join(f"{_fmt(x)},{_fmt(y)}" for x, y in zip(xs, ys, strict=True))
-            + f" L{_fmt(SPARK_W)},{_fmt(base_y)} L{_fmt(xs[0])},{_fmt(base_y)} Z"
+            + f" L{_fmt(xs[-1])},{_fmt(base_y)} L{_fmt(xs[0])},{_fmt(base_y)} Z"
         )
         parts.append(f'<path d="{fill_d}" fill="#000" stroke="none"/>')
         parts.append(

@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
 from PIL import Image
 
 from server.config import load_config
-from server.models import DashboardDoc, Settings, Stock, Task
+from server.market.provider import StockSnapshot
+from server.models import ChartPeriod, DashboardDoc, Settings, Stock, Task
 from server.render.bits import to_bitmap, to_bitmap_image
 from server.render.board import TEMPLATE_DIR, board_html
 from server.render.renderer import RenderError, RenderTimeoutError, WeasyPrintRenderer
@@ -47,6 +49,33 @@ def test_size_mismatch_raises() -> None:
     renderer = WeasyPrintRenderer(base_url=TEMPLATE_DIR)
     with pytest.raises(RenderError):
         renderer.render(_MIN_HTML, 640, 320)  # page is 800x480 -> mismatch
+
+
+def test_board_chart_partial_draw_while_market_open() -> None:
+    # FR-1: 1D mid-session, the chart's newest point lands at the session
+    # progress fraction of the chart box — same fraction as the header bar.
+    config = load_config(REPO / "config.json")
+    doc = DashboardDoc(
+        stocks=[Stock(symbol="AAPL")],
+        tasks=[],
+        settings=Settings(chart_period=ChartPeriod.D1),
+    )
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    ny = ZoneInfo("America/New_York")
+    # 12:45 NY ⇒ 3:15 of 6:30 elapsed ⇒ 50% session progress
+    snap = StockSnapshot(
+        symbol="AAPL", price=105.0, prev_close=100.0, history=(100.0, 102.0, 105.0)
+    )
+    html = board_html(doc, {"AAPL": snap}, datetime(2025, 3, 24, 12, 45, tzinfo=ny), config)
+    from server.render.charts import SPARK_W
+
+    xs = [
+        float(pair.split(",")[0])
+        for pair in re.search(r'points="([^"]+)"', html).group(1).split()  # type: ignore[union-attr]
+    ]
+    assert xs[-1] == pytest.approx(SPARK_W / 2, abs=1.0)
 
 
 def test_board_html_end_to_end() -> None:
