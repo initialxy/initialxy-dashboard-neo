@@ -33,11 +33,15 @@ function AppScreen({
   React.useLayoutEffect(() => {
     const el = headerRef.current;
     if (!el) return;
-    const measure = () => { setHeaderHeight(el.offsetHeight); };
+    const measure = () => {
+      setHeaderHeight(el.offsetHeight);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
-    return () => { observer.disconnect(); };
+    return () => {
+      observer.disconnect();
+    };
   }, []);
 
   return (
