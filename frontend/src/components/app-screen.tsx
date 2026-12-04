@@ -70,7 +70,7 @@ function AppScreen({
           plus the screen's usual 12 px content gap — and gives the focus ring
           of the first input room so it never looks clipped by the header. */}
       <main
-        className={cn("flex-1 overflow-y-auto px-4 pt-3 pb-24", scrollClassName)}
+        className={cn("flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-24", scrollClassName)}
         style={{ paddingTop: headerHeight + 12 }}
       >
         {children}
@@ -78,7 +78,10 @@ function AppScreen({
       {/* mock `.botbar`: 12/16/24 padding — the 16 px edge matches the cards'
           inset so the buttons are exactly as wide as the cards above them */}
       {footer ? (
-        <div className="absolute inset-x-0 bottom-0 flex gap-3 bg-linear-to-t from-background from-60% to-transparent px-4 pt-3 pb-6">
+        <div
+          className="absolute inset-x-0 bottom-0 flex gap-3 bg-linear-to-t from-background from-60% to-transparent px-4 pt-3 pb-6"
+          style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom, 0px))" }}
+        >
           {footer}
         </div>
       ) : null}

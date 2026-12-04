@@ -181,8 +181,18 @@
   }
   html {
     -webkit-font-smoothing: antialiased;
+    /* App-shell only: the document itself never scrolls — AppScreen's main
+       area is the single scroller. Without this, iOS Safari rubber-bands the
+       whole page (dragging past a scroll edge chains to the document) and the
+       pinned header/footer drift with it. */
+    overscroll-behavior: none;
+    overflow: hidden;
+    height: 100%;
   }
   body {
     @apply bg-background text-foreground font-sans;
+    overscroll-behavior: none;
+    overflow: hidden;
+    height: 100%;
   }
 }
