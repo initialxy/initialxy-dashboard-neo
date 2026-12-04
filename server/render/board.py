@@ -117,14 +117,10 @@ def _market_readout(now: datetime, config: Config) -> tuple[bool, str, float]:
 def _change_str(snap: StockSnapshot | None, period: ChartPeriod) -> str:
     if snap is None:
         return ""
-    change = snap.change(period)
-    if change is None:
+    pct = snap.change_percent(period)
+    if pct is None:
         return ""
-    base = snap.prev_close if period is ChartPeriod.D1 and snap.prev_close else snap.history[0]
-    if base == 0:
-        return ""
-    pct = change / base * 100
-    glyph = "▼" if change < 0 else "▲"
+    glyph = "▼" if pct < 0 else "▲"
     return f"{glyph} {abs(pct):.2f}%"
 
 

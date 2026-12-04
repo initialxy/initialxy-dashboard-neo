@@ -102,13 +102,6 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
           Cancel
         </button>
       }
-      fixed={
-        <div className="px-4">
-          {atCapacity ? (
-            <CapacityWarning kind="tasks" count={tasks.length} max={MAX_TASKS} />
-          ) : null}
-        </div>
-      }
       footer={
         <Button
           variant="default"
@@ -130,6 +123,12 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
         autoFocus
         className="min-h-18 rounded-lg border-transparent bg-card p-4 text-input font-semibold shadow-card"
       />
+
+      {atCapacity ? (
+        <div className="mt-3">
+          <CapacityWarning kind="tasks" count={tasks.length} max={MAX_TASKS} />
+        </div>
+      ) : null}
 
       <SectionHeader label="Due date" />
       <SegmentedControl

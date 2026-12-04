@@ -25,20 +25,23 @@ function SegmentedControl<T extends string>({
   className,
 }: SegmentedControlProps<T>) {
   if (variant === "chips") {
+    // spacing={2} keeps the primitive's data-[spacing=0] square/joined
+    // overrides off and gives the mock's 8 px pill gaps.
     return (
       <ToggleGroup
         type="single"
+        spacing={2}
         value={value}
         onValueChange={(next) => {
           if (next) onChange(next as T);
         }}
-        className={cn("gap-2", className)}
+        className={cn(className)}
       >
         {options.map((opt) => (
           <ToggleGroupItem
             key={opt.value}
             value={opt.value}
-            className="h-9 rounded-full border-border bg-card px-4 text-body font-bold text-secondary-foreground shadow-card data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-primary"
+            className="h-9 rounded-full border border-border bg-card px-4 text-body font-bold text-secondary-foreground shadow-card data-[state=on]:border-primary data-[state=on]:text-primary"
           >
             {opt.label}
           </ToggleGroupItem>

@@ -69,6 +69,25 @@ def test_get_dashboard_empty_camelcase(client: TestClient) -> None:
     }
 
 
+def test_quotes_empty_without_stocks(client: TestClient) -> None:
+    r = client.get("/api/quotes")
+    assert r.status_code == 200
+    assert r.json() == []
+
+
+def test_quotes_carry_price_change_history(client: TestClient) -> None:
+    client.put("/api/stocks", json=[{"symbol": "SPY"}])
+    r = client.get("/api/quotes")
+    assert r.status_code == 200
+    quotes = r.json()
+    assert [q["symbol"] for q in quotes] == ["SPY"]
+    q = quotes[0]
+    # StaticProvider fixtures: price present, change percent + history too
+    assert q["price"] is not None
+    assert q["changePercent"] is not None
+    assert len(q["history"]) >= 2
+
+
 def test_put_stocks_replaces_list(client: TestClient) -> None:
     r = client.put("/api/stocks", json=[{"symbol": "AAPL"}, {"symbol": "MSFT"}])
     assert r.status_code == 200

@@ -127,8 +127,10 @@ scrollbar is native behavior), `dialog`/`sheet` (no modals in the settled design
 6. **`TaskRow`** — `RowShell` + title (+ sub line), `DuePill`, `muted`, overdue text tint.
 7. **`ChangeChip` / `DuePill`** — thin `Badge` wrappers encoding the chip vocabularies.
 8. **`CapacityWarning`** — `Alert`-warning wrapper with the recurring capacity copy.
-9. **`TickerSearch` / `SearchResultRow`** — cmdk-based type-ahead; results from
-   `GET /api/market/search` (server caches: last 100, 12 h TTL).
+9. **`TickerSearch` / `SearchResultRow`** — search-bar card (icon + input + clear)
+   plus a **separate results list** under the mock's `RESULTS` header (not a dropdown —
+   the mock lays results out as list rows); hits from `GET /api/market/search`
+   (server caches: last 100, 12 h TTL).
 10. **`SegmentedControl`** — single-select `ToggleGroup`, variants `track` (settings) /
     `chips` (due date). One primitive for "choose one of N" everywhere.
 11. **`SettingsCard` / `SettingsRow`** — grouped settings rows with dividers.
@@ -136,7 +138,9 @@ scrollbar is native behavior), `dialog`/`sheet` (no modals in the settled design
 13. **`Toaster` + `toast()` helper** — sonner, wired to API-error toasts.
 
 Data hooks (presentational UI stays dumb): `useDashboard` (boot `GET /api/dashboard`),
-`useTickerSearch` (debounced, TTL-cached), `useReprint` (POST + toast on failure). Optimistic
+`useQuotes` (edit-screen stock rows: `GET /api/quotes` at the settings chart period —
+mock screen 1 shows price/sparkline/change), `useTickerSearch` (debounced, TTL-cached),
+`useReprint` (POST + toast on failure). Optimistic
 list-replace `PUT`s keep saves snappy; failed saves toast, never drop (ARCH §5.1).
 
 ## 5. Screens → composition

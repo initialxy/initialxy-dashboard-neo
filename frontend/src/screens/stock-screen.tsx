@@ -1,5 +1,6 @@
 // Screen 3 · Add/Edit stock (TODO 6.5): one component, pre-populated in
-// edit mode (mock's own note). TickerSearch → CapacityWarning → results.
+// edit mode (mock's own note). Search bar → CapacityWarning → RESULTS list —
+// the mock's vertical flow; results are separate list rows, not a dropdown.
 // EDITOR_UI §5.
 import * as React from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -8,9 +9,11 @@ import { AppScreen } from "@/components/app-screen";
 import { BackButton } from "@/components/back-button";
 import { CapacityWarning } from "@/components/capacity-warning";
 import { SectionHeader } from "@/components/section-header";
-import { TickerSearch } from "@/components/ticker-search";
+import { SearchResultRow, TickerSearch } from "@/components/ticker-search";
 import type { SearchHit } from "@/components/ticker-search";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useTickerSearch } from "@/hooks/use-ticker-search";
 import { MAX_STOCKS } from "@/screens/edit-screen";
@@ -69,13 +72,6 @@ function StockScreen() {
           Cancel
         </button>
       }
-      fixed={
-        <div className="px-4">
-          {atCapacity ? (
-            <CapacityWarning kind="stocks" count={stocks.length} max={MAX_STOCKS} />
-          ) : null}
-        </div>
-      }
       footer={
         <Button
           variant="default"
@@ -88,22 +84,49 @@ function StockScreen() {
         </Button>
       }
     >
-      <TickerSearch
-        query={query}
-        onQueryChange={setQuery}
-        hits={hits}
-        loading={loading}
-        addedSymbols={editing ? new Set() : addedSymbols}
-        onSelect={onSelect}
-      />
-      {selected ? (
+      <TickerSearch query={query} onQueryChange={setQuery} />
+
+      {atCapacity ? (
+        <div className="mt-3">
+          <CapacityWarning kind="stocks" count={stocks.length} max={MAX_STOCKS} />
+        </div>
+      ) : null}
+
+      {query ? (
         <>
-          <SectionHeader label="Selected" />
-          <div className="mb-3 flex items-center gap-3 rounded-lg bg-accent p-4">
-            <span className="w-16 text-title font-extrabold text-primary">{selected.symbol}</span>
-            <span className="min-w-0 flex-1 truncate text-body text-secondary-foreground">
-              {selected.name || "—"}
-            </span>
+          <SectionHeader label="Results" />
+          {query && loading && hits.length === 0 ? (
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-12 rounded-lg" />
+              <Skeleton className="h-12 rounded-lg" />
+              <Skeleton className="h-12 rounded-lg" />
+            </div>
+          ) : null}
+          {query && !loading && hits.length === 0 ? (
+            <p className="px-1 py-2 text-body text-muted-foreground">No matches.</p>
+          ) : null}
+          <div className="flex flex-col gap-2">
+            {hits.map((hit) => {
+              const added = !editing && addedSymbols.has(hit.symbol);
+              const isSelected = selected?.symbol === hit.symbol;
+              return (
+                <button
+                  key={hit.symbol}
+                  type="button"
+                  disabled={added}
+                  onClick={() => {
+                    onSelect(hit);
+                  }}
+                  className={cn(
+                    "rounded-lg bg-card px-4 py-3 text-left shadow-card",
+                    added && "opacity-50",
+                    isSelected && "ring-2 ring-accent",
+                  )}
+                >
+                  <SearchResultRow hit={hit} added={added} selected={isSelected} />
+                </button>
+              );
+            })}
           </div>
         </>
       ) : null}

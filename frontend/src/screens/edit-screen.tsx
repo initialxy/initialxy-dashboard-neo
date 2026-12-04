@@ -27,6 +27,7 @@ import { TaskRow } from "@/components/task-row";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboard } from "@/hooks/use-dashboard";
+import { useQuotes } from "@/hooks/use-quotes";
 import { todayISO } from "@/lib/date";
 
 /** FR-3: hard board capacities — the board can't scroll. */
@@ -54,6 +55,11 @@ function SortableRow({ id, children }: SortableRowProps) {
 function EditScreen() {
   const navigate = useNavigate();
   const { doc, status, reload, saveStocks, saveTasks } = useDashboard();
+  // hooks must run before the loading/error early returns below; quotes fetch
+  // is a no-op while the document is absent.
+  const stockSymbols = doc?.stocks?.map((s) => s.symbol) ?? [];
+  const chartPeriod = doc?.settings?.chartPeriod ?? "1D";
+  const quotes = useQuotes(stockSymbols, chartPeriod);
   const sensors = useSensors(
     // 8 px before drag starts, so a tap still opens the editor
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -161,6 +167,9 @@ function EditScreen() {
               {(grip) => (
                 <StockCard
                   symbol={stock.symbol}
+                  price={quotes[stock.symbol]?.price ?? undefined}
+                  history={quotes[stock.symbol]?.history ?? undefined}
+                  changePercent={quotes[stock.symbol]?.changePercent ?? undefined}
                   muted={index >= MAX_STOCKS}
                   grip={grip}
                   onDelete={() => {

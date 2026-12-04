@@ -191,6 +191,7 @@ Single origin, single writer (the server). Editor calls:
 | Method & path | Purpose |
 |---|---|
 | `GET /api/dashboard` | Full document (stocks, tasks, settings) for editor boot |
+| `GET /api/quotes` | Editor stock rows (mock screen 1): `[{symbol, price, changePercent, history}]` at the settings chart period — same snapshot cache as the board tick, so no extra upstream fetch (FR-15) |
 | `PUT /api/stocks` | Replace stock list (add/edit/delete/reorder in one atomic write) |
 | `PUT /api/tasks` | Replace task list, same shape |
 | `PUT /api/settings` | `{clockFormat, chartPeriod}` — saved on change (FR-9.2/FR-11) |

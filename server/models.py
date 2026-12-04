@@ -23,6 +23,7 @@ __all__ = [
     "SearchHit",
     "Settings",
     "Stock",
+    "StockQuote",
     "Task",
 ]
 
@@ -90,3 +91,15 @@ class SearchHit(_Camel):
     symbol: str
     name: str
     exchange: str
+
+
+class StockQuote(_Camel):
+    """Editor view of one symbol's market data at the settings chart period
+    (FR-15) — feeds the edit screen's price/sparkline/change chip (mock's
+    stock rows). Null price/change and empty history mean NO DATA (FR-7).
+    """
+
+    symbol: str
+    price: float | None = None
+    change_percent: float | None = None
+    history: list[float] = Field(default_factory=list)

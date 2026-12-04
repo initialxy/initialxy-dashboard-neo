@@ -44,6 +44,21 @@ class StockSnapshot:
         first = self.history[0]
         return self.price - first
 
+    def change_percent(self, period: ChartPeriod) -> float | None:
+        """Signed percent change against the same baseline as `change()`.
+        None ⇒ no data (FR-7) — callers render a placeholder, never a fake 0."""
+        change = self.change(period)
+        if change is None or not self.history:
+            return None
+        base = (
+            self.prev_close
+            if period is ChartPeriod.D1 and self.prev_close is not None
+            else self.history[0]
+        )
+        if base == 0:
+            return None
+        return change / base * 100
+
 
 class MarketProvider(Protocol):
     """What the market-data service needs from any provider."""

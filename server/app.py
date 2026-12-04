@@ -23,8 +23,9 @@ from starlette.types import Scope
 
 from server.config import Config
 from server.display import Display
+from server.market.provider import StockSnapshot
 from server.market.service import MarketService
-from server.models import DashboardDoc, SearchHit, Settings, Stock, Task
+from server.models import DashboardDoc, SearchHit, Settings, Stock, StockQuote, Task
 from server.render.board import board_html
 from server.render.renderer import Renderer
 from server.sched import Scheduler
@@ -105,6 +106,28 @@ def create_app(svc: Service) -> FastAPI:
     @app.get("/api/dashboard", response_model=DashboardDoc, responses=_ERROR_RESPONSES)
     def get_dashboard() -> DashboardDoc:
         return svc.store.get_doc()
+
+    @app.get("/api/quotes", response_model=list[StockQuote], responses=_ERROR_RESPONSES)
+    def get_quotes() -> list[StockQuote]:
+        """Editor stock rows (mock screen 1): price + change + sparkline history
+        at the settings chart period. Shares the market service's fetch
+        discipline with the scheduler — the same symbol/period key means no
+        extra provider call."""
+        doc = svc.store.get_doc()
+        period = doc.settings.chart_period
+        snapshots: dict[str, StockSnapshot] = {}
+        symbols = [s.symbol for s in doc.stocks]
+        if symbols:
+            snapshots = svc.market.get_snapshot(symbols, period)
+        return [
+            StockQuote(
+                symbol=sym,
+                price=snap.price if snap is not None else None,
+                change_percent=snap.change_percent(period) if snap is not None else None,
+                history=list(snap.history) if snap is not None else [],
+            )
+            for sym, snap in ((sym, snapshots.get(sym)) for sym in symbols)
+        ]
 
     @app.put("/api/stocks", response_model=DashboardDoc, responses=_ERROR_RESPONSES)
     def put_stocks(stocks: list[Stock]) -> DashboardDoc:

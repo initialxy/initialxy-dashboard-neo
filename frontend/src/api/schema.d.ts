@@ -21,6 +21,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Quotes
+         * @description Editor stock rows (mock screen 1): price + change + sparkline history
+         *     at the settings chart period. Shares the market service's fetch
+         *     discipline with the scheduler — the same symbol/period key means no
+         *     extra provider call.
+         */
+        get: operations["get_quotes_api_quotes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/stocks": {
         parameters: {
             query?: never;
@@ -195,6 +218,22 @@ export interface components {
             symbol: string;
         };
         /**
+         * StockQuote
+         * @description Editor view of one symbol's market data at the settings chart period
+         *     (FR-15) — feeds the edit screen's price/sparkline/change chip (mock's
+         *     stock rows). Null price/change and empty history mean NO DATA (FR-7).
+         */
+        StockQuote: {
+            /** Symbol */
+            symbol: string;
+            /** Price */
+            price?: number | null;
+            /** Changepercent */
+            changePercent?: number | null;
+            /** History */
+            history?: number[];
+        };
+        /**
          * Task
          * @description A board task; no done state — finished tasks are removed (FR-4).
          *
@@ -231,6 +270,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardDoc"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_quotes_api_quotes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockQuote"][];
                 };
             };
             /** @description Unprocessable Content */

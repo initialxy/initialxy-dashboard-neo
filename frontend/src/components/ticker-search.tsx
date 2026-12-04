@@ -1,22 +1,27 @@
-import { X } from "lucide-react";
+// Ticker search — the mock's `.searchbar` card + external `.sres` result list
+// (EDITOR_UI §4.9, screen 3): the bar is a search card; results render as
+// separate list rows under a "RESULTS" header, so the composer never swallows
+// the screen. Kept plain elements instead of cmdk's dropdown layout to match
+// the mock exactly.
+import { Search, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import { Skeleton } from "@/components/ui/skeleton";
 import type { components } from "@/api/schema";
 
 type SearchHit = components["schemas"]["SearchHit"];
 
 /** One type-ahead result row: fixed 64 px ticker column so names line up.
- *  EDITOR_UI §4.9 (`.sres`); `added` = already on the list, greyed + non-selectable. */
-function SearchResultRow({ hit, added }: { hit: SearchHit; added: boolean }) {
+ *  EDITOR_UI §4.9 (`.sres`); `added` = already on the list, greyed +
+ *  non-selectable; `selected` = the row the footer button will add. */
+function SearchResultRow({
+  hit,
+  added,
+  selected,
+}: {
+  hit: SearchHit;
+  added: boolean;
+  selected: boolean;
+}) {
   return (
     <span className="flex w-full items-center gap-3">
       <span
@@ -35,37 +40,43 @@ function SearchResultRow({ hit, added }: { hit: SearchHit; added: boolean }) {
       <span className="font-mono text-micro font-semibold tracking-wide text-muted-foreground">
         {hit.exchange}
       </span>
+      <span
+        aria-hidden
+        className={cn(
+          "size-2 shrink-0 rounded-full",
+          selected && !added ? "bg-accent" : "bg-transparent",
+        )}
+      />
     </span>
   );
 }
 
-/** Ticker type-ahead (EDITOR_UI §4.9). Results are server-driven
- *  (`shouldFilter={false}` — the server caches, cmdk must not re-filter). */
+/** Search bar card (`.searchbar`): icon + input + clear affordance. */
 interface TickerSearchProps {
   query: string;
   onQueryChange: (query: string) => void;
-  hits: SearchHit[];
-  loading: boolean;
-  /** Symbols already on the board (greyed, non-selectable). */
-  addedSymbols: ReadonlySet<string>;
-  onSelect: (hit: SearchHit) => void;
+  className?: string;
 }
 
-function TickerSearch({
-  query,
-  onQueryChange,
-  hits,
-  loading,
-  addedSymbols,
-  onSelect,
-}: TickerSearchProps) {
+function TickerSearch({ query, onQueryChange, className }: TickerSearchProps) {
   return (
-    <Command shouldFilter={false} className="rounded-lg bg-card text-foreground shadow-card">
-      <CommandInput
-        placeholder="Ticker or company"
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-lg bg-card px-4 shadow-card focus-within:ring-2 focus-within:ring-accent",
+        className,
+      )}
+    >
+      <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <input
+        type="text"
         value={query}
-        onValueChange={onQueryChange}
-        className="h-12 text-lead font-semibold"
+        onChange={(event) => {
+          onQueryChange(event.target.value);
+        }}
+        placeholder="Ticker or company"
+        aria-label="Ticker or company"
+        autoFocus
+        className="h-13 w-full min-w-0 bg-transparent text-lead font-semibold outline-none placeholder:text-muted-foreground"
       />
       {query ? (
         <button
@@ -74,40 +85,12 @@ function TickerSearch({
           onClick={() => {
             onQueryChange("");
           }}
-          className="absolute top-3.5 right-7 flex size-4 items-center justify-center rounded-full bg-muted text-caption font-bold text-secondary-foreground"
+          className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-secondary-foreground"
         >
           <X className="size-3" aria-hidden />
         </button>
       ) : null}
-      <CommandList className="max-h-none">
-        {query && loading && hits.length === 0 ? (
-          <div className="flex flex-col gap-2 p-4">
-            <Skeleton className="h-8 w-full" />
-            <Skeleton className="h-8 w-full" />
-            <Skeleton className="h-8 w-full" />
-          </div>
-        ) : null}
-        {query && !loading && hits.length === 0 ? <CommandEmpty>No matches.</CommandEmpty> : null}
-        <CommandGroup>
-          {hits.map((hit) => {
-            const added = addedSymbols.has(hit.symbol);
-            return (
-              <CommandItem
-                key={hit.symbol}
-                value={hit.symbol}
-                disabled={added}
-                onSelect={() => {
-                  onSelect(hit);
-                }}
-                className="my-1 rounded-lg px-4 py-3 data-[disabled=true]:opacity-100 data-[selected=true]:bg-accent"
-              >
-                <SearchResultRow hit={hit} added={added} />
-              </CommandItem>
-            );
-          })}
-        </CommandGroup>
-      </CommandList>
-    </Command>
+    </div>
   );
 }
 

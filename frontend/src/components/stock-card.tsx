@@ -6,9 +6,10 @@ import { RowShell } from "@/components/row-shell";
 import { Sparkline } from "@/components/sparkline";
 
 /**
- * Stock card: symbol + optional price/sparkline/change (the editor contract
- * carries identity only — quote visuals render when a data source supplies
- * them). `muted` = beyond board capacity: chrome identical, content greys
+ * Stock card: symbol + price/sparkline/change (fed from GET /api/quotes at
+ * the settings chart period — mock screen 1); the quote visuals hide until
+ * data arrives (FR-7: cold start renders NO DATA, never a fake 0).
+ * `muted` = beyond board capacity: chrome identical, content greys
  * (EDITOR_UI §3 `.card.off`). EDITOR_UI §4.5.
  */
 interface StockCardProps {
