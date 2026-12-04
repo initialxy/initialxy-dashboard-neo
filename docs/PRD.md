@@ -235,6 +235,15 @@ its token spec are normative for appearance.
   (read). The original's data structs (`Stock{symbol, ord}`, `Task{desc, ord, ts}`,
   `FrontEndConfig`) are the floor for expressiveness; format is a design decision, not a
   requirement.
+- **NFR-8. Maximum-strictness type safety & static checking.** Type safety and static code
+  safety are upheld at the highest strictness both checkers offer, on every language in the
+  repo: **Python** — 100 % type annotations, checked by a strict-mode type checker with no
+  suppressions (`Any`/`ignore`/`type: ignore` require an inline justification, never a blanket
+  config switch); **TypeScript** — `strict: true` plus the extra strictness flags, no `any`,
+  no unchecked casts; and **their communications** — every Python↔TypeScript boundary
+  (API requests/responses, the dashboard document) is derived from one typed source of truth
+  and verified end-to-end at compile time, with CI failing on drift. Static checks are a
+  merge gate, not advisory.
 
 ## 7. High-level architecture (component requirements, not implementation)
 

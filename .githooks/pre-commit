@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# NFR-8 commit gate: auto-format → lint (fix) → typecheck on staged code.
+# Wire up once per clone:  scripts/install-hooks.sh   (sets core.hooksPath=.githooks)
+# Full enforcement lives in CI (TODO 8.1); this hook is the fast local half.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+staged() { git diff --cached --name-only --diff-filter=ACM -z -- "$@"; }
+
+# ---------- Python: ruff format + ruff check --fix, then mypy --strict ----------
+mapfile -d '' -t py < <(staged '*.py')
+if [ "${#py[@]}" -gt 0 ]; then
+  if [ -x .venv/bin/ruff ]; then
+    ruff=.venv/bin/ruff; mypy=.venv/bin/mypy
+  else
+    ruff=ruff; mypy=mypy
+  fi
+  if command -v "$ruff" >/dev/null 2>&1; then
+    "$ruff" format --quiet "${py[@]}"
+    "$ruff" check --fix --quiet "${py[@]}" || {
+      echo "pre-commit: ruff check failed — fix the errors above before committing"; exit 1; }
+    git add -- "${py[@]}"
+    if command -v "$mypy" >/dev/null 2>&1; then
+      "$mypy" --strict || {
+        echo "pre-commit: mypy --strict failed — fix type errors before committing"; exit 1; }
+    else
+      echo "pre-commit: warning: mypy not found — typecheck deferred to CI"
+    fi
+  else
+    echo "pre-commit: warning: ruff not installed — Python gates deferred to CI"
+  fi
+fi
+
+# ---------- TypeScript: prettier --write + eslint --fix, then tsc ----------
+mapfile -d '' -t ts < <(staged 'frontend/*.ts' 'frontend/*.tsx')
+if [ "${#ts[@]}" -gt 0 ] && [ -f frontend/package.json ]; then
+  if [ -d frontend/node_modules ]; then
+    rel=("${ts[@]#frontend/}")
+    (cd frontend \
+      && ./node_modules/.bin/prettier --write "${rel[@]}" \
+      && ./node_modules/.bin/eslint --fix "${rel[@]}") || {
+      echo "pre-commit: prettier/eslint failed — fix the errors above before committing"; exit 1; }
+    (cd frontend && npm run --silent typecheck) || {
+      echo "pre-commit: typecheck failed — fix type errors before committing"; exit 1; }
+    git add -- "${ts[@]}"
+  else
+    echo "pre-commit: warning: frontend/node_modules missing — TS gates deferred to CI (run npm ci)"
+  fi
+fi

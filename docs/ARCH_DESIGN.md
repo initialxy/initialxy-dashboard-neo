@@ -18,6 +18,8 @@
 | Market data | **yfinance behind a `MarketProvider` protocol**; `StaticProvider` for dev/CI; fetch discipline + freeze per FR-17 | Hard-wired yfinance (no testability, no swap path) |
 | Config | Two tiers: `config.json` (config-file tier) + settings rows in the store (editor tier), per FR-16 | Single config file (editor can't reach it); env vars only |
 | Process & supervision | **One Python asyncio process** (FastAPI + uvicorn) hosting web service, scheduler, market service, render trigger; systemd for restart + boot | Multi-process (more moving parts on a Pi 3); cron (crude, no supervision story) |
+| Static checking (NFR-8) | **Python:** mypy `--strict` + ruff, fully annotated, zero suppressions without inline justification; **TypeScript:** `strict: true` + `noUncheckedIndexedAccess`/`exactOptionalPropertyTypes`, no `any`; **boundary:** pydantic → OpenAPI → generated TS types (see API row); all checks are CI merge gates | Runtime-only Python; `strict`-less TS configs; hand-written duplicate types at the boundary |
+| Formatting, lint & commit hook | **Ruff** does Python format + lint (one tool, replaces black/isort/flake8); **Prettier** (format) + **ESLint** flat config (lint) for TypeScript; versioned `.githooks/pre-commit` wired via `scripts/install-hooks.sh` (`core.hooksPath`) — auto-formats and `--fix`-lints staged files, then typechecks (mypy `--strict`, `tsc --noEmit`) | husky/lint-staged (Node tooling owning git config); style-by-review (drift, wasted review cycles); hook only in CI (local commits land unformatted) |
 
 ---
 
@@ -108,8 +110,9 @@ initialxy-dashboard-neo/
   frontend/          # React 19 + Vite editor (built to frontend/dist, served by A-4)
   config.json        # config-file tier (FR-16)
   data/              # runtime: dashboard.db (gitignored)
-  scripts/           # deploy.sh
+  scripts/           # deploy.sh, install-hooks.sh
   systemd/           # dashboard.service
+  .githooks/         # versioned git hooks (pre-commit: format+lint+typecheck); enable via scripts/install-hooks.sh
 ```
 
 ---
@@ -311,6 +314,15 @@ gentler on SD — with bounded checkpoints.
 
 ## 11. Dev & test story
 
+- **Static gates (NFR-8):** `mypy --strict` + `ruff check` on every Python change; `tsc
+  --noEmit` with the strictest flags on every TS change; the OpenAPI→TypeScript codegen
+  drift check (§5.1). No merge with a red gate; suppressions (`type: ignore`, `@ts-ignore`,
+  `@ts-expect-error`) need an inline reason and are reviewed as exceptions.
+- **Formatting & lint:** ruff (format + lint) for Python; Prettier + ESLint flat config for
+  TypeScript. `.githooks/pre-commit` (enable once per clone with `scripts/install-hooks.sh`)
+  auto-formats and auto-fixes staged files, re-stages them, then runs the full typecheck —
+  failing the commit on any remaining lint/type error. Missing local tooling degrades to a
+  warning (CI is the enforcement).
 - `pytest`: store atomicity (temp SQLite file), market freeze discipline, chart SVG geometry per period,
   1-bit conversion, config validation.
 - `--no-display` mode makes the full pipeline runnable anywhere; CI diffs the WeasyPrint

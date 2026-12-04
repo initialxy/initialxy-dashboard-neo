@@ -20,7 +20,7 @@ technical-design time.
 | Path | What |
 |---|---|
 | `TODO.md` | **Start here for implementation** — checkable execution plan (M0–M8) with per-item context and acceptance bars. |
-| `docs/PRD.md` | **Start here.** Requirements: purpose, FR-1…23, NFR-1…7, component requirements A-1…A-6, open questions Q1…Q4 (Q1–Q3 resolved in `docs/ARCH_DESIGN.md`). |
+| `docs/PRD.md` | **Start here.** Requirements: purpose, FR-1…23, NFR-1…8, component requirements A-1…A-6, open questions Q1…Q4 (Q1–Q3 resolved in `docs/ARCH_DESIGN.md`). |
 | `docs/EDITOR_UI.md` | Editor PWA component architecture: mock→shadcn theme token mapping, adopted primitives, composite-component inventory, guardrails. |
 | `docs/ARCH_DESIGN.md` | Technical design draft: stack choices (one FastAPI process, React 19 + shadcn editor PWA, Jinja zero-JS board page, WeasyPrint renderer with Chromium as baseline oracle, SQLite, yfinance behind a provider protocol), component map A-1…A-6, render pipeline, API/storage schemas. |
 | `ui_design/index.html` | Look-&-feel hub: constraints, e-ink design rules, mockups (live iframes), design-token specs (dashboard §03, editor §04), design decisions. **Source of truth for look & feel only — not a code base.** |
@@ -46,6 +46,17 @@ technical-design time.
   client. No accounts, no cloud.
 - **Editor runtime**: modern iPhone-class device — full color, radius, shadow, motion and
   inputs are all allowed. The old app's "edit mode in a corner" pattern is dead.
+- **Type safety at maximum strictness** (PRD NFR-8): Python code is 100 % type-annotated
+  and passes `mypy --strict` (plus `ruff`) with zero unexplained suppressions; TypeScript
+  runs `strict: true` + `noUncheckedIndexedAccess`/`exactOptionalPropertyTypes` with no
+  `any` and no unchecked casts; every Python↔TypeScript boundary goes through the typed
+  OpenAPI-generated contract (pydantic → openapi-typescript/openapi-fetch, ARCH_DESIGN §5.1)
+  — never hand-duplicated types. Static checks are merge gates, not advisory.
+- **Format, lint, typecheck at commit time** (NFR-8): ruff (format + lint) for Python;
+  Prettier + ESLint for TypeScript. Enable the hook once per clone with
+  `scripts/install-hooks.sh` (versioned `.githooks/pre-commit` via `core.hooksPath`) — it
+  auto-formats and auto-fixes staged files, then typechecks (mypy `--strict`,
+  `tsc --noEmit`). Never commit with `--no-verify` to skip it.
 
 ## Product shape (see `docs/PRD.md` for the full requirements)
 
