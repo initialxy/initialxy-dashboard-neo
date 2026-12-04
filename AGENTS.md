@@ -19,6 +19,7 @@ technical-design time.
 
 | Path | What |
 |---|---|
+| `TODO.md` | **Start here for implementation** — checkable execution plan (M0–M8) with per-item context and acceptance bars. |
 | `docs/PRD.md` | **Start here.** Requirements: purpose, FR-1…23, NFR-1…7, component requirements A-1…A-6, open questions Q1…Q4 (Q1–Q3 resolved in `docs/ARCH_DESIGN.md`). |
 | `docs/EDITOR_UI.md` | Editor PWA component architecture: mock→shadcn theme token mapping, adopted primitives, composite-component inventory, guardrails. |
 | `docs/ARCH_DESIGN.md` | Technical design draft: stack choices (one FastAPI process, React 19 + shadcn editor PWA, Jinja zero-JS board page, WeasyPrint renderer with Chromium as baseline oracle, SQLite, yfinance behind a provider protocol), component map A-1…A-6, render pipeline, API/storage schemas. |
