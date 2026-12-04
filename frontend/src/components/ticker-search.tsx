@@ -77,7 +77,7 @@ function TickerSearch({ query, onQueryChange, className }: TickerSearchProps) {
         placeholder="Ticker or company"
         aria-label="Ticker or company"
         autoFocus
-        className="w-full min-w-0 bg-transparent text-lead font-semibold outline-none placeholder:text-muted-foreground"
+        className="press w-full min-w-0 bg-transparent text-lead font-semibold outline-none placeholder:text-muted-foreground"
       />
       {query ? (
         <button
