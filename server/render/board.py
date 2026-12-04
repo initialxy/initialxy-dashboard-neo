@@ -83,7 +83,7 @@ class BoardMetrics:
 def _tz_label(tz: ZoneInfo | str) -> str:
     """`America/Los_Angeles` → `AMERICA / LOS ANGELES` (FR-1)."""
     key = str(tz)
-    parts = [p.strip().upper() for p in key.split("/")]
+    parts = [p.strip().replace("_", " ").upper() for p in key.split("/")]
     return " / ".join(parts)
 
 

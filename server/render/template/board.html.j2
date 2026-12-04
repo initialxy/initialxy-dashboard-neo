@@ -70,7 +70,10 @@
   .date .dow{ font-size:var(--t-head); font-weight:var(--w-display); letter-spacing:.18em; text-transform:uppercase; }
   .date .yr{ font-size:var(--t-label); font-weight:var(--w-data); letter-spacing:.30em; margin-top:2px; margin-bottom:2px; }
   .time{ flex:1; padding-left:var(--edge-time); }
-  .time .clock{ font-family:var(--font-mono); font-size:var(--t-clock); font-weight:var(--w-data); letter-spacing:-.01em; line-height:1; }
+  /* No letter-spacing here on purpose: WeasyPrint double-counts negative
+     tracking and balloons the clock's box to 2x (84 px), pushing the tz label
+     out of the band — the mock's -.01em is imperceptible anyway. */
+  .time .clock{ font-family:var(--font-mono); font-size:var(--t-clock); font-weight:var(--w-data); line-height:1; }
   /* ink-centering: the 42px clock line-box holds ~10px of dead descent space below
      the digits, so the group needs a 4px bottom margin to optically center in the
      72px band; margin-top 2 keeps clock→timezone at ~11px like the sibling cells */
@@ -117,8 +120,11 @@
     display:grid; grid-template-columns:1fr auto; align-items:center;
     padding:0 var(--edge-task);
   }
-  /* empty slot: 45° stripes — expanded gradient stops (WeasyPrint-validated) */
-  .task.empty{
+  /* empty slots: ONE continuous 45° stripe field (expanded gradient stops,
+     WeasyPrint-validated). A single element — per-cell backgrounds would reset
+     the pattern phase at every row seam and split the texture. */
+  .empties{
+    border-top:var(--rule) solid var(--ink);
     background:repeating-linear-gradient(45deg, #000 0, #000 {{ m.stripe_ink }}px, #fff {{ m.stripe_ink }}px, #fff {{ m.stripe_ink + m.stripe_paper }}px);
   }
   .task .txt{ font-size:var(--t-text); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
@@ -193,9 +199,9 @@
         <span class="due">{{ t.due }}</span>
       </div>
       {% endfor %}
-      {% for _ in range(empty_slots) %}
-      <div class="task empty"></div>
-      {% endfor %}
+      {% if empty_slots %}
+      <div class="empties" style="height:{{ empty_slots * m.row_task }}px"></div>
+      {% endif %}
     </div>
   </div>
 

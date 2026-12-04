@@ -23,7 +23,7 @@ import pymupdf
 from PIL import Image
 from weasyprint import HTML
 
-from server.render.bits import Bitmap, to_1bit
+from server.render.bits import Bitmap, to_1bit, to_1bit_image
 
 __all__ = [
     "ChromiumRenderer",
@@ -39,6 +39,10 @@ _RENDER_TIMEOUT_S = 15.0
 # WeasyPrint maps CSS px -> PDF pt at 0.75; rasterizing at 96 dpi lands exactly
 # on panel px (800x480 CSS = 600x360 pt = 800x480 px).
 _DPI = 96
+# Supersampling factor: rasterize at 3x and box-filter down before thresholding,
+# so diagonals and small type survive the 1-bit conversion cleanly (owner
+# feedback: 1:1 thresholding made textures zig-zag and text unreadable).
+_SUPERSAMPLE = 3
 
 
 class RenderError(RuntimeError):
@@ -70,9 +74,12 @@ class WeasyPrintRenderer:
             raise RenderTimeoutError(f"render exceeded {self._timeout}s") from exc
         except Exception as exc:
             raise RenderError(str(exc)) from exc
-        if (pix.width, pix.height) != (width, height):
-            raise RenderError(f"rendered {pix.width}x{pix.height}, expected {width}x{height}")
-        return to_1bit(pix)
+        if (pix.width, pix.height) != (width * _SUPERSAMPLE, height * _SUPERSAMPLE):
+            raise RenderError(
+                f"rendered {pix.width}x{pix.height}, expected "
+                f"{width * _SUPERSAMPLE}x{height * _SUPERSAMPLE}"
+            )
+        return to_1bit(pix, (width, height))
 
     def _render_sync(self, html: str, width: int, height: int) -> pymupdf.Pixmap:
         doc = HTML(string=html, base_url=str(self._base_url)).render()
@@ -83,7 +90,7 @@ class WeasyPrintRenderer:
             stream=pdf, filetype="pdf"
         ) as pdf_doc:
             page = pdf_doc[0]
-            pix: pymupdf.Pixmap = page.get_pixmap(dpi=_DPI)
+            pix: pymupdf.Pixmap = page.get_pixmap(dpi=_DPI * _SUPERSAMPLE)
             return pix
 
 
@@ -112,7 +119,8 @@ class ChromiumRenderer:
                 "--disable-gpu",
                 "--no-sandbox",
                 "--hide-scrollbars",
-                "--force-device-scale-factor=1",
+                # supersampled like the WeasyPrint path, then filtered down
+                f"--force-device-scale-factor={_SUPERSAMPLE}",
                 f"--user-data-dir={tmp}/profile",
                 f"--window-size={width},{height}",
                 f"--screenshot={out}",
@@ -130,9 +138,9 @@ class ChromiumRenderer:
             except subprocess.CalledProcessError as exc:
                 raise RenderError(f"chromium render failed: {exc.stderr[-500:]}") from exc
             with Image.open(out) as shot:
-                if shot.size != (width, height):
+                if shot.size != (width * _SUPERSAMPLE, height * _SUPERSAMPLE):
                     raise RenderError(
                         f"chromium rendered {shot.size[0]}x{shot.size[1]}, "
-                        f"expected {width}x{height}"
+                        f"expected {width * _SUPERSAMPLE}x{height * _SUPERSAMPLE}"
                     )
-                return shot.convert("RGB").convert("1", dither=Image.Dither.NONE)
+                return to_1bit_image(shot.convert("RGB"), (width, height))
