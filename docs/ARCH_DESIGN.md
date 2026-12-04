@@ -91,7 +91,7 @@ picks them up on the next 60 s tick or immediately on a reprint trigger.
 | PRD | Implementation |
 |---|---|
 | A-1 Display controller | `server/display/` — `waveshare-epaper` vendor driver; panel model/resolution from `config.json`; `NoDisplay` impl for dev |
-| A-2 Board renderer | `server/render/` — Jinja2 board template, attribute-styled SVG chart builder, WeasyPrint `Renderer` (+ Chromium oracle mode), 1-bit conversion |
+| A-2 Board renderer | `server/render/` — Jinja2 board template, attribute-styled SVG chart builder, WeasyPrint `Renderer` (+ Chromium oracle mode), greyscale panel bitmaps |
 | A-3 Market data service | `server/market/` — `MarketProvider` protocol, `YFinanceProvider`, `StaticProvider`; fetch discipline + freeze per FR-17; in-memory snapshot + search caches (no SD writes) |
 | A-4 Web service | `server/main.py` — FastAPI app: PWA statics, `/board`, JSON API, scheduler loop, reprint trigger |
 | A-5 Storage | `server/store.py` — stdlib `sqlite3`, pydantic models at the boundary; one transaction per edit |
@@ -169,8 +169,9 @@ img = bits.to_1bit(pymupdf.open(stream=pdf, filetype="pdf")[0]
   resolution (FR-23 reads W/H from `config.json`). WeasyPrint 70 has no `write_png`; the
   PDF→pixmap hop (`HTML(string=…).render() → write_pdf() → get_pixmap(dpi=96)`) is the
   supported path.
-- `bits.to_1bit` is a point threshold — the page is designed strictly `#000`/`#fff`, so no
-  dithering is needed (FR-20).
+- `bits.to_bitmap` filters the supersampled render down to panel size and keeps it as
+  anti-aliased greyscale — the vendor driver's `getbuffer()` does the final 1-bit conversion
+  panel-side, which the owner found cleaner than a point threshold here (FR-20).
 - Hard timeout (~15 s) guards the tick; any failure keeps the last image on the panel (FR-21).
 - Render is CPU-bound → runs on a worker thread (`asyncio.to_thread`) so the LAN API stays
   responsive during the ~1 s render.
@@ -325,7 +326,7 @@ gentler on SD — with bounded checkpoints.
   failing the commit on any remaining lint/type error. Missing local tooling degrades to a
   warning (CI is the enforcement).
 - `pytest`: store atomicity (temp SQLite file), market freeze discipline, chart SVG geometry per period,
-  1-bit conversion, config validation.
+  greyscale panel bitmaps, config validation.
 - `--no-display` mode makes the full pipeline runnable anywhere; CI diffs the WeasyPrint
   render against the committed Chromium-rendered baseline at 800×480.
 - Editor dev runs against a mocked API (Vite dev server proxy); no Pi needed.

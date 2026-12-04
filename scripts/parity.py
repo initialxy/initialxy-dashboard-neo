@@ -2,8 +2,9 @@
 """Parity gate (TODO 3.6): production WeasyPrint render vs Chromium mockup baseline.
 
 Renders the production board from the mockup-parity fixture (scripts/
-parity_fixture.py), thresholds both images to 1-bit and reports the
-differing-pixel fraction — plus a per-band breakdown to localise regressions.
+parity_fixture.py), binarizes both images (production arrives as anti-
+aliased greyscale; the baseline is 1-bit) and reports the differing-pixel
+fraction — plus a per-band breakdown to localise regressions.
 Exits non-zero when the diff exceeds `--max-diff` (default set once the tool
 is calibrated against the committed baseline).
 
@@ -33,7 +34,10 @@ DIFF_OUT = REPO / "data" / "parity_diff.png"
 
 
 def _diff_report(prod: Image.Image, base: Image.Image) -> float:
-    a = prod.convert("L")
+    # production is anti-aliased greyscale (FR-20: the panel driver binarizes);
+    # the baseline is 1-bit — normalize both to hard black/white so the diff
+    # measures layout, not edge softness
+    a = prod.convert("L").point(lambda p: 255 if p >= 128 else 0)
     b = base.convert("L")
     d = ImageChops.difference(a, b)
     hist = d.histogram()

@@ -125,6 +125,8 @@ class EPDDisplay:
         # init() re-opens SPI/GPIO, display() writes one full frame, sleep()
         # deep-sleeps the panel AND closes those handles (module_exit) — so a
         # write against a slept panel raises EBADF. Never skip the init().
+        # The bitmap arrives anti-aliased greyscale (FR-20); the vendor
+        # getbuffer() performs the final 1-bit conversion panel-side.
         epd.init()
         epd.display(epd.getbuffer(bitmap))
         epd.sleep()

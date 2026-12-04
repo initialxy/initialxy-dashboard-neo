@@ -191,9 +191,12 @@ its token spec are normative for appearance.
   wall-clock schedule, and once at startup (a fresh boot must not leave the panel blank or
   stale until the first boundary — as in the original). An additional immediate reprint
   happens right after a successful push.
-- **FR-20. 1-bit guarantee.** Whatever is put on the panel must be 1-bit at the panel's
-  native resolution. The pipeline must dither/binarize deliberately (or, preferably, the page
-  must be designed so no dithering is needed — FR-2).
+- **FR-20. 1-bit guarantee, panel-side conversion.** Whatever is put on the panel must still
+  be 1-bit at the panel's native resolution — but the render pipeline delivers an
+  anti-aliased **greyscale** image and the panel driver performs the final 1-bit conversion.
+  The renderer must not hard-threshold: owner feedback is that handing the anti-aliased
+  greyscale frame to the panel yields a cleaner, less zig-zagged image. The page still must
+  be designed strictly `#000`/`#fff` (FR-2), so the driver's conversion needs no dither art.
 - **FR-21. Power-safe behavior.** On unexpected loss of data or render failure the panel
   simply keeps its last image (e-ink retains). A clean shutdown clears the panel; no partial
   writes.
@@ -257,8 +260,9 @@ The following components must exist; how they are packaged is a technical-design
 - **A-1. Display controller (Python, fixed).** Owns the e-paper via the vendor
   driver: init, buffer from bitmap, full refresh, close/clear. Everything else talks to it,
   never to the hardware.
-- **A-2. Board renderer.** Produces a 1-bit image of the dashboard composition at the
-  configured panel resolution from (data, settings). *Constraint:* it must honor the exact
+- **A-2. Board renderer.** Produces a greyscale (anti-aliased) image of the dashboard
+  composition at the configured panel resolution from (data, settings); the panel driver does
+  the final 1-bit conversion (FR-20). *Constraint:* it must honor the exact
   CSS/visual spec in `../ui_design/dashboard.html`, and the board page (FR-5) must be lean
   enough that rendering is not a CPU/memory problem on the Pi 3. The engine choice is a
   design decision — Q2 resolved in the design doc.

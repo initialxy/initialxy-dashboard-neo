@@ -1,14 +1,15 @@
-"""Renderer & bits tests (TODO 3.4): exact pixel dims, timeout, 1-bit mode."""
+"""Renderer & bits tests (TODO 3.4): exact pixel dims, timeout, greyscale mode."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from server.config import load_config
 from server.models import DashboardDoc, Settings, Stock, Task
-from server.render.bits import to_1bit
+from server.render.bits import to_bitmap, to_bitmap_image
 from server.render.board import TEMPLATE_DIR, board_html
 from server.render.renderer import RenderError, RenderTimeoutError, WeasyPrintRenderer
 
@@ -23,16 +24,17 @@ def test_renders_exact_panel_dims() -> None:
     renderer = WeasyPrintRenderer(base_url=TEMPLATE_DIR)
     bitmap = renderer.render(_MIN_HTML, 800, 480)
     assert bitmap.size == (800, 480)
-    assert bitmap.mode == "1"
+    assert bitmap.mode == "L"
 
 
-def test_to_1bit_is_point_threshold() -> None:
-
+def test_to_bitmap_preserves_greyscale() -> None:
+    # FR-20: the pipeline must NOT binarize — anti-aliased grey survives for
+    # the panel driver to resolve; the vendor getbuffer() does the 1-bit step.
     pdf = WeasyPrintRenderer(base_url=TEMPLATE_DIR)._render_sync(_MIN_HTML, 800, 480)
-    img = to_1bit(pdf)
-    assert img.mode == "1"
-    # PIL stores 1-bit as exactly {0, 255}
-    assert set(img.get_flattened_data()) <= {0, 255}
+    img = to_bitmap(pdf)
+    assert img.mode == "L"
+    grey = Image.new("RGB", (10, 10), (128, 128, 128))
+    assert to_bitmap_image(grey).getpixel((0, 0)) == 128
 
 
 def test_timeout_raises_and_nothing_partial() -> None:

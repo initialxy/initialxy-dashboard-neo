@@ -1,4 +1,4 @@
-"""Renderers (A-2): HTML → 1-bit bitmap at the panel resolution.
+"""Renderers (A-2): HTML → greyscale bitmap at the panel resolution.
 
 `Renderer` is the interface commitment (ARCH §1.1 escape hatch); the engine is
 an implementation detail:
@@ -23,7 +23,7 @@ import pymupdf
 from PIL import Image
 from weasyprint import HTML
 
-from server.render.bits import Bitmap, to_1bit, to_1bit_image
+from server.render.bits import Bitmap, to_bitmap, to_bitmap_image
 
 __all__ = [
     "ChromiumRenderer",
@@ -39,9 +39,9 @@ _RENDER_TIMEOUT_S = 15.0
 # WeasyPrint maps CSS px -> PDF pt at 0.75; rasterizing at 96 dpi lands exactly
 # on panel px (800x480 CSS = 600x360 pt = 800x480 px).
 _DPI = 96
-# Supersampling factor: rasterize at 3x and box-filter down before thresholding,
-# so diagonals and small type survive the 1-bit conversion cleanly (owner
-# feedback: 1:1 thresholding made textures zig-zag and text unreadable).
+# Supersampling factor: rasterize at 3x and filter down, so diagonals and small
+# type downscale into smooth anti-aliased grey edges instead of hard jags
+# (owner feedback: 1:1 hard edges made textures zig-zag and text unreadable).
 _SUPERSAMPLE = 3
 
 
@@ -55,7 +55,7 @@ class RenderTimeoutError(RenderError):
 
 @runtime_checkable
 class Renderer(Protocol):
-    """HTML string in, 1-bit bitmap at (width, height) out."""
+    """HTML string in, greyscale bitmap at (width, height) out."""
 
     def render(self, html: str, width: int, height: int) -> Bitmap: ...
 
@@ -79,7 +79,7 @@ class WeasyPrintRenderer:
                 f"rendered {pix.width}x{pix.height}, expected "
                 f"{width * _SUPERSAMPLE}x{height * _SUPERSAMPLE}"
             )
-        return to_1bit(pix, (width, height))
+        return to_bitmap(pix, (width, height))
 
     def _render_sync(self, html: str, width: int, height: int) -> pymupdf.Pixmap:
         doc = HTML(string=html, base_url=str(self._base_url)).render()
@@ -143,4 +143,4 @@ class ChromiumRenderer:
                         f"chromium rendered {shot.size[0]}x{shot.size[1]}, "
                         f"expected {width * _SUPERSAMPLE}x{height * _SUPERSAMPLE}"
                     )
-                return to_1bit_image(shot.convert("RGB"), (width, height))
+                return to_bitmap_image(shot.convert("RGB"), (width, height))

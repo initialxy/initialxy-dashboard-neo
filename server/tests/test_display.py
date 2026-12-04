@@ -78,7 +78,8 @@ def fake_vendor(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
 
 
 def _bitmap() -> Bitmap:
-    return Image.new("1", (800, 480), 0)
+    # what the renderer hands the display: anti-aliased greyscale (FR-20)
+    return Image.new("L", (800, 480), 0)
 
 
 def test_importing_display_does_not_need_vendor() -> None:
