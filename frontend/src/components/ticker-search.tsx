@@ -63,7 +63,7 @@ function TickerSearch({ query, onQueryChange, className }: TickerSearchProps) {
     <div
       className={cn(
         // mock `.searchbar`: 12/16 padding around the 16 px query text
-        "flex items-center gap-3 rounded-lg bg-card px-4 py-3 shadow-card focus-within:ring-2 focus-within:ring-accent",
+        "flex items-center gap-3 rounded-lg bg-card px-4 py-3 shadow-card focus-within:ring-2 focus-within:ring-primary",
         className,
       )}
     >

@@ -41,7 +41,7 @@ last; they exist so state colors are semantic, not ad hoc.
 | `--primary` / `--primary-foreground` | `#2e4de6` / `#ffffff` | `#466ef1` / `#ffffff` | `--accent` / `--on-accent` |
 | `--secondary` / `--secondary-foreground` | `#f2f4f7` / `#475467` | `white 8%` / `#a6adb8` | `--inset` / `--fg-2` |
 | `--muted` / `--muted-foreground` | `#f2f4f7` / `#98a2b3` | `white 8%` / `#6d7480` | `--inset` / `--mut` |
-| `--accent` / `--accent-foreground` | `#edeffd` / `#2e4de6` | `indigo 18%` / `#466ef1` | `--accent-soft` |
+| `--accent` / `--accent-foreground` | `#d9dffb` / `#2e4de6` | `indigo 18%` / `#466ef1` | `--accent-soft` — light value is indigo 18 % over white, for parity with dark; the mock's `#edeffd` sat within ~1 RGB of the page background, making accent hovers invisible |
 | `--destructive` / `--destructive-foreground` | `#e11d48` / `#ffffff` | `#fb7185` / `#ffffff` | `--down` |
 | `--border`, `--input` | `#e4e7ec` | `white 8%` | `--line` |
 | `--ring` | `#2e4de6` | `#466ef1` | focus = accent |
@@ -167,5 +167,8 @@ order is the stored `ord` (FR-12), sent as list-replace `PUT`s.
   needs a comment saying why.
 - Dark mode touches only `.dark` variable blocks.
 - Numbers in mono; labels uppercase + `--tracking-label`; tap targets ≥ 28 px (48 primary).
+- **One focus glow, everywhere**: `focus-visible:ring-2 ring-primary` with a transparent
+  border (`focus-within`/`has-focus` equivalents for containers). No 3 px translucent shadcn
+  ring, no per-variant focus colors — `aria-invalid` destructive tints are the only exception.
 - Visual parity: each screen screenshot-reviewed against its mock during build (the mock is
   the spec, but re-expressed — the AGENTS.md rule, applied to the editor).

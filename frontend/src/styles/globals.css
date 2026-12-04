@@ -21,7 +21,10 @@
   --secondary-foreground: #475467;
   --muted: #f2f4f7;
   --muted-foreground: #98a2b3;
-  --accent: #edeffd;
+  /* indigo 18% over white (#d9dffb) — parity with the dark-mode accent tint
+     (rgb(70 110 241 / 18%)); the original #edeffd sat within ~1 RGB of the
+     page background (#eef1f6), so accent hovers were invisible in light. */
+  --accent: #d9dffb;
   --accent-foreground: #2e4de6;
   --destructive: #e11d48;
   --destructive-foreground: #ffffff;
