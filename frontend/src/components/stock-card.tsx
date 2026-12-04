@@ -35,31 +35,39 @@ function StockCard({
 }: StockCardProps) {
   return (
     <RowShell grip={grip} muted={muted} onDelete={onDelete} onOpen={onOpen} className="mb-3">
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-2">
+      {/* Mock layout: two-line left block — symbol+price, sparkline beneath;
+          chip sits right, vertically centered in the RowShell. */}
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
+        <div className="flex shrink-0 items-baseline gap-2">
           <span className={cn("text-symbol font-extrabold", muted && "text-muted-foreground")}>
             {symbol}
           </span>
           {price !== undefined ? (
-            <span className="font-mono text-symbol text-secondary-foreground">
+            <span
+              className={cn(
+                "font-mono text-body text-secondary-foreground",
+                muted && "text-muted-foreground",
+              )}
+            >
               {price.toFixed(2)}
             </span>
           ) : null}
         </div>
         {history && history.length >= 2 ? (
-          <div className="mt-2">
-            <Sparkline
-              values={history}
-              stroke={
-                muted
-                  ? "var(--color-muted-foreground)"
-                  : changePercent !== undefined && changePercent < 0
-                    ? "var(--color-destructive)"
-                    : "var(--color-success)"
-              }
-            />
-          </div>
-        ) : null}
+          <Sparkline
+            values={history}
+            width={176}
+            stroke={
+              muted
+                ? "var(--color-muted-foreground)"
+                : changePercent !== undefined && changePercent < 0
+                  ? "var(--color-destructive)"
+                  : "var(--color-success)"
+            }
+          />
+        ) : (
+          <div className="h-7" aria-hidden />
+        )}
       </div>
       {changePercent !== undefined ? (
         <ChangeChip

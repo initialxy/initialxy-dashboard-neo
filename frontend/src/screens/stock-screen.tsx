@@ -23,7 +23,9 @@ function StockScreen() {
   const params = useParams<{ symbol?: string }>();
   const editing = params.symbol !== undefined;
   const { doc, saveStocks } = useDashboard();
-  const [query, setQuery] = React.useState("");
+  // edit mode pre-fills the symbol (EDITOR_UI §5: add and edit are the same
+  // component, pre-populated)
+  const [query, setQuery] = React.useState(params.symbol ?? "");
   const [selected, setSelected] = React.useState<SearchHit | null>(
     params.symbol ? { symbol: params.symbol, name: "", exchange: "" } : null,
   );
@@ -85,6 +87,12 @@ function StockScreen() {
       }
     >
       <TickerSearch query={query} onQueryChange={setQuery} />
+
+      {selected ? (
+        <div className="mt-3 rounded-lg bg-card px-4 py-3 shadow-card ring-2 ring-accent">
+          <SearchResultRow hit={selected} added={false} selected />
+        </div>
+      ) : null}
 
       {atCapacity ? (
         <div className="mt-3">

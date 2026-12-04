@@ -121,7 +121,9 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
         }}
         placeholder="Book flights to Tokyo"
         autoFocus
-        className="min-h-18 rounded-lg border-transparent bg-card p-4 text-input font-semibold shadow-card"
+        // text-(length:--text-input) forces the font-size reading: bare
+        // text-input collides with --color-input (Tailwind picks the color).
+        className="min-h-18 rounded-lg border-transparent bg-card p-4 text-(length:--text-input) font-semibold shadow-card"
       />
 
       {atCapacity ? (
@@ -151,7 +153,14 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
             mode="single"
             selected={picked}
             onSelect={setPicked}
-            classNames={{ day: "font-mono" }}
+            className="w-full bg-transparent p-0 [--cell-size:--spacing(10)]"
+            classNames={{
+              day: "font-mono",
+              // mock: bold month title left, both chevrons grouped right
+              month_caption: "flex h-(--cell-size) w-full items-center justify-start pr-16 pl-1",
+              caption_label: "text-body font-bold",
+              nav: "absolute inset-x-0 top-0 flex w-full items-center justify-end gap-1",
+            }}
           />
         </div>
       ) : null}

@@ -24,6 +24,8 @@ function Grip({ className, ...props }: React.ComponentProps<"span">) {
  *  EDITOR_UI §4.4 — flex-based so no arbitrary grid template is needed. */
 interface RowShellProps {
   grip?: React.ComponentProps<typeof Grip> | undefined;
+  /** Beyond-capacity marker; the shell chrome stays identical — content
+   *  components grey themselves (EDITOR_UI §3 `.card.off`). */
   muted?: boolean | undefined;
   onDelete: () => void;
   /** Tap target for open-in-editor; the row body is a button. */
@@ -32,7 +34,8 @@ interface RowShellProps {
   children: React.ReactNode;
 }
 
-function RowShell({ grip, muted, onDelete, onOpen, className, children }: RowShellProps) {
+// `muted` intentionally not destructured: it must not alter shell chrome.
+function RowShell({ grip, onDelete, onOpen, className, children }: RowShellProps) {
   const body = (
     <>
       <div className="flex flex-1 items-center gap-2 overflow-hidden">{children}</div>
@@ -53,11 +56,9 @@ function RowShell({ grip, muted, onDelete, onOpen, className, children }: RowShe
 
   const shell = (
     <div
-      className={cn(
-        "flex h-21 items-center gap-2 rounded-2xl bg-card p-4 shadow-card",
-        muted && "opacity-60",
-        className,
-      )}
+      // EDITOR_UI §3 `.card.off`: same chrome (solid card bg), muted CONTENT —
+      // children grey themselves via the `muted` prop; no shell-wide fade.
+      className={cn("flex h-21 items-center gap-2 rounded-2xl bg-card p-4 shadow-card", className)}
     >
       {grip ? <Grip {...grip} /> : null}
       {body}

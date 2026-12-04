@@ -22,7 +22,9 @@ function DuePill({ due, todayISO, className }: DuePillProps) {
     );
   }
   const [, month, day] = due.split("-");
-  const monthName = new Date(Number(month) - 1, Number(day)).toLocaleString("en-US", {
+  // NB: the 2-arg Date form is (year, month) — pass a dummy year + day so
+  // (month, day) are not silently read as (year, monthIndex).
+  const monthName = new Date(2000, Number(month) - 1, 1).toLocaleString("en-US", {
     month: "short",
   });
   const label = `${monthName.toUpperCase()} ${String(Number(day))}`;
