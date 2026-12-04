@@ -94,7 +94,7 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
       trailing={
         <button
           type="button"
-          className="text-title font-semibold text-primary"
+          className="press text-title font-semibold text-primary"
           onClick={() => {
             void navigate("/");
           }}

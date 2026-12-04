@@ -67,7 +67,7 @@ function RowShell({ grip, onDelete, onOpen, className, children }: RowShellProps
 
   if (onOpen) {
     return (
-      <button type="button" className="block w-full text-left" onClick={onOpen}>
+      <button type="button" className="press block w-full text-left" onClick={onOpen}>
         {shell}
       </button>
     );

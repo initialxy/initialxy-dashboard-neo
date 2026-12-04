@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { Slot } from "radix-ui";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap press outline-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -16,11 +16,9 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
         // EDITOR_UI §2: destructive-soft — rose-soft bg, rose fg (row delete)
-        "destructive-soft":
-          "bg-danger-soft text-destructive hover:bg-danger-soft/80 active:scale-90",
+        "destructive-soft": "bg-danger-soft text-destructive hover:bg-danger-soft/80",
         // EDITOR_UI §2: elevated — card bg + border + shadow (ghost buttons, icon buttons)
-        elevated:
-          "border-border bg-card text-foreground shadow-card hover:bg-accent active:scale-95",
+        elevated: "border-border bg-card text-foreground shadow-card hover:bg-accent",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

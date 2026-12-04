@@ -170,5 +170,9 @@ order is the stored `ord` (FR-12), sent as list-replace `PUT`s.
 - **One focus glow, everywhere**: `focus-visible:ring-2 ring-primary` with a transparent
   border (`focus-within`/`has-focus` equivalents for containers). No 3 px translucent shadcn
   ring, no per-variant focus colors — `aria-invalid` destructive tints are the only exception.
+- **One press bounce, everywhere**: the `press` utility (`globals.css`) — 120 ms springy
+  scale-down on `:active`, mock's `.btn:active{scale:.97}` pattern. Applies to buttons,
+  inputs, textareas, toggle chips and clickable rows; `prefers-reduced-motion` drops the
+  transform transition. No ad-hoc `active:scale-*` per component.
 - Visual parity: each screen screenshot-reviewed against its mock during build (the mock is
   the spec, but re-expressed — the AGENTS.md rule, applied to the editor).

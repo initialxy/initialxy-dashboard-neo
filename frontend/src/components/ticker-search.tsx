@@ -86,7 +86,7 @@ function TickerSearch({ query, onQueryChange, className }: TickerSearchProps) {
           onClick={() => {
             onQueryChange("");
           }}
-          className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-secondary-foreground"
+          className="press flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-secondary-foreground"
         >
           <X className="size-3" aria-hidden />
         </button>

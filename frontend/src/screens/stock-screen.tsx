@@ -69,7 +69,7 @@ function StockScreen() {
       trailing={
         <button
           type="button"
-          className="text-title font-semibold text-primary"
+          className="press text-title font-semibold text-primary"
           onClick={() => {
             void navigate("/");
           }}
@@ -130,7 +130,7 @@ function StockScreen() {
                     onSelect(hit);
                   }}
                   className={cn(
-                    "rounded-lg bg-card px-4 py-3 text-left shadow-card",
+                    "rounded-lg bg-card px-4 py-3 text-left shadow-card press",
                     // mock `.sres.added`: chrome identical, content greys
                     // (SearchResultRow) — never fade the whole row.
                     isSelected && "ring-2 ring-accent",

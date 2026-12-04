@@ -178,6 +178,28 @@
   font-display: swap;
 }
 
+/* ---------------------------------------------------------------------------
+ * Press feedback — scale-down on press, `ease-in` (owner's pick; the mock
+ * pairs `transition:transform .12s ease` with `:active{scale:.97}`).
+ * One utility for every pressable thing — buttons,
+ * inputs, textareas, toggle chips, clickable rows — EDITOR_UI §6.
+ * ------------------------------------------------------------------------ */
+@utility press {
+  /* `scale`, not `transform`: Tailwind v4 sets the standalone `scale`
+     property — listing only `transform` made the press snap, not animate. */
+  transition-property: scale, transform, color, background-color, border-color, box-shadow, opacity;
+  transition-duration: 120ms;
+  transition-timing-function: ease-in;
+
+  &:active {
+    scale: 0.96;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
