@@ -127,6 +127,43 @@ sudo systemctl enable --now dashboard
 systemctl status dashboard       # active (running)
 ```
 
+### Test run before installing the service
+
+You don't need systemd to try it out. After `deploy.sh` has synced the repo and venv (its
+final `systemctl restart` step fails harmlessly if the unit isn't installed yet), run the
+exact command the service would run, in the foreground:
+
+```bash
+# on the Pi
+cd /home/pi/dashboard
+.venv/bin/python -m server.main --config config.json
+```
+
+Full stack: LAN API on :8010, 60 s scheduler, e-paper output, logs in your terminal.
+**Ctrl-C stops it** and clears the panel to white (the clean-shutdown trap in
+`server/main.py`). Lighter checks first, if you want:
+
+```bash
+# render one board to data/board.png — no server, no panel writes
+.venv/bin/python -m server.main --once --no-display
+
+# same, with bundled fixture market data (no yfinance/network)
+.venv/bin/python -m server.main --once --no-display --static
+
+# API + PWA + scheduler, panel swapped for a PNG writer (dev-box style)
+.venv/bin/python -m server.main --no-display
+```
+
+To survive closing the SSH session during testing (still not a service):
+
+```bash
+nohup .venv/bin/python -m server.main --config config.json > ~/dashboard.log 2>&1 &
+# stop later with:  pkill -f server.main   (SIGTERM clears the panel)
+```
+
+Caveat: without `Restart=on-failure` a crash stays down until you restart it manually —
+that's what the unit is for.
+
 Notes:
 
 - `scripts/deploy.sh` **excludes `data/`** — the Pi's SQLite database is never overwritten.
