@@ -62,8 +62,12 @@ function TickerSearch({ query, onQueryChange, className }: TickerSearchProps) {
   return (
     <div
       className={cn(
-        // mock `.searchbar`: 12/16 padding around the 16 px query text
-        "flex items-center gap-3 rounded-lg bg-card px-4 py-3 shadow-card focus-within:ring-2 focus-within:ring-primary",
+        // mock `.searchbar`: 12/16 padding around the 16 px query text.
+        // `press` lives on the card, not the inner input: the card IS the
+        // field's visual body (bg/shadow/focus ring), so the whole outline
+        // bounces like the Textarea does. The clear button drops its own
+        // press — the card's :active covers child taps (no double bounce).
+        "press flex items-center gap-3 rounded-lg bg-card px-4 py-3 shadow-card focus-within:ring-2 focus-within:ring-primary",
         className,
       )}
     >
@@ -77,7 +81,7 @@ function TickerSearch({ query, onQueryChange, className }: TickerSearchProps) {
         placeholder="Ticker or company"
         aria-label="Ticker or company"
         autoFocus
-        className="press w-full min-w-0 bg-transparent text-lead font-semibold outline-none placeholder:text-muted-foreground"
+        className="w-full min-w-0 bg-transparent text-lead font-semibold outline-none placeholder:text-muted-foreground"
       />
       {query ? (
         <button
@@ -86,7 +90,7 @@ function TickerSearch({ query, onQueryChange, className }: TickerSearchProps) {
           onClick={() => {
             onQueryChange("");
           }}
-          className="press flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-secondary-foreground"
+          className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-secondary-foreground"
         >
           <X className="size-3" aria-hidden />
         </button>
