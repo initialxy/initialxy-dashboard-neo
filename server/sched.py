@@ -1,8 +1,10 @@
 """Reprint scheduler (TODO 5.2): startup print + 60 s wall-clock-aligned cycle + push trigger.
 
 The steady state is `schedule → market → board → renderer → display` every
-60 s, aligned to the top of a minute (FR-6/FR-19 — "refresh targets even
-minutes": the phase comes from the wall clock, not from process start).
+60 s, phase-locked to the wall clock: each tick lands 1 s past a minute
+change (FR-6/FR-19 — the phase comes from the clock, not from process
+start; the original project offset its phase by 10 s to let its browser
+renderer settle, we render with WeasyPrint and need no such slack).
 Like the original project, the loop prints once at startup instead of
 leaving the panel blank until the first boundary. `POST /api/reprint`
 sets the trigger event; the loop wakes early.
@@ -26,10 +28,13 @@ _log = logging.getLogger(__name__)
 
 RenderStep = Callable[[], None]
 
+# Phase offset past the minute change (see module docstring).
+_TICK_PHASE_SECONDS = 1
+
 
 def next_tick(now: datetime) -> datetime:
-    """Next wall-clock minute boundary after `now`."""
-    return (now + timedelta(minutes=1)).replace(second=0, microsecond=0)
+    """Next wall-clock tick after `now`: minute boundary + 1 s phase."""
+    return (now + timedelta(minutes=1)).replace(second=_TICK_PHASE_SECONDS, microsecond=0)
 
 
 class Scheduler:

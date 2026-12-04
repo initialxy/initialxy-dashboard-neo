@@ -101,7 +101,7 @@ picks them up on the next 60 s tick or immediately on a reprint trigger.
 initialxy-dashboard-neo/
   server/
     main.py          # FastAPI app, router, startup/shutdown
-    sched.py         # startup print + 60 s wall-clock-aligned tick (even minutes)
+    sched.py         # startup print + 60 s wall-clock-aligned tick (minute + 1 s)
     config.py        # config.json load + validation
     store.py         # document models + atomic store
     market/          # A-3
@@ -119,7 +119,7 @@ initialxy-dashboard-neo/
 
 ## 3. Data flows
 
-**Steady state (one print at startup, then every 60 s aligned to even minutes):**
+**Steady state (one print at startup, then every 60 s, 1 s past each minute):**
 
 ```
 sched tick → store.get_doc() → market.get_snapshot()   # frozen when market closed

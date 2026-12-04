@@ -116,8 +116,10 @@ its token spec are normative for appearance.
   layout intelligence. The page must render correctly from data embedded in the document or a
   single fetch, with a minimal DOM and no frameworks at render time. The rendering engine is
   used strictly as a bitmap printer (see A-2).
-- **FR-6. Time.** Clock + date update with every 60 s reprint (wall-clock aligned, as in the
-  original: refresh targets even minutes). Format is user-configurable (FR-16).
+- **FR-6. Time.** Clock + date update with every 60 s reprint, phase-locked to the wall
+  clock: each reprint lands 1 s past the minute change (the original used a 10 s offset to
+  let its browser renderer settle; we render with WeasyPrint and need no such slack).
+  Format is user-configurable (FR-16).
 - **FR-7. Resilience.** Transient failures of market data or the network must never break the
   board. The board falls back to the last good data, and a stock whose data is unavailable
   renders a **NO DATA** label in place of its chart — never a blank or crashed page.

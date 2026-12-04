@@ -21,7 +21,7 @@ changes a settled decision, update the governing doc **first** (sync agreement i
 
 - Panel: Waveshare 7.5″, **800×480 guaranteed**, 1-bit; resolution is config (`config.json` → `panel`), FR-23.
 - Capacity: **4 stocks / 6 tasks** on board; editor warns and dims overflow (FR-3/FR-10).
-- Cadence: full reprint every **60 s**, wall-clock aligned to even minutes (original's shape); Push = immediate reprint, saves nothing (FR-11/FR-19).
+- Cadence: full reprint every **60 s**, wall-clock phase-locked 1 s past each minute (original's shape, minus its 10 s renderer settle); Push = immediate reprint, saves nothing (FR-11/FR-19).
 - Render: WeasyPrint `HTML(string=html, base_url=REPO).render()` → `write_pdf()` bytes → `pymupdf …get_pixmap(dpi=96)` → exact panel px; ~1.19 s / 109 MB on dev box; guard ~15 s timeout; failures keep last image (FR-21).
 - SVG charts: **presentation attributes** (`fill=`, `stroke=`, `stroke-dasharray="1 5"`), never CSS-class styling; stripe gradient uses **expanded stops** (`#000 0, #000 4px, #fff 4px, #fff 8px`).
 - Storage: SQLite `data/dashboard.db`, WAL + `synchronous=NORMAL`, `PRAGMA user_version` migrations; one transaction per edit; market/search data in-memory only (NFR-2, §6).
@@ -76,7 +76,7 @@ M0/M1 items are prerequisites for everything else — do them first.
 ## M5 — Web service & scheduler (A-4)
 
 - [x] **5.1 FastAPI app (`server/main.py`)** — routes per ARCH §5: `GET /api/dashboard`, `PUT /api/stocks`, `PUT /api/tasks`, `PUT /api/settings`, `POST /api/reprint` (202, async), `GET /api/market/search?q=`, `GET /board` (loopback HTML), static PWA mount (`frontend/dist`), `/openapi.json`; errors `{ "error": … }`; capacity enforced in editor only (server persists what's sent, board slices — FR-3/FR-10). Acceptance: pytest against TestClient — every route, error shape, atomic PUTs.
-- [x] **5.2 Scheduler (`server/sched.py`)** — 60 s wall-clock-aligned tick (even minutes, original's shape): `store.get_doc()` → `market.get_snapshot()` → `render.board_html` → `Renderer` → `bits.to_1bit` → `display.refresh`; reprint trigger from `POST /api/reprint`; render off the event loop (`asyncio.to_thread`); any failure logs + keeps last image (FR-21). Acceptance: pytest with fake clock/provider/display — tick cadence, alignment, trigger, failure isolation.
+- [x] **5.2 Scheduler (`server/sched.py`)** — 60 s wall-clock-aligned tick (minute + 1 s phase, original's shape): `store.get_doc()` → `market.get_snapshot()` → `render.board_html` → `Renderer` → `bits.to_1bit` → `display.refresh`; reprint trigger from `POST /api/reprint`; render off the event loop (`asyncio.to_thread`); any failure logs + keeps last image (FR-21). Acceptance: pytest with fake clock/provider/display — tick cadence, alignment, trigger, failure isolation.
 - [x] **5.3 Typed client codegen** — `openapi-typescript` + `openapi-fetch` artifacts committed (`frontend/src/api/schema.d.ts`, `client.ts`); `npm run gen:api`; drift check script (regenerate + diff) wired into CI. Acceptance: CI fails when artifacts drift (ARCH §5.1).
 
 ## M6 — Editor PWA (A-6) — governed by `docs/EDITOR_UI.md`

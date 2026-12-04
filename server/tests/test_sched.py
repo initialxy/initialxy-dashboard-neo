@@ -23,13 +23,13 @@ def _config() -> Config:
     return load_config(REPO / "config.json")
 
 
-def test_next_tick_is_next_minute_boundary() -> None:
+def test_next_tick_is_next_minute_plus_phase() -> None:
     assert next_tick(datetime(2025, 6, 4, 15, 52, 30, 123456, tzinfo=LA)) == datetime(
-        2025, 6, 4, 15, 53, tzinfo=LA
+        2025, 6, 4, 15, 53, 1, tzinfo=LA
     )
-    # exactly on a boundary → the *next* one (no double tick)
-    assert next_tick(datetime(2025, 6, 4, 15, 53, 0, tzinfo=LA)) == datetime(
-        2025, 6, 4, 15, 54, tzinfo=LA
+    # exactly on a tick → the *next* one (no double tick)
+    assert next_tick(datetime(2025, 6, 4, 15, 53, 1, tzinfo=LA)) == datetime(
+        2025, 6, 4, 15, 54, 1, tzinfo=LA
     )
 
 
