@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -78,6 +79,44 @@ def test_atomicity_failed_replace_keeps_prior_state(store: Store) -> None:
     # The failed transaction rolled back: prior state intact.
     assert [s.symbol for s in after.stocks] == [s.symbol for s in before.stocks]
     assert [s.symbol for s in after.stocks] == ["AAPL"]
+
+
+def test_get_doc_survives_tuple_rows(store: Store) -> None:
+    # Regression (on-Pi IndexError): a connection that hands back bare tuples
+    # instead of sqlite3.Row must not break get_doc — rows are read
+    # positionally.
+    store.put_stocks([Stock(symbol="SPY")])
+    store.put_tasks([Task(title="t", due=None)])
+    store.put_settings(Settings())
+    store._db.row_factory = None  # force plain-tuple rows
+    doc = store.get_doc()
+    assert [s.symbol for s in doc.stocks] == ["SPY"]
+    assert [(t.title, t.due) for t in doc.tasks] == [("t", None)]
+
+
+def test_concurrent_threads_do_not_corrupt_rows(store: Store) -> None:
+    # Regression (on-Pi IndexError): uvicorn's threadpool and the scheduler
+    # thread share one connection; concurrent cursors used to corrupt results
+    # (empty/short rows). The store lock must serialize them.
+    store.put_stocks([Stock(symbol="SPY")])
+    store.put_tasks([Task(title="t", due=None)])
+    errors: list[str] = []
+
+    def work() -> None:
+        for _ in range(150):
+            try:
+                doc = store.get_doc()
+                assert [s.symbol for s in doc.stocks] == ["SPY"]
+                assert [(t.title, t.due) for t in doc.tasks] == [("t", None)]
+            except Exception as exc:
+                errors.append(repr(exc))
+
+    threads = [threading.Thread(target=work) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors
 
 
 def test_persistence_across_reopen(tmp_path: Path) -> None:
