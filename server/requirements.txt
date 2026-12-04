@@ -12,3 +12,4 @@ yfinance
 pytest
 mypy
 ruff
+httpx>=0.27  # TestClient

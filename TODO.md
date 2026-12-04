@@ -71,13 +71,13 @@ M0/M1 items are prerequisites for everything else — do them first.
 ## M4 — Display controller (A-1)
 
 - [x] **4.1 `server/display/`** — `EPDDisplay` wrapping `waveshare-epaper` (model + resolution from `config.json`): init, buffer bitmap, full refresh, clear; guarded vendor import; `NoDisplay` (PNG writer) shared with `--no-display`. Acceptance: interface tests with a fake driver; vendor code path is the only import of `waveshare_epaper`.
-- [ ] **4.2 Power-safe behavior (FR-21)** — clean shutdown (SIGTERM / systemd `ExecStop`) clears panel to white; crash/power loss keeps last image; no partial writes. Acceptance: SIGTERM during idle ⇒ clear called; render failure ⇒ no clear.
+- [x] **4.2 Power-safe behavior (FR-21)** — clean shutdown (SIGTERM / systemd `ExecStop`) clears panel to white; crash/power loss keeps last image; no partial writes. Acceptance: SIGTERM during idle ⇒ clear called; render failure ⇒ no clear.
 
 ## M5 — Web service & scheduler (A-4)
 
-- [ ] **5.1 FastAPI app (`server/main.py`)** — routes per ARCH §5: `GET /api/dashboard`, `PUT /api/stocks`, `PUT /api/tasks`, `PUT /api/settings`, `POST /api/reprint` (202, async), `GET /api/market/search?q=`, `GET /board` (loopback HTML), static PWA mount (`frontend/dist`), `/openapi.json`; errors `{ "error": … }`; capacity enforced in editor only (server persists what's sent, board slices — FR-3/FR-10). Acceptance: pytest against TestClient — every route, error shape, atomic PUTs.
-- [ ] **5.2 Scheduler (`server/sched.py`)** — 60 s wall-clock-aligned tick (even minutes, original's shape): `store.get_doc()` → `market.get_snapshot()` → `render.board_html` → `Renderer` → `bits.to_1bit` → `display.refresh`; reprint trigger from `POST /api/reprint`; render off the event loop (`asyncio.to_thread`); any failure logs + keeps last image (FR-21). Acceptance: pytest with fake clock/provider/display — tick cadence, alignment, trigger, failure isolation.
-- [ ] **5.3 Typed client codegen** — `openapi-typescript` + `openapi-fetch` artifacts committed (`frontend/src/api/schema.d.ts`, `client.ts`); `npm run gen:api`; drift check script (regenerate + diff) wired into CI. Acceptance: CI fails when artifacts drift (ARCH §5.1).
+- [x] **5.1 FastAPI app (`server/main.py`)** — routes per ARCH §5: `GET /api/dashboard`, `PUT /api/stocks`, `PUT /api/tasks`, `PUT /api/settings`, `POST /api/reprint` (202, async), `GET /api/market/search?q=`, `GET /board` (loopback HTML), static PWA mount (`frontend/dist`), `/openapi.json`; errors `{ "error": … }`; capacity enforced in editor only (server persists what's sent, board slices — FR-3/FR-10). Acceptance: pytest against TestClient — every route, error shape, atomic PUTs.
+- [x] **5.2 Scheduler (`server/sched.py`)** — 60 s wall-clock-aligned tick (even minutes, original's shape): `store.get_doc()` → `market.get_snapshot()` → `render.board_html` → `Renderer` → `bits.to_1bit` → `display.refresh`; reprint trigger from `POST /api/reprint`; render off the event loop (`asyncio.to_thread`); any failure logs + keeps last image (FR-21). Acceptance: pytest with fake clock/provider/display — tick cadence, alignment, trigger, failure isolation.
+- [x] **5.3 Typed client codegen** — `openapi-typescript` + `openapi-fetch` artifacts committed (`frontend/src/api/schema.d.ts`, `client.ts`); `npm run gen:api`; drift check script (regenerate + diff) wired into CI. Acceptance: CI fails when artifacts drift (ARCH §5.1).
 
 ## M6 — Editor PWA (A-6) — governed by `docs/EDITOR_UI.md`
 
