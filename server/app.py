@@ -12,11 +12,14 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import TypedDict
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
+from starlette.types import Scope
 
 from server.config import Config
 from server.display import Display
@@ -30,6 +33,36 @@ from server.store import Store
 _log = logging.getLogger(__name__)
 
 REPO = Path(__file__).resolve().parents[1]
+
+
+class ErrorBody(TypedDict):
+    """The one error shape every route can emit (ARCH §5.1) — declared in
+    the schema so generated clients get typed error branches.
+    TypedDict (not pydantic) keeps mypy --strict's explicit-any rule quiet
+    at the pydantic plugin boundary."""
+
+    error: str
+
+
+_ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
+    422: {"model": ErrorBody},
+    500: {"model": ErrorBody},
+}
+
+
+class _SPAStaticFiles(StaticFiles):
+    """Static files with an SPA fallback: deep links (e.g. /task/new) serve
+    the editor's index.html instead of 404."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        try:
+            return await super().get_response(path, scope)
+        except HTTPException as exc:
+            # Starlette raises instead of returning the 404 — SPA deep links
+            # fall back to index.html and let the client router take it here.
+            if exc.status_code != 404:
+                raise
+            return await super().get_response("index.html", scope)
 
 
 @dataclass
@@ -69,32 +102,32 @@ def create_app(svc: Service) -> FastAPI:
 
     # ---- document API ----
 
-    @app.get("/api/dashboard", response_model=DashboardDoc)
+    @app.get("/api/dashboard", response_model=DashboardDoc, responses=_ERROR_RESPONSES)
     def get_dashboard() -> DashboardDoc:
         return svc.store.get_doc()
 
-    @app.put("/api/stocks", response_model=DashboardDoc)
+    @app.put("/api/stocks", response_model=DashboardDoc, responses=_ERROR_RESPONSES)
     def put_stocks(stocks: list[Stock]) -> DashboardDoc:
         svc.store.put_stocks(stocks)
         return svc.store.get_doc()
 
-    @app.put("/api/tasks", response_model=DashboardDoc)
+    @app.put("/api/tasks", response_model=DashboardDoc, responses=_ERROR_RESPONSES)
     def put_tasks(tasks: list[Task]) -> DashboardDoc:
         svc.store.put_tasks(tasks)
         return svc.store.get_doc()
 
-    @app.put("/api/settings", response_model=DashboardDoc)
+    @app.put("/api/settings", response_model=DashboardDoc, responses=_ERROR_RESPONSES)
     def put_settings(settings: Settings) -> DashboardDoc:
         svc.store.put_settings(settings)
         return svc.store.get_doc()
 
-    @app.post("/api/reprint", status_code=202)
+    @app.post("/api/reprint", status_code=202, responses=_ERROR_RESPONSES)
     def reprint() -> dict[str, str]:
         if svc.scheduler is not None:
             svc.scheduler.request_reprint()
         return {"status": "scheduled"}
 
-    @app.get("/api/market/search", response_model=list[SearchHit])
+    @app.get("/api/market/search", response_model=list[SearchHit], responses=_ERROR_RESPONSES)
     def market_search(q: str) -> list[SearchHit]:
         return svc.market.search(q)
 
@@ -108,6 +141,6 @@ def create_app(svc: Service) -> FastAPI:
 
     dist = REPO / "frontend" / "dist"
     if dist.is_dir():
-        app.mount("/", StaticFiles(directory=dist, html=True), name="pwa")
+        app.mount("/", _SPAStaticFiles(directory=dist, html=True), name="pwa")
 
     return app

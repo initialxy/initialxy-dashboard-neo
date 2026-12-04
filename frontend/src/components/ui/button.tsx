@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Slot } from "radix-ui";
 
 const buttonVariants = cva(
@@ -16,6 +16,12 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // EDITOR_UI §2: destructive-soft — rose-soft bg, rose fg (row delete)
+        "destructive-soft":
+          "bg-danger-soft text-destructive hover:bg-danger-soft/80 active:scale-90",
+        // EDITOR_UI §2: elevated — card bg + border + shadow (ghost buttons, icon buttons)
+        elevated:
+          "border-border bg-card text-foreground shadow-card hover:bg-accent active:scale-95",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
@@ -24,8 +30,11 @@ const buttonVariants = cva(
         lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
         icon: "size-9",
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8",
+        // EDITOR_UI §2: 28 px tap (small circular delete/grip buttons)
+        "icon-sm": "size-7",
         "icon-lg": "size-10",
+        // EDITOR_UI §2: 48 px primary tap target (screen footer buttons)
+        xl: "h-12 rounded-xl px-6 text-title font-bold",
       },
     },
     defaultVariants: {
