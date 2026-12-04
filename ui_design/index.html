@@ -325,16 +325,18 @@
     (section headers, the last card and the bottom buttons all sit 20 px apart). Screen 2 is a
     plain <b>Settings</b> screen — clock format (24 h / 12 h), the market-day bar toggle, the
     stock chart period (1D / 7D / 30D; default 30D), and a single <b>“Push to Dashboard”</b>
-    action. No on-phone
+    action in the bottom bar — the same confirm pattern as Screens 3 and 4. No on-phone
     preview — the board simply refreshes from whatever is pushed.
   </p>
   <p class="mnote" style="margin-top:6px;">
     <b>Screen 3</b> is the add-stock flow: a live ticker search — query in a focused field,
     results with name and exchange tag (deliberately no price or day change — the search
     API returns only identity, and one call keeps the type-ahead snappy). The ticker sits in a
-    fixed-width column so names line up; a checkbox on the right is <b>filled (accent) when the
-    symbol is already on the list</b> — the row stays fully legible, no fade — and the exchange
-    is always shown. An amber <b>capacity warning</b> when the board is already at 4/4. <b>Screen 4</b>
+    fixed-width column so names line up; a ticker <b>already on the list is greyed out</b> (same
+    treatment as off-board cards on Screen 1 — the row stays legible, just muted) and the
+    exchange is always shown. An amber <b>capacity warning</b> when the board is already at 4/4. The confirm
+    action is a <b>bottom bar button</b>, mirroring Screen 4 (the on-screen keyboard is left to the
+    OS — mocking it would only hide the results list). <b>Screen 4</b>
     is the add-task composer: a plain title field, quick due-date chips (<i>No date / Today /
     Pick a date</i>) and a month calendar.
   </p>
@@ -351,7 +353,7 @@
   <p class="mnote">
     Dark mode of the same four screens (<span class="mono">editor-dark.html</span>): iOS-style
     graphite surfaces with semi-transparent white hairlines, white-on-dark type, the same
-    indigo accent, and a dark keyboard. Tokens referenced from the open-design
+    indigo accent. Tokens referenced from the open-design
     <span class="mono">apple</span> and <span class="mono">linear-app</span> design systems.
     The outer page around the phone mockup stays <b>light in both files</b> (dedicated
     <span class="mono">--page-*</span> tokens) so the dark phone bezel reads; only the screens
@@ -391,9 +393,6 @@
       <div class="tok-row"><i style="background:#fffaeb"></i><span class="tn">--warn-soft</span><span class="tv">#fffaeb</span></div>
       <div class="tok-grp">Hardware</div>
       <div class="tok-row"><i style="background:#111827"></i><span class="tn">--bezel</span><span class="tv">#111827</span></div>
-      <div class="tok-row"><i style="background:#dfe2e8"></i><span class="tn">--kbd</span><span class="tv">#dfe2e8</span></div>
-      <div class="tok-row"><i style="background:#ffffff"></i><span class="tn">--kbd-key</span><span class="tv">#ffffff</span></div>
-      <div class="tok-row"><i style="background:#111827"></i><span class="tn">--homebar</span><span class="tv">#111827</span></div>
     </div>
 
     <div class="tok-panel dark">
@@ -420,9 +419,6 @@
       <div class="tok-row"><i style="background:rgba(251,191,36,.12)"></i><span class="tn">--warn-soft</span><span class="tv">amber 12%</span></div>
       <div class="tok-grp">Hardware</div>
       <div class="tok-row"><i style="background:#05070b"></i><span class="tn">--bezel</span><span class="tv">#05070b</span></div>
-      <div class="tok-row"><i style="background:#0d0f13"></i><span class="tn">--kbd</span><span class="tv">#0d0f13</span></div>
-      <div class="tok-row"><i style="background:#33363e"></i><span class="tn">--kbd-key</span><span class="tv">#33363e</span></div>
-      <div class="tok-row"><i style="background:#e8eaee"></i><span class="tn">--homebar</span><span class="tv">#e8eaee</span></div>
     </div>
   </div>
 
@@ -431,7 +427,7 @@
     <div class="type-row"><span class="sz">22 / 800</span><span class="spec" style="font-size:22px;font-weight:800;letter-spacing:-.02em;">Dashboard</span><span class="use">nav titles</span></div>
     <div class="type-row"><span class="sz">17 / 600</span><span class="spec" style="font-size:17px;font-weight:600;">Book flights to Tokyo</span><span class="use">active composer</span></div>
     <div class="type-row"><span class="sz">16 / 600</span><span class="spec" style="font-size:16px;font-weight:600;">NV</span><span class="use">search query</span></div>
-    <div class="type-row"><span class="sz">15 / 800</span><span class="spec" style="font-size:15px;font-weight:800;">SPY</span><span class="use">ticker symbols · keycaps</span></div>
+    <div class="type-row"><span class="sz">15 / 800</span><span class="spec" style="font-size:15px;font-weight:800;">SPY</span><span class="use">ticker symbols</span></div>
     <div class="type-row"><span class="sz">14 / 700</span><span class="spec" style="font-size:14px;font-weight:700;">Push to Dashboard</span><span class="use">titles · buttons</span></div>
     <div class="type-row"><span class="sz">13 / 500</span><span class="spec" style="font-size:13px;font-weight:500;">Watch fed's rate hike</span><span class="use">list rows</span></div>
     <div class="type-row"><span class="sz">11 / 800</span><span class="spec" style="font-size:11px;font-weight:800;letter-spacing:.1em;">STOCKS · 5 / 4</span><span class="use">labels, uppercase +.1em</span></div>
@@ -459,15 +455,15 @@
     </div>
     <div class="sp-named">
       <span>radius 6 · 12 · 16 · 18 · full</span>
-      <span>controls 48 btn · 36 icon · 28 action · 40 keycap · 32 day · 44×26 toggle · 80/52 seg · 22 checkbox</span>
+      <span>controls 48 btn · 36 icon · 28 action · 32 day · 44×26 toggle · 80/52 seg</span>
     </div>
     <div class="sp-named">
-      <span>fixed metrics 52 status bar · 28 spark · 72 composer · 120 homebar · 56 date pill · 64 ticker column</span>
+      <span>fixed metrics 52 status bar · 28 spark · 72 composer · 56 date pill · 64 ticker column</span>
     </div>
     <ul class="tok-rules">
       <li><span>Layout uses only scale steps (<b>4·8·12·16·20·24·32·40·48·64</b>); anything bigger is named (96). 1–2 px are reserved for hairlines and optical tuning, never layout.</span></li>
       <li><span>Two-tier list rhythm: <b>12 px between cards in a group, 20 px between groups</b> — section headers, the last card and the bottom bar all sit 20 px apart.</span></li>
-      <li><span>Component sizes are named tokens, not scale values: 84 px rows, 48/36/28 px controls, 40 px keycaps, a 44×26 toggle, 80/52 px seg spans — fixed metrics, like iOS parts.</span></li>
+      <li><span>Component sizes are named tokens, not scale values: 84 px rows, 48/36/28 px controls, a 44×26 toggle, 80/52 px seg spans — fixed metrics, like iOS parts.</span></li>
     </ul>
   </div>
 
