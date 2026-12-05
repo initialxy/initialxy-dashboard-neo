@@ -215,20 +215,36 @@ re-derives `REPO`.
 
 ## Q6 — Guardrails: make the regressions structurally hard
 
-- [ ] **6.1 ESLint React Hooks plugin.** `useQuotes` relies on a hand-documented
+- [x] **6.1 ESLint React Hooks plugin.** *(Done: `eslint-plugin-react-hooks`
+  `rules-of-hooks` + `exhaustive-deps` as errors; the two intentional deviations —
+  `use-quotes`' key-encoded deps and `use-row-motion`'s join-signature deps — carry
+  scoped, explained `eslint-disable-next-line` exemptions. Verified: a conditional
+  `useState` probe fails lint.)* `useQuotes` relies on a hand-documented
   "`key`-instead-of-`symbols`" dependency convention that no linter checks — the exact
   category of bug `react-hooks/exhaustive-deps` exists for. Add `eslint-plugin-react-hooks`
   (recommended + rules-of-hooks) with a scoped, commented exemption only where the
   convention is intentional. Acceptance: hook violations fail lint; the exemption is a
   one-line, explained disable.
-- [ ] **6.2 Enforce "the typed client is the only fetch".** The ARCH §5.1 rule "no bare
+- [x] **6.2 Enforce "the typed client is the only fetch".** *(Done:
+  `no-restricted-globals` for `fetch`/`XMLHttpRequest` + `no-restricted-imports` for
+  `axios`/`node-fetch`, each with a message pointing at `@/api/client`. Verified: a stray
+  `fetch(` fails lint.)* The ARCH §5.1 rule "no bare
   `fetch` outside `api/client.ts`" is a comment today. Add
   `no-restricted-globals: fetch` (and `no-restricted-imports` for `axios`/`XMLHttpRequest`)
   in ESLint. Acceptance: a stray `fetch(` fails lint.
-- [ ] **6.3 Dependency-hygiene gate in CI.** Add `depcheck` (or `npm ls` + a size check) to
+- [x] **6.3 Dependency-hygiene gate in CI.** *(Done: `depcheck` devDep + `npm run
+  depcheck` + CI step; `.depcheckrc` documents the two deps depcheck cannot see
+  (`openapi-typescript` via `gen_api.sh`, `tailwindcss` via the CSS `@import`). Pruned
+  three genuinely unused deps in the process: `clsx`, `tailwind-merge` (the `cn` package
+  bundles its own) and `tw-animate-css` (nothing imports it). Verified: installing an
+  unused dep fails the gate.)* Add `depcheck` (or `npm ls` + a size check) to
   the frontend CI job so unused dependencies (the Q4.1 class of rot) can't reaccumulate
   silently. Acceptance: re-adding an unused dep fails CI.
-- [ ] **6.4 Import-boundary test.** The codebase claims invariants that nothing enforces:
+- [x] **6.4 Import-boundary test.** *(Done: `server/tests/test_architecture.py` — three
+  `ast`-based invariants: yfinance imported only by its provider; `epaper` never at module
+  top level anywhere in `server/` + `scripts/`; `server/render/` never imports FastAPI.
+  Verified: probe files violating each invariant fail loudly. Suite now 109 tests,
+  coverage 90.47 %.)* The codebase claims invariants that nothing enforces:
   "only `yfinance_provider.py` imports yfinance", "vendor `epaper` is imported only inside
   `EPDDisplay.init()`" (partially tested). Add one small `test_architecture.py` using
   `ast` to assert: yfinance imported only by its provider module; `epaper` never imported
