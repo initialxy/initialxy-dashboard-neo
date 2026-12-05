@@ -20,8 +20,6 @@
     /* — strokes — */
     --rule:2px;          /* every border, divider, chart stroke — the minimum line weight */
     --dash:1 5;          /* prev-close dashed baseline */
-    --stripe-ink:4px;    /* empty-slot stripes — 4 ink + 8 paper (12 px period, */
-    --stripe-paper:8px;  /* lighter than a 50/50 weave) */
 
     /* — type: Inter for text, IBM Plex Mono for every number; 12 px minimum — */
     --font-ui:Inter, system-ui, sans-serif;
@@ -125,10 +123,13 @@
     display:grid; grid-template-columns:1fr auto; align-items:center;
     padding:0 var(--edge-task);
   }
-  /* empty slot: 45deg black/white stripes — a pure 1-bit texture that
-     reads as a neutral grey field at distance (no grey ink exists) */
+  /* empty slot: dot-grid texture — a 50 px tile with a 4 px square dot at
+     its center and 2 px squares at its corners (tiled, the corner dots form
+     the grid intersections). Pure 1-bit; reads as a neutral textured field
+     at distance (no grey ink exists). */
   .task.empty{
-    background:repeating-linear-gradient(45deg, var(--ink) 0 var(--stripe-ink), var(--paper) var(--stripe-ink) calc(var(--stripe-ink) + var(--stripe-paper)));
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="23" y="23" width="4" height="4"/><rect x="0" y="0" width="2" height="2"/><rect x="48" y="0" width="2" height="2"/><rect x="0" y="48" width="2" height="2"/><rect x="48" y="48" width="2" height="2"/></svg>');
+    background-repeat:repeat;
   }
   .task .txt{ font-size:var(--t-ticker); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
     overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }

@@ -63,8 +63,6 @@ class BoardMetrics:
     rule: int = 2
     gap: int = 8
     gap_in: int = 6
-    stripe_ink: int = 4
-    stripe_paper: int = 8
     t_label: int = 12
     t_text: int = 14
     t_ticker: int = 17

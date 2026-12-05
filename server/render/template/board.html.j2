@@ -3,7 +3,8 @@
   Board page — zero-JS, strictly #000/#fff, exactly panel-sized (FR-2/FR-5).
   Mirrors ui_design/dashboard.html 1:1; re-expressed for WeasyPrint:
   - charts arrive as presentation-attribute SVG from charts.py;
-  - the stripe texture uses expanded gradient stops;
+  - the empty-slot dot-grid texture is an SVG data-URI background (spike-
+    validated pixel-exact in WeasyPrint);
   - no -webkit-line-clamp (invalid CSS — titles are server-clamped).
   All composition dimensions come from the metrics dict (FR-23 re-composition).
 -->
@@ -20,8 +21,6 @@
     /* — strokes — */
     --rule:{{ m.rule }}px;
     --dash:1 5;
-    --stripe-ink:{{ m.stripe_ink }}px;
-    --stripe-paper:{{ m.stripe_paper }}px;
 
     /* — type: Inter for text, IBM Plex Mono for every number; 12 px minimum — */
     --font-ui:Inter, system-ui, sans-serif;
@@ -123,12 +122,14 @@
     display:grid; grid-template-columns:1fr auto; align-items:center;
     padding:0 var(--edge-task);
   }
-  /* empty slots: ONE continuous 45° stripe field (expanded gradient stops,
-     WeasyPrint-validated). A single element — per-cell backgrounds would reset
-     the pattern phase at every row seam and split the texture. */
+  /* empty slots: ONE continuous dot-grid field — a 50 px tile with a 4 px
+     square dot at its center and 2 px squares at its corners (tiled, the
+     corner dots form the grid intersections). A single element — per-cell
+     backgrounds would reset the tile phase at every row seam. */
   .empties{
     border-top:var(--rule) solid var(--ink);
-    background:repeating-linear-gradient(45deg, #000 0, #000 {{ m.stripe_ink }}px, #fff {{ m.stripe_ink }}px, #fff {{ m.stripe_ink + m.stripe_paper }}px);
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="23" y="23" width="4" height="4"/><rect x="0" y="0" width="2" height="2"/><rect x="48" y="0" width="2" height="2"/><rect x="0" y="48" width="2" height="2"/><rect x="48" y="48" width="2" height="2"/></svg>');
+    background-repeat:repeat;
   }
   .task .txt{ font-size:var(--t-ticker); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
     overflow:hidden; }
