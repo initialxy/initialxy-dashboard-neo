@@ -136,7 +136,7 @@ re-derives `REPO`.
   the retry (queue + resend on next failure-free tick) or fix the copy to say the edit was
   reverted. Recommendation: fix the copy now; retry is a product decision. Acceptance: the
   toast describes exactly what happened.
-- [ ] **4.4 Capacity constants live in the wrong layer.** `MAX_STOCKS`/`MAX_TASKS` are
+- [x] **4.4 Capacity constants live in the wrong layer.** `MAX_STOCKS`/`MAX_TASKS` are
   exported from `screens/edit-screen.tsx` and imported by `stock-screen.tsx` and
   `task-screen.tsx` (a screen importing a screen), while the server has its own private
   copies in `render/board.py`. Move to `src/lib/board.ts`; add a **drift guard**: a server

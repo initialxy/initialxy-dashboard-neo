@@ -19,7 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDeferredFocus } from "@/hooks/use-deferred-focus";
 import { todayISO } from "@/lib/date";
 import { appendItem, replaceAt } from "@/lib/list-ops";
-import { MAX_TASKS } from "@/screens/edit-screen";
+import { MAX_TASKS } from "@/lib/board";
 
 type DueChoice = "none" | "today" | "pick";
 

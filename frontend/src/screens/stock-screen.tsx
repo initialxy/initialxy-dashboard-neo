@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { appendItem, replaceWhere } from "@/lib/list-ops";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useTickerSearch } from "@/hooks/use-ticker-search";
-import { MAX_STOCKS } from "@/screens/edit-screen";
+import { MAX_STOCKS } from "@/lib/board";
 
 function StockScreen() {
   const params = useParams<{ symbol?: string }>();

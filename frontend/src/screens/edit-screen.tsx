@@ -29,12 +29,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useQuotes } from "@/hooks/use-quotes";
+import { MAX_STOCKS, MAX_TASKS } from "@/lib/board";
 import { todayISO } from "@/lib/date";
 import { removeAt, removeWhere } from "@/lib/list-ops";
-
-/** FR-3: hard board capacities — the board can't scroll. */
-export const MAX_STOCKS = 4;
-export const MAX_TASKS = 6;
 
 /** list-motion timing (TODO N3.2): the shrink-out must finish before the
  *  optimistic save removes the row, and pop-in must outlive its 320 ms

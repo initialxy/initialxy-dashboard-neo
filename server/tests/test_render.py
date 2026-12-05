@@ -14,7 +14,7 @@ from server.config import load_config
 from server.market.provider import StockSnapshot
 from server.models import ChartPeriod, ClockFormat, DashboardDoc, Settings, Stock, Task
 from server.render.bits import to_bitmap, to_bitmap_image
-from server.render.board import TEMPLATE_DIR, board_html
+from server.render.board import MAX_STOCKS, MAX_TASKS, TEMPLATE_DIR, board_html
 from server.render.renderer import RenderError, RenderTimeoutError, WeasyPrintRenderer
 
 REPO = Path(__file__).resolve().parents[2]
@@ -78,6 +78,22 @@ def test_board_chart_partial_draw_while_market_open() -> None:
         for pair in re.search(r'points="([^"]+)"', html).group(1).split()  # type: ignore[union-attr]
     ]
     assert xs[-1] == pytest.approx(SPARK_W / 2, abs=1.0)
+
+
+def test_capacity_matches_frontend() -> None:
+    # Q4.4 drift guard: the board slices doc.stocks/tasks at MAX_STOCKS /
+    # MAX_TASKS (FR-3, the board can't scroll) while the editor advertises
+    # the same capacities from frontend/src/lib/board.ts — if the two drift,
+    # the editor would allow adds the board silently drops (contract bug).
+    src = (REPO / "frontend" / "src" / "lib" / "board.ts").read_text(encoding="utf-8")
+
+    def ts_const(name: str) -> int:
+        match = re.search(rf"export const {name} = (\d+);", src)
+        assert match is not None, f"{name} missing from frontend/src/lib/board.ts"
+        return int(match.group(1))
+
+    assert ts_const("MAX_STOCKS") == MAX_STOCKS
+    assert ts_const("MAX_TASKS") == MAX_TASKS
 
 
 def test_board_vocabulary_matches_editor_formats() -> None:
