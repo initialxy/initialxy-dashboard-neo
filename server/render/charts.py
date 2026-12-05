@@ -34,12 +34,12 @@ SPARK_H = 55
 _EDGE = 1.0  # keep ink 1 px off the box edges, like the mockup
 
 
-def _scale(values: list[float], lo: float, hi: float) -> list[float]:
-    """Map values linearly into [EDGE, SPARK_H - EDGE] (inverted: high → top)."""
+def _scale(values: list[float], lo: float, hi: float, box_h: float) -> list[float]:
+    """Map values linearly into [EDGE, box_h - EDGE] (inverted: high → top)."""
     span = hi - lo
     if span <= 0:
-        return [SPARK_H / 2] * len(values)
-    usable = SPARK_H - 2 * _EDGE
+        return [box_h / 2] * len(values)
+    usable = box_h - 2 * _EDGE
     return [_EDGE + (hi - v) * usable / span for v in values]
 
 
@@ -48,12 +48,19 @@ def _fmt(n: float) -> str:
 
 
 def sparkline_svg(
-    snap: StockSnapshot | None, period: ChartPeriod, draw_fraction: float = 1.0
+    snap: StockSnapshot | None,
+    period: ChartPeriod,
+    draw_fraction: float = 1.0,
+    box_h: int = SPARK_H,
 ) -> str | None:
     """Return the chart SVG markup, or None when there is no data (NO DATA).
 
     `draw_fraction` (0-1) compresses the x-axis so the newest point lands at
     `draw_fraction * SPARK_W`; 1.0 (default) draws the full box.
+    `box_h` is the chart's design-box height — the board passes
+    `BoardMetrics.spark_h` so the SVG box can never drift from the layout
+    metric (Q2.2); the default keeps standalone callers (tests, fixtures)
+    on the settled design box.
     """
     if snap is None or not snap.history:
         return None
@@ -66,19 +73,19 @@ def sparkline_svg(
     else:
         lo, hi = min(history), max(history)
 
-    ys = _scale(history, lo, hi)
+    ys = _scale(history, lo, hi, box_h)
     n = len(history)
     span_w = SPARK_W * fraction
     xs = [i * span_w / (n - 1) for i in range(n)] if n > 1 else [span_w / 2]
     pts = " ".join(f"{_fmt(x)},{_fmt(y)}" for x, y in zip(xs, ys, strict=True))
 
     parts = [
-        f'<svg viewBox="0 0 {SPARK_W} {SPARK_H}" preserveAspectRatio="none" '
-        f'width="100%" height="{SPARK_H}">'
+        f'<svg viewBox="0 0 {SPARK_W} {box_h}" preserveAspectRatio="none" '
+        f'width="100%" height="{box_h}">'
     ]
 
     if period is ChartPeriod.D1 and snap.prev_close is not None:
-        base_y = _scale([snap.prev_close], lo, hi)[0]
+        base_y = _scale([snap.prev_close], lo, hi, box_h)[0]
         # Solid fill between the price line and the prev-close baseline.
         fill_d = (
             "M"

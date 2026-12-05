@@ -153,7 +153,12 @@ def board_html(
                 # never user input) — safe to insert unescaped.
                 "chart": (
                     None
-                    if (svg := sparkline_svg(snap, settings.chart_period, chart_fraction)) is None
+                    if (
+                        svg := sparkline_svg(
+                            snap, settings.chart_period, chart_fraction, metrics.spark_h
+                        )
+                    )
+                    is None
                     else Markup(svg)
                 ),
             }

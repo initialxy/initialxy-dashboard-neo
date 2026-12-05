@@ -108,6 +108,28 @@ def test_draw_fraction_is_clamped() -> None:
         assert min(xs) >= 0.0 and max(xs) <= SPARK_W
 
 
+def test_box_height_follows_argument() -> None:
+    # Q2.2: the board passes BoardMetrics.spark_h; a custom box must move
+    # the viewBox and every y coordinate with it.
+    hist = (5.0, 15.0, 10.0)
+    snap = StockSnapshot(symbol="A", price=10.0, prev_close=None, history=hist)
+    svg = sparkline_svg(snap, ChartPeriod.D5, box_h=110)
+    assert svg is not None
+    assert f'viewBox="0 0 {SPARK_W} 110"' in svg
+    points = re.search(r'points="([^"]+)"', svg)
+    assert points is not None
+    ys = [float(pair.split(",")[1]) for pair in points.group(1).split()]
+    assert all(0 <= y <= 110 for y in ys)
+
+
+def test_default_box_matches_board_metric() -> None:
+    # The default box must equal the board's metric, so standalone callers
+    # (tests, fixtures) can't drift from the settled composition.
+    from server.render.board import BoardMetrics
+
+    assert BoardMetrics().spark_h == SPARK_H
+
+
 def test_polyline_point_count_matches_history() -> None:
     hist = tuple(float(i) for i in range(13))
     snap = StockSnapshot(symbol="A", price=12.0, prev_close=None, history=hist)

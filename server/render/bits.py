@@ -1,7 +1,7 @@
 """Greyscale panel bitmaps shared by renderer & display.
 
 The board page is designed strictly #000/#fff (FR-2), but the pipeline does
-**not** binarize: renders arrive supersampled (renderer._SUPERSAMPLE) and are
+**not** binarize: renders arrive supersampled (renderer.SUPERSAMPLE) and are
 filtered down to the panel size, kept as anti-aliased greyscale ("L") images.
 The final 1-bit conversion happens panel-side — the vendor driver's
 `getbuffer()` binarizes the frame itself, which the owner found yields a
