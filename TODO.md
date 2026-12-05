@@ -117,7 +117,7 @@ re-derives `REPO`.
 
 ## Q4 — Frontend: bloat, duplication, layering
 
-- [ ] **4.1 Delete unused shadcn components and dependencies.** Unused primitives:
+- [x] **4.1 Delete unused shadcn components and dependencies.** Unused primitives:
   `card.tsx`, `command.tsx`, `dialog.tsx`, `input.tsx`, `label.tsx` (zero imports). That
   strands dependencies: `cmdk`, `@base-ui/react`, all seven individual `@radix-ui/react-*`
   packages (the codebase imports the `radix-ui` umbrella), and `date-fns` (no importer).
@@ -222,7 +222,9 @@ re-derives `REPO`.
 Complements Q1/Q4 (which already unify the controller, session model, save path and motion
 hook). These are the remaining boundary/reuse gaps found on a module-focused pass.
 
-- [ ] **7.1 One editor-screen shell.** `stock-screen.tsx` and `task-screen.tsx` duplicate the
+- [x] **7.1 One editor-screen shell.** *(Done: `components/editor-screen.tsx` frame +
+  `lib/list-ops.ts` helpers; list-ops unit tests fold into 5.4 like the 7.3 frontend
+  assertions.)* `stock-screen.tsx` and `task-screen.tsx` duplicate the
   entire editor chrome: `AppScreen` with `BackButton` + add/edit-conditional title + the
   same Cancel text button, the same `w-full shadow-accent` footer save `Button` (disabled
   until valid), the same `CapacityWarning` block, and the same save-then-`navigate("/")`

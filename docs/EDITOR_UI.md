@@ -79,9 +79,7 @@ Dark mode: class strategy (`.dark` on `<html>`), system or explicit preference (
 |---|---|---|
 | `button` | every button: primary block (Push, Add Stock/Task), ghost `＋ Stock`, icon buttons | sizes: `icon-sm` (28 px), `xl` (48 px tap); variant `destructive-soft` (rose-soft bg, rose fg) |
 | `badge` | change chips, due-date pills, exchange tags | variants `up`/`down` (soft tints), `mono` sizing |
-| `card` | stock cards, task rows, settings card, search rows, composer, calendar card | none |
-| `input` / `textarea` | ticker query, task title composer | none |
-| `command` (cmdk) | ticker type-ahead: input + keyboard-navigable result list | none |
+| `textarea` | task title composer | none |
 | `calendar` (react-day-picker) | month calendar, screen 4 | day cells in `font-mono`, selected day = accent circle (via its documented `classNames` props) |
 | `alert` | capacity warning | variant `warning` (amber tokens) |
 | `toggle-group` | segmented controls (single-select) | none (themed via tokens) |
@@ -92,7 +90,12 @@ Dark mode: class strategy (`.dark` on `<html>`), system or explicit preference (
 Deliberately **not** adopted: `scroll-area` (phones scroll natively; the mock's hidden
 scrollbar is native behavior), `dialog`/`sheet` (no modals in the settled design), `switch`
 (the mock's `.toggle` CSS has no user since the Market-day toggle was removed), `tooltip`
-(no hover on phones), `select`/`tabs` (segmented + chips cover every choice pattern).
+(no hover on phones), `select`/`tabs` (segmented + chips cover every choice pattern),
+`card`/`input`/`label`/`command` (Q4.1: the stock/task/search rows and the type-ahead are
+plain project components/elements — the mock's results are list rows, not a cmdk dropdown;
+the shadcn copies were deleted along with their stranded deps `cmdk`, `@base-ui/react`,
+`date-fns` and the individual `@radix-ui/react-*` packages — the code imports the `radix-ui`
+umbrella only).
 
 ---
 
