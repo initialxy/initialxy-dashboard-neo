@@ -24,6 +24,34 @@ export default tseslint.config(
       // Q6.1: hook discipline is enforced, not just documented.
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "error",
+      // Q6.2: the typed openapi-fetch client is the ONLY HTTP path (ARCH §5.1).
+      // A stray `fetch`/XHR/axios import fails lint instead of rotting the rule.
+      "no-restricted-globals": [
+        "error",
+        {
+          name: "fetch",
+          message:
+            'Bare fetch is banned outside api/client.ts — import { api } from "@/api/client" (ARCH §5.1).',
+        },
+        {
+          name: "XMLHttpRequest",
+          message:
+            'Bare XHR is banned outside api/client.ts — import { api } from "@/api/client" (ARCH §5.1).',
+        },
+      ],
+      "no-restricted-imports": [
+        "error",
+        {
+          name: "axios",
+          message:
+            'HTTP goes through the typed client only — import { api } from "@/api/client" (ARCH §5.1).',
+        },
+        {
+          name: "node-fetch",
+          message:
+            'HTTP goes through the typed client only — import { api } from "@/api/client" (ARCH §5.1).',
+        },
+      ],
       "@typescript-eslint/no-unused-vars": [
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
