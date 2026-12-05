@@ -143,7 +143,10 @@ re-derives `REPO`.
   test asserting the API contract (or a shared constant file) matches the frontend values —
   the board silently slicing at 4/6 while the editor allows 5 is a contract bug waiting to
   happen.
-- [ ] **4.5 Extract the edit-screen list-motion state machine.** `edit-screen.tsx` is 377
+- [x] **4.5 Extract the edit-screen list-motion state machine.** *(Done: `useRowMotion`
+  hook owns one id scheme `stock:<symbol>` / `task:<index>` for React keys, dnd ids and
+  enter/exit bookkeeping; `SortableRow` spreads attributes on the wrapper only. Hook unit
+  test folds into 5.4 vitest.)* `edit-screen.tsx` is 377
   lines; ~150 are hand-rolled enter/exit motion bookkeeping (`seenRef`, `enteringKeys`,
   `exitingKeys`, `REMOVE_MS`/`ENTER_MS` timers) duplicated structurally for stocks and
   tasks, with **three different row-id schemes** for the same rows (React keys
@@ -153,7 +156,10 @@ re-derives `REPO`.
   `{...listeners, ...attributes}` into the grip (duplicate aria attributes on two
   elements). Acceptance: one id scheme, one motion implementation serving both lists, no
   attribute double-spread; behavior identical (manual check + new hook test, see 5.4).
-- [ ] **4.6 Small component cleanups.** `due-pill.tsx` has four near-identical `<Badge>`
+- [x] **4.6 Small component cleanups.** *(Done: `duePresentation` computes label+variant,
+  one `<Badge>` renders; all JS motion durations — `EXIT_MS`, `FOCUS_DELAY_MS`,
+  `REMOVE_MS`, `ENTER_MS`, `CALENDAR_EXIT_MS` — live in `src/lib/motion.ts`, each tied to
+  its CSS token.)* `due-pill.tsx` has four near-identical `<Badge>`
   branches — compute the variant and render one element. Motion durations are magic numbers
   in three files (globals.css 400 ms keyframes, `screen-stack.tsx` `EXIT_MS = 420`,
   `use-deferred-focus.ts` `FOCUS_DELAY_MS = 450`) — collect into one `src/lib/motion.ts`

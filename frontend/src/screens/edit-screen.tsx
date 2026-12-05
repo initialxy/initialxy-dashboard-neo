@@ -29,16 +29,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useQuotes } from "@/hooks/use-quotes";
+import { useRowMotion } from "@/hooks/use-row-motion";
 import { MAX_STOCKS, MAX_TASKS } from "@/lib/board";
 import { todayISO } from "@/lib/date";
 import { removeAt, removeWhere } from "@/lib/list-ops";
-
-/** list-motion timing (TODO N3.2): the shrink-out must finish before the
- *  optimistic save removes the row, and pop-in must outlive its 320 ms
- *  animation before the class is cleared. */
-const REMOVE_MS = 200;
-/** pop-in delay (260 ms) + duration (320 ms) + slack, before clearing. */
-const ENTER_MS = 700;
 
 /** Motion shell around one list row: a 1fr→0fr grid transition collapses the
  *  row's height on exit (the inner overflow clips it), so the list closes the
@@ -71,7 +65,9 @@ function SortableRow({ id, children }: SortableRowProps) {
       style={{ transform: CSS.Transform.toString(transform), transition }}
       {...attributes}
     >
-      {children({ ...listeners, ...attributes })}
+      {/* Q4.5: attributes live on the sortable node only — spreading them on
+          the grip too duplicated role/aria on two elements. */}
+      {children({ ...listeners })}
     </div>
   );
 }
@@ -89,82 +85,28 @@ function EditScreen() {
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
   );
 
-  // --- list motion (TODO N3.2) -------------------------------------------------
-  // pop-in: keys that appear while the list GROWS (a delete/reorder changes
-  // keys without growing, which must not animate).
+  // --- list motion (TODO N3.2, Q4.5) ------------------------------------------
+  // One row-id scheme (`stock:<symbol>` / `task:<index>`) drives the React
+  // keys, the dnd ids and the enter/exit bookkeeping; the state machine
+  // itself lives in useRowMotion (one implementation, both lists).
   const stocks = doc?.stocks ?? [];
   const tasks = doc?.tasks ?? [];
-  const stockKeys = stocks.map((s) => s.symbol);
-  // task identity is positional (the contract has no ids): index + title
-  const taskKeys = tasks.map((t, i) => `${String(i)}:${t.title}`);
-  const seenRef = React.useRef<{
-    stocks: Set<string> | null;
-    tasks: Set<string> | null;
-    stockLen: number;
-    taskLen: number;
-  }>({ stocks: null, tasks: null, stockLen: 0, taskLen: 0 });
-  const [enteringKeys, setEnteringKeys] = React.useState<ReadonlySet<string>>(() => new Set());
-  const [exitingKeys, setExitingKeys] = React.useState<ReadonlySet<string>>(() => new Set());
-  const stockSig = stockKeys.join("\u0001");
-  const taskSig = taskKeys.join("\u0001");
-
-  React.useEffect(() => {
-    if (!doc) return; // first materialisation of the list is not an "add"
-    const seen = seenRef.current;
-    const entering = new Set<string>();
-    if (seen.stocks === null) {
-      seen.stocks = new Set(stockKeys);
-    } else if (stockKeys.length > seen.stockLen) {
-      for (const k of stockKeys) {
-        if (!seen.stocks.has(k)) entering.add(`stock:${k}`);
-      }
-    }
-    seen.stocks = new Set(stockKeys);
-    seen.stockLen = stockKeys.length;
-    if (seen.tasks === null) {
-      seen.tasks = new Set(taskKeys);
-    } else if (taskKeys.length > seen.taskLen) {
-      for (const k of taskKeys) {
-        if (!seen.tasks.has(k)) entering.add(`task:${k}`);
-      }
-    }
-    seen.tasks = new Set(taskKeys);
-    seen.taskLen = taskKeys.length;
-    // Only touch enteringKeys when there is something NEW: the optimistic
-    // setDoc fires this effect, then the PUT's server echo fires it again —
-    // a blanket `setEnteringKeys(empty)` on that second run would wipe the
-    // pop-in mid-flight. One-shot timer, no cleanup (a late setState on an
-    // unmounted list is a no-op).
-    if (entering.size === 0) return;
-    setEnteringKeys(entering);
-    window.setTimeout(() => {
-      setEnteringKeys((prev) => {
-        const next = new Set(prev);
-        for (const k of entering) next.delete(k);
-        return next;
-      });
-    }, ENTER_MS);
-    // stockSig/taskSig are the join-signatures of the key arrays above —
-    // stable primitive deps so the effect only fires when identities change.
-  }, [doc, stockSig, taskSig]);
+  const stockRowIds = stocks.map((s) => `stock:${s.symbol}`);
+  // task identity is positional (the contract has no ids)
+  const taskRowIds = tasks.map((_, i) => `task:${String(i)}`);
+  const {
+    exiting: exitingKeys,
+    entering: enteringKeys,
+    removeWithExit,
+  } = useRowMotion(doc !== null, stockRowIds, taskRowIds);
 
   // shrink-out plays on the row first; the optimistic save fires after, so
-  // the removal lands on an already-collapsed row (no visual jump).
+  // the removal lands on an already-collapsed row (no visual jump). The
+  // commits read the latest doc, not a render-time snapshot.
   const docRef = React.useRef(doc);
   React.useEffect(() => {
     docRef.current = doc;
   }, [doc]);
-  const removeWithExit = React.useCallback((exitKey: string, commit: () => void) => {
-    setExitingKeys((prev) => (prev.has(exitKey) ? prev : new Set(prev).add(exitKey)));
-    window.setTimeout(() => {
-      commit();
-      setExitingKeys((prev) => {
-        const next = new Set(prev);
-        next.delete(exitKey);
-        return next;
-      });
-    }, REMOVE_MS);
-  }, []);
   const deleteStock = React.useCallback(
     (symbol: string) => {
       removeWithExit(`stock:${symbol}`, () => {
@@ -175,8 +117,8 @@ function EditScreen() {
     [removeWithExit, saveStocks],
   );
   const deleteTask = React.useCallback(
-    (exitKey: string, index: number) => {
-      removeWithExit(exitKey, () => {
+    (index: number) => {
+      removeWithExit(`task:${String(index)}`, () => {
         const cur = docRef.current?.tasks ?? [];
         saveTasks(removeAt(cur, index));
       });
@@ -217,8 +159,8 @@ function EditScreen() {
   const onStockDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
-    const oldIndex = stocks.findIndex((s) => s.symbol === active.id);
-    const newIndex = stocks.findIndex((s) => s.symbol === over.id);
+    const oldIndex = stocks.findIndex((s) => `stock:${s.symbol}` === active.id);
+    const newIndex = stocks.findIndex((s) => `stock:${s.symbol}` === over.id);
     if (oldIndex < 0 || newIndex < 0) return;
     saveStocks(arrayMove(stocks, oldIndex, newIndex));
   };
@@ -226,8 +168,8 @@ function EditScreen() {
   const onTaskDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
-    const oldIndex = tasks.findIndex((_, i) => `task-${String(i)}` === active.id);
-    const newIndex = tasks.findIndex((_, i) => `task-${String(i)}` === over.id);
+    const oldIndex = taskRowIds.findIndex((id) => id === active.id);
+    const newIndex = taskRowIds.findIndex((id) => id === over.id);
     if (oldIndex < 0 || newIndex < 0) return;
     saveTasks(arrayMove(tasks, oldIndex, newIndex));
   };
@@ -279,21 +221,21 @@ function EditScreen() {
         }}
       />
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onStockDragEnd}>
-        <SortableContext items={stocks.map((s) => s.symbol)} strategy={verticalListSortingStrategy}>
+        <SortableContext items={stockRowIds} strategy={verticalListSortingStrategy}>
           {stocks.map((stock, index) => {
-            const exitKey = `stock:${stock.symbol}`;
-            const exiting = exitingKeys.has(exitKey);
+            const rowId = `stock:${stock.symbol}`;
+            const exiting = exitingKeys.has(rowId);
             return (
-              <ListRowShell key={stock.symbol} exiting={exiting}>
+              <ListRowShell key={rowId} exiting={exiting}>
                 <div
                   className={cn(
                     exiting && "animate-shrink-out motion-reduce:animate-none",
                     !exiting &&
-                      enteringKeys.has(exitKey) &&
+                      enteringKeys.has(rowId) &&
                       "animate-pop-in motion-reduce:animate-none",
                   )}
                 >
-                  <SortableRow id={stock.symbol}>
+                  <SortableRow id={rowId}>
                     {(grip) => (
                       <StockCard
                         symbol={stock.symbol}
@@ -327,21 +269,17 @@ function EditScreen() {
         }}
       />
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onTaskDragEnd}>
-        <SortableContext
-          items={tasks.map((_, i) => `task-${String(i)}`)}
-          strategy={verticalListSortingStrategy}
-        >
+        <SortableContext items={taskRowIds} strategy={verticalListSortingStrategy}>
           {tasks.map((task, index) => {
-            const rowId = `task-${String(index)}`;
-            const exitKey = `task:${String(index)}:${task.title}`;
-            const exiting = exitingKeys.has(exitKey);
+            const rowId = `task:${String(index)}`;
+            const exiting = exitingKeys.has(rowId);
             return (
-              <ListRowShell key={`${rowId}-${task.title}`} exiting={exiting}>
+              <ListRowShell key={rowId} exiting={exiting}>
                 <div
                   className={cn(
                     exiting && "animate-shrink-out motion-reduce:animate-none",
                     !exiting &&
-                      enteringKeys.has(exitKey) &&
+                      enteringKeys.has(rowId) &&
                       "animate-pop-in motion-reduce:animate-none",
                   )}
                 >
@@ -354,7 +292,7 @@ function EditScreen() {
                         muted={index >= MAX_TASKS}
                         grip={grip}
                         onDelete={() => {
-                          deleteTask(exitKey, index);
+                          deleteTask(index);
                         }}
                         onOpen={() => {
                           void navigate(`/task/${String(index)}`);
