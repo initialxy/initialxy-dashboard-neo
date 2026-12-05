@@ -20,6 +20,7 @@ dependencies = [
 # Dev / test tooling (static gates per NFR-8 + pytest).
 dev = [
   "pytest",
+  "pytest-cov",
   "mypy",
   "ruff",
   "httpx>=0.27",  # TestClient
@@ -88,3 +89,16 @@ docstring-code-format = true
 [tool.pytest.ini_options]
 testpaths = ["server/tests"]
 addopts = "-q"
+
+[tool.coverage.run]
+source = ["server"]
+omit = ["server/tests/*"]
+
+[tool.coverage.report]
+# Q5.1: a ratchet, not a default — the measured baseline was 83 %; this
+# floor leaves a little headroom so small uncovered additions don't break
+# the build, and is raised whenever coverage improves (5.2 gap tests).
+# CI runs pytest --cov; dropping below this fails the build.
+fail_under = 80
+show_missing = true
+skip_covered = false

@@ -168,7 +168,9 @@ re-derives `REPO`.
 
 ## Q5 — Tests: tighten coverage where it's thin
 
-- [ ] **5.1 Coverage measurement + floor.** Add `pytest-cov` (and `coverage` config in
+- [x] **5.1 Coverage measurement + floor.** *(Baseline 83 %; floor 80 with
+  headroom, raised after 5.2. `fail_under` lives in pyproject; CI runs
+  `pytest --cov`.)* Add `pytest-cov` (and `coverage` config in
   `pyproject.toml`), record the current baseline, and set a floor that only ratchets up.
   Add `--cov-fail-under` to the CI test step. Acceptance: CI fails below the floor; the
   floor is a number a human chose, not a default.

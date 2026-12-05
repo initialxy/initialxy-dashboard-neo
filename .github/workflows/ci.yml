@@ -25,8 +25,8 @@ jobs:
           .venv/bin/pip install -e ".[dev]"
       - name: Static gates (ruff format --check, ruff check, mypy --strict)
         run: bash scripts/check.sh
-      - name: Server tests
-        run: .venv/bin/python -m pytest server/tests
+      - name: Server tests (coverage floor from pyproject [tool.coverage.report])
+        run: .venv/bin/python -m pytest server/tests --cov
       - name: Render parity vs committed Chromium baseline
         run: |
           mkdir -p data
