@@ -42,7 +42,7 @@ warn_unused_ignores = true
 extra_checks = true
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "possibly-undefined"]
-files = ["server"]
+files = ["server", "scripts"]
 
 [[tool.mypy.overrides]]
 module = ["server.models", "server.market.static"]

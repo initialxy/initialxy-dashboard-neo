@@ -1,3 +1,20 @@
+# Gate map (TODO 6.5) — where each quality gate runs:
+#
+#   python job   scripts/check.sh — ruff format --check, ruff check,
+#                mypy --strict over server/ AND scripts/ ([tool.mypy] files).
+#                pytest server/tests --cov (floor in [tool.coverage.report]).
+#                scripts.parity — WeasyPrint render vs the committed
+#                Chromium baseline (gen_baseline.py is design-time only;
+#                CI never needs Chromium).
+#   contract job scripts/check_contract.sh — regenerate the OpenAPI contract;
+#                any drift against frontend/src/api/schema.d.ts fails.
+#   frontend job eslint (incl. react-hooks + no-restricted fetch),
+#                prettier --check, tsc --noEmit, vitest, depcheck, vite build.
+#
+# Locally the same commands apply; the pre-commit hook (.githooks/) is the
+# fast half — it auto-formats and type-checks staged files only. Test
+# suites and depcheck stay in CI.
+
 name: CI
 
 on:

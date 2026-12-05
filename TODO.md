@@ -250,7 +250,14 @@ re-derives `REPO`.
   `ast` to assert: yfinance imported only by its provider module; `epaper` never imported
   at module top level anywhere; `server.render` never imports FastAPI. Acceptance: the
   invariants fail loudly when violated.
-- [ ] **6.5 Pre-commit runs whole-project mypy on every staged `.py` — fine — but CI's
+- [x] **6.5 Pre-commit runs whole-project mypy on every staged `.py` — fine — but CI's
+  *(Done: found and fixed the real gap — `[tool.mypy] files` was `["server"]` only, so
+  `scripts/` (its post-Q3 home) was never type-checked; now `["server", "scripts"]` with
+  `scripts/__init__.py` added to disambiguate module names — 42 files, zero errors. Gate
+  map documented as a comment block atop `ci.yml`: python job = check.sh + pytest/cov +
+  parity; contract job = drift check; frontend job = lint/format/typecheck/vitest/depcheck/
+  build; pre-commit hook = fast staged half. Verified: check.sh, pytest (109), parity PASS,
+  frontend gates all green.)*
   frontend job never runs tests (until 5.4) and `check.sh` ignores `scripts/`'s new
   home.** After 3.1/5.4, re-verify `.githooks/pre-commit`, `scripts/check.sh` and
   `.github/workflows/ci.yml` cover: python gates, pytest+cov, parity, contract drift,
