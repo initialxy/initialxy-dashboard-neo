@@ -73,6 +73,10 @@ The composition graph is assembled in **three** places (`server/main.py::build_s
 - [ ] **1.5 `main.py --once` skips `display.close()`** while `_serve` does it in `finally`.
   Make the one-shot path use the same teardown (or a shared `shutdown` helper). Minor, but
   it's the kind of asymmetry that bites on a panel swap.
+- [ ] **1.6 `Store`'s three writers repeat the same shape** (lock → transaction → DELETE →
+  executemany). Extract one `_replace(table, insert_sql, rows)` helper; `put_settings` (see
+  1.4) becomes a field-derivation call into it. Acceptance: one write path, three thin
+  callers; existing store tests green.
 
 ## Q2 — Renderers & parity: one Chromium launcher, one chart-box truth
 
@@ -212,6 +216,42 @@ re-derives `REPO`.
   `.github/workflows/ci.yml` cover: python gates, pytest+cov, parity, contract drift,
   frontend lint/format/typecheck/**test**, depcheck. Acceptance: one paragraph in
   `docs/DEPLOY.md` (or CI comments) mapping each gate to where it runs.
+
+## Q7 — Modularization & reusability (second-pass findings)
+
+Complements Q1/Q4 (which already unify the controller, session model, save path and motion
+hook). These are the remaining boundary/reuse gaps found on a module-focused pass.
+
+- [ ] **7.1 One editor-screen shell.** `stock-screen.tsx` and `task-screen.tsx` duplicate the
+  entire editor chrome: `AppScreen` with `BackButton` + add/edit-conditional title + the
+  same Cancel text button, the same `w-full shadow-accent` footer save `Button` (disabled
+  until valid), the same `CapacityWarning` block, and the same save-then-`navigate("/")`
+  tail. Extract an `EditorScreen` frame component (props: title, saveLabel, canSave, onSave,
+  capacity slot, children); the screens keep only their composer (search / textarea +
+  calendar) and save logic. Also move the hand-rolled list mutations (replace-at-index in
+  both screens, filter-out in edit-screen) into pure, unit-tested helpers in
+  `src/lib/list-ops.ts`. Acceptance: Cancel/footer/capacity markup exists in exactly one
+  place; both screens visually identical; helpers covered by the 5.4 suite.
+- [ ] **7.2 One clock seam.** `MarketService` takes an injected clock callable (the testable
+  pattern), but `Pipeline.render_board`, `Scheduler._now` and `app._board_html` each call
+  `datetime.now(...)` directly — so pipeline/board tests can't control time, and scheduler
+  tests monkeypatch a module global (`sched_mod.next_tick`) instead. Thread a single
+  `Clock = Callable[[], datetime]` through the Q1.1 controller (and give `Scheduler` one):
+  no `datetime.now()` anywhere outside the composition root in `main.py`. Acceptance: the
+  grep for `datetime.now` in `server/` hits only `main.py`; scheduler/pipeline tests use a
+  fake clock with no monkeypatching.
+- [ ] **7.3 Tie the board vocabulary across the language boundary.** The board (Python:
+  `_change_str`, `_due_str`, `_clock_str` in `board.py`) and the editor (TS: `change-chip.tsx`,
+  `due-pill.tsx`) independently render the *same* visual vocabulary — `▲/▼ 2.22%`, `MAR 24`,
+  `15:52` vs `3:52 PM`, `NO DATA` — with no shared spec and no test asserting they agree.
+  (The two SVG sparkline builders are intentionally separate engines; the vocabulary is not.)
+  Add: server tests asserting the board HTML for a fixture doc contains the exact chip/date/
+  clock strings; frontend tests (in the 5.4 suite) asserting `ChangeChip`/`DuePill` produce
+  the identical formats; a short "board vocabulary" table in `docs/EDITOR_UI.md` naming both
+  implementations. Acceptance: changing one side's format without the other fails a test.
+- [ ] **7.4 `StaticProvider` re-declares the search contract.** `_SearchFixture` in
+  `server/market/static.py` is a field-for-field copy of the `SearchHit` model — parse the
+  directory fixture directly into `SearchHit`. Acceptance: one type; fixtures unchanged.
 
 ## Housekeeping (fold into whichever item touches the file)
 
