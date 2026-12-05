@@ -12,3 +12,9 @@ frontend/dist/
 
 # editable-install metadata (pyproject packaging, Q3)
 *.egg-info/
+
+# coverage artifacts (pytest-cov, Q5.1)
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml

@@ -26,6 +26,31 @@ interface ScreenEntry {
   exiting: boolean;
 }
 
+/** Pure classification of a router-location change against the current stack
+ *  (Q5.4 — extracted verbatim so the three cases are unit-testable):
+ *  - already the top layer (same key) → unchanged;
+ *  - POP/RETURN to a rendered layer (by key, or by pathname for a PUSH onto
+ *    an existing screen like save → home) → layers above it exit;
+ *  - genuine push → prune to the previous screen beneath, add as entering. */
+function nextEntries(prev: ScreenEntry[], location: Location): ScreenEntry[] {
+  const byKey = prev.findIndex((e) => e.location.key === location.key);
+  if (byKey === prev.length - 1) return prev; // already the top layer
+  if (byKey >= 0) {
+    return prev.map((e, i) => (i > byKey ? { ...e, exiting: true } : e));
+  }
+  let byPath = -1;
+  for (let i = prev.length - 1; i >= 0; i -= 1) {
+    if (prev[i]?.location.pathname === location.pathname) {
+      byPath = i;
+      break;
+    }
+  }
+  if (byPath >= 0 && byPath !== prev.length - 1) {
+    return prev.map((e, i) => (i > byPath ? { ...e, exiting: true } : e));
+  }
+  return prev.slice(-1).concat({ key: location.key, location, entering: true, exiting: false });
+}
+
 function ScreenStack({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const [entries, setEntries] = React.useState<ScreenEntry[]>(() => [
@@ -33,29 +58,7 @@ function ScreenStack({ children }: { children: React.ReactNode }) {
   ]);
 
   React.useEffect(() => {
-    setEntries((prev) => {
-      // POP (or RETURN) to a location already rendered — slide the layers
-      // above it out to the right.
-      const byKey = prev.findIndex((e) => e.location.key === location.key);
-      if (byKey === prev.length - 1) return prev; // already the top layer
-      if (byKey >= 0) {
-        return prev.map((e, i) => (i > byKey ? { ...e, exiting: true } : e));
-      }
-      // PUSH onto a pathname already in the stack (e.g. save → navigate("/"))
-      // — treat it as a pop to that screen so returning feels like going back.
-      let byPath = -1;
-      for (let i = prev.length - 1; i >= 0; i -= 1) {
-        if (prev[i]?.location.pathname === location.pathname) {
-          byPath = i;
-          break;
-        }
-      }
-      if (byPath >= 0 && byPath !== prev.length - 1) {
-        return prev.map((e, i) => (i > byPath ? { ...e, exiting: true } : e));
-      }
-      // genuine push — keep only the previous screen beneath, iOS-style
-      return prev.slice(-1).concat({ key: location.key, location, entering: true, exiting: false });
-    });
+    setEntries((prev) => nextEntries(prev, location));
   }, [location]);
 
   // unmount popped layers once their slide-out has finished
@@ -104,4 +107,5 @@ function ScreenStack({ children }: { children: React.ReactNode }) {
   );
 }
 
-export { ScreenStack };
+export { ScreenStack, nextEntries };
+export type { ScreenEntry };

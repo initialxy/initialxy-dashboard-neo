@@ -194,7 +194,15 @@ re-derives `REPO`.
   the pipeline contract is greyscale `"L"` (FR-20, asserted in `test_render.py`). Make the
   fake return `"L"`. Also hoist the mid-test imports in `test_render.py`
   (`datetime`/`ZoneInfo`/`SPARK_W` inside test bodies) to module top.
-- [ ] **5.4 Frontend test infrastructure.** There are zero frontend tests. Add
+- [x] **5.4 Frontend test infrastructure.** *(Done: `vitest` + `@testing-library/react` +
+  `jsdom` wired via `vite.config.ts` (`test` block, jsdom env); scripts `test`/`test:watch`;
+  CI step in the `frontend` job. 33 tests / 8 files: `use-dashboard` (boot, optimistic
+  apply, rollback+toast, rapid double-save locking in 4.2, push-failure toast),
+  `use-ticker-search` (debounce, stale discard, empty query), `use-row-motion` (initial fill,
+  enter on grow, no enter on reorder, exit-then-commit), `screen-stack` — classification
+  extracted as pure `nextEntries(prev, location)` and tested for push/prune/pop-by-key/
+  pop-by-pathname/top-no-op; `lib/date` (`todayISO`), `lib/list-ops` (all five helpers),
+  and the 7.3 vocabulary mirrors `ChangeChip`/`DuePill`.)* There are zero frontend tests. Add
   `vitest` + `@testing-library/react` + `jsdom` (scripts: `test`, `test:watch`; CI step in
   the `frontend` job). Initial suite, highest-value first:
   - `use-dashboard`: optimistic apply, rollback + toast on failure, rapid double-save
@@ -258,9 +266,11 @@ hook). These are the remaining boundary/reuse gaps found on a module-focused pas
   no `datetime.now()` anywhere outside the composition root in `main.py`. Acceptance: the
   grep for `datetime.now` in `server/` hits only `main.py`; scheduler/pipeline tests use a
   fake clock with no monkeypatching.
-- [ ] **7.3 Tie the board vocabulary across the language boundary.** *(server-side half done:
+- [x] **7.3 Tie the board vocabulary across the language boundary.** *(Done: server
   `test_board_vocabulary_matches_editor_formats` + `docs/EDITOR_UI.md` §7 table + DuePill
-  day-padding fixed to match `%b %d`; the frontend mirror assertions land with 5.4.)* The board (Python:
+  day-padding fixed to match `%b %d`; frontend mirror assertions in the 5.4 suite —
+  `change-chip.test.tsx` pins `▲ 2.22%`/`▼ 0.51%`, `due-pill.test.tsx` pins `MAR 04`/`MAR 24`
+  and the `—` no-date form.)* The board (Python:
   `_change_str`, `_due_str`, `_clock_str` in `board.py`) and the editor (TS: `change-chip.tsx`,
   `due-pill.tsx`) independently render the *same* visual vocabulary — `▲/▼ 2.22%`, `MAR 24`,
   `15:52` vs `3:52 PM`, `NO DATA` — with no shared spec and no test asserting they agree.

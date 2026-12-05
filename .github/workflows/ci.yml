@@ -54,7 +54,7 @@ jobs:
         run: bash scripts/check_contract.sh
 
   frontend:
-    name: Frontend gates (lint, format, typecheck, build)
+    name: Frontend gates (lint, format, typecheck, test, build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,10 +64,11 @@ jobs:
       - name: Install
         working-directory: frontend
         run: npm ci
-      - name: Lint + format check + typecheck + build
+      - name: Lint + format check + typecheck + test + build
         working-directory: frontend
         run: |
           npm run lint
           npm run format:check
           npm run typecheck
+          npm run test
           npm run build
