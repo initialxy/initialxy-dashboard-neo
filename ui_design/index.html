@@ -173,7 +173,7 @@
       <li><span><b>Strokes ≥ 2 px.</b> 1 px only where pixel-aligned. Thin lines read as broken lines after dithering.</span></li>
       <li><span><b>Emphasis = inversion.</b> Black-on-white ↔ white-on-black, plus weight and size. That replaces the "color" the old design had for states.</span></li>
       <li><span><b>Whole fills beat soft fills.</b> A solid black area under a sparkline renders perfectly; a 30% fill becomes grey mud.</span></li>
-      <li><span><b>Texture, not grey.</b> Empty space is a dot-grid pattern — pure 1-bit, reads as a neutral textured field from across the room.</span></li>
+      <li><span><b>Texture, not grey.</b> Empty space is the dot-cluster texture tile — pure 1-bit, reads as a neutral textured field from across the room.</span></li>
       <li><span><b>Status with shapes.</b> ▲▼ triangles, the ■ section marker, dashed baselines — glyphs with solid ink, no anti-aliased gradients.</span></li>
       <li><span><b>≥ 12 px type, no italics.</b> Italic anti-aliasing is the worst case for dithering; small text loses its strokes entirely. There is no micro step — the floor is 12 px.</span></li>
       <li><span><b>Integer pixels, 8 px grid.</b> Nothing half-pixel. The composition is pre-laid-out; the browser is a printer, not a layout engine.</span></li>
@@ -187,7 +187,7 @@
     <div class="mhead">
       <span class="badge">DASHBOARD</span>
       <h3>The dashboard — 800×480, 1-bit</h3>
-      <p>Inverted header band · full-height prev-close charts · dot-grid empty slots</p>
+      <p>Inverted header band · full-height prev-close charts · dot-cluster empty slots</p>
       <a href="dashboard.html" target="_blank">open full ↗</a>
     </div>
     <iframe src="dashboard.html" style="height:596px" title="Dashboard"></iframe>
@@ -216,7 +216,7 @@
     CLOSED</b> line; task chips show
     the <b>actual due date in a box</b> — overdue inverts the whole row, due today inverts just the
     chip. Capacity is fixed at <b>4 stocks / 6 tasks</b> — the board can't scroll, so extra stocks
-    simply don't land on it; any <b>unused task slot is filled with a dot-grid texture</b>
+    simply don't land on it; any <b>unused task slot is filled with the dot-cluster texture tile</b>
     that reads as a neutral grey field at distance (there is no grey ink). No footer,
     no market-open chip, no refresh-rate label: constants don't belong on the board.
   </p>
@@ -224,7 +224,7 @@
   <div class="mode-h"><span class="sq"></span>Design tokens</div>
   <p class="tnote">
     1-bit: the entire palette is <b>two tokens</b> — states are black↔white inversion, empty
-    space is a dot grid (50 px tile: 4 px center dot + 2 px corner dots), and greys do not exist. Because
+    space is the texture tile (50 px: 2 px corner squares + a 2×2 cluster of 4 px squares at the center), and greys do not exist. Because
     800×480 is a fixed
     composition, every other value is a <b>named metric</b> rather than a scale step. Values
     live in <span class="mono">dashboard.html</span>'s <span class="mono">:root</span>; the
@@ -240,7 +240,7 @@
       <div class="tok-grp">Strokes</div>
       <div class="tok-row tok-swatch-line"><i style="background:#ffffff"><span style="display:block;width:14px;height:2px;background:#000"></span></i><span class="tn">--rule</span><span class="tv">2 px — every border, divider, chart stroke</span></div>
       <div class="tok-row tok-swatch-line"><i style="background:#ffffff"><span style="display:block;width:16px;height:2px;background:repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 5px)"></span></i><span class="tn">--dash</span><span class="tv">1 5 — prev-close baseline</span></div>
-      <div class="tok-row tok-swatch-line"><i style="background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect x="11" y="11" width="2" height="2"/><rect x="0" y="0" width="1" height="1"/><rect x="23" y="0" width="1" height="1"/><rect x="0" y="23" width="1" height="1"/><rect x="23" y="23" width="1" height="1"/></svg>');background-repeat:repeat"></i><span class="tn">texture</span><span class="tv">50 px dot grid — 4 px center dot + 2 px corner dots; empty-slot fill</span></div>
+      <div class="tok-row tok-swatch-line"><i style="background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="19" y="19" width="4" height="4"/><rect x="27" y="19" width="4" height="4"/><rect x="19" y="27" width="4" height="4"/><rect x="27" y="27" width="4" height="4"/><rect x="0" y="0" width="2" height="2"/><rect x="48" y="0" width="2" height="2"/><rect x="0" y="48" width="2" height="2"/><rect x="48" y="48" width="2" height="2"/></svg>');background-repeat:repeat"></i><span class="tn">texture</span><span class="tv">50 px dot-cluster tile — 2 px corner squares + 2×2 cluster of 4 px center squares; empty-slot fill</span></div>
       <div class="tok-grp">Rhythm</div>
       <div class="tok-row"><i style="background:#000;width:8px;border-radius:2px"></i><span class="tn">--gap</span><span class="tv">8 px — the ink gap (master rhythm)</span></div>
       <div class="tok-row"><i style="background:#000;width:6px;border-radius:2px"></i><span class="tn">--gap-in</span><span class="tv">6 px — within-element gaps</span></div>
@@ -498,7 +498,7 @@
     <div class="ccard">
       <div class="tag">D4 · CAPACITY</div>
       <h3>Hard 4 stocks · 6 tasks</h3>
-      <p>The board can't scroll, so capacity is fixed. More stocks than slots just don't reach the board — the editor counts against capacity (5 / 4) and greys out the overflow. Unused task slots get a dot-grid texture that dithers into a neutral grey field at a glance.</p>
+      <p>The board can't scroll, so capacity is fixed. More stocks than slots just don't reach the board — the editor counts against capacity (5 / 4) and greys out the overflow. Unused task slots get the dot-cluster texture tile that dithers into a neutral grey field at a glance.</p>
     </div>
   </div>
   <p class="mnote" style="margin-top:14px;">

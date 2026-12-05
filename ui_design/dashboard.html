@@ -123,12 +123,13 @@
     display:grid; grid-template-columns:1fr auto; align-items:center;
     padding:0 var(--edge-task);
   }
-  /* empty slot: dot-grid texture — a 50 px tile with a 4 px square dot at
-     its center and 2 px squares at its corners (tiled, the corner dots form
-     the grid intersections). Pure 1-bit; reads as a neutral textured field
-     at distance (no grey ink exists). */
+  /* empty slot: owner-supplied texture tile (texture.svg) — a 50 px tile
+     with 2 px squares at the corners and a 2×2 cluster of 4 px squares at
+     the center (tiled, the corner squares form the grid intersections).
+     Pure 1-bit; reads as a neutral textured field at distance (no grey ink
+     exists). */
   .task.empty{
-    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="23" y="23" width="4" height="4"/><rect x="0" y="0" width="2" height="2"/><rect x="48" y="0" width="2" height="2"/><rect x="0" y="48" width="2" height="2"/><rect x="48" y="48" width="2" height="2"/></svg>');
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="19" y="19" width="4" height="4"/><rect x="27" y="19" width="4" height="4"/><rect x="19" y="27" width="4" height="4"/><rect x="27" y="27" width="4" height="4"/><rect x="0" y="0" width="2" height="2"/><rect x="48" y="0" width="2" height="2"/><rect x="0" y="48" width="2" height="2"/><rect x="48" y="48" width="2" height="2"/></svg>');
     background-repeat:repeat;
   }
   .task .txt{ font-size:var(--t-ticker); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */

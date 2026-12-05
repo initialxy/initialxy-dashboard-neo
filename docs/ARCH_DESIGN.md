@@ -55,8 +55,9 @@ interface is the commitment; the engine is an implementation detail (A-2 allows 
 **The spike validated WeasyPrint against the actual mockup** — full board at 800×480 in
 1.19 s / 109 MB peak RSS, zero warnings after two mechanical fixes: (1) chart SVGs carry
 **presentation attributes** (`fill=`, `stroke=`, `stroke-dasharray=`) instead of CSS-class
-styling, because WeasyPrint ignores SVG properties as CSS; (2) the stripe texture uses the
-expanded gradient-stop syntax (`#000 0, #000 4px, #fff 4px, #fff 8px`). Both are choices we
+styling, because WeasyPrint ignores SVG properties as CSS; (2) the empty-slot texture was then
+a CSS gradient stripe using the expanded gradient-stop syntax (`#000 0, #000 4px, #fff 4px,
+#fff 8px`) — it is now an SVG data-URI tile (owner-supplied geometry). Both are choices we
 control server-side: production SVGs are generated with attributes, production CSS is written
 for the engine. Residual deltas — header right inset, task-title ellipsis, a 4th-card row
 clip — are ordinary CSS fixes.
@@ -166,7 +167,8 @@ and for the Chromium oracle, which needs a URL.
   DATA** label (FR-7).
 - **Self-hosted fonts** (Inter + IBM Plex Mono woff2 committed to the repo, `@font-face`):
   deterministic shaping, no system-font drift on the Pi.
-- Strict `#000`/`#fff` only (FR-2); the 45° stripe texture for unused task slots as designed.
+- Strict `#000`/`#fff` only (FR-2); the empty-slot texture tile for unused task slots as
+  designed (owner-supplied, `ui_design/texture.svg`).
 
 ### 4.2 Render invocation (A-2)
 

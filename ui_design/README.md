@@ -10,7 +10,7 @@ code constant, so the layout is expressed as named metrics on an 8 px grid (PRD 
 | File | What |
 |---|---|
 | `index.html` | **Start here.** Proposal hub: constraints, e-ink design rules, all mockups embedded (dashboard, editor light + dark), the design-token spec (editor + dashboard), decisions & open questions. |
-| `dashboard.html` | The dashboard. Mode: e-ink, exact 800×480, strictly black & white. Inverted header band, stock charts scaled to the full card height with the previous-close level (dotted line + solid fill to the price), 8 px optical spacing throughout, boxed due-date chips (overdue row inverts), session-progress bar under an “until market close” readout, striped texture for unused task slots. Capacity: 4 stocks / 6 tasks. |
+| `dashboard.html` | The dashboard. Mode: e-ink, exact 800×480, strictly black & white. Inverted header band, stock charts scaled to the full card height with the previous-close level (dotted line + solid fill to the price), 8 px optical spacing throughout, boxed due-date chips (overdue row inverts), session-progress bar under an “until market close” readout, owner-supplied dot-cluster texture tile for unused task slots (`texture.svg`). Capacity: 4 stocks / 6 tasks. |
 | `editor.html` | Editor mode, mobile (iPhone-class). Four screens: content editing with capacity counters (overflow cards greyed out); settings (clock format 24h/12h, chart period 1D/5D/1M default 1D — saved on change) + "Push to Dashboard" (reprint trigger only); add-stock ticker search (identity-only results, already-added state, capacity warning); add-task composer (title, due-date chips, calendar, capacity warning). |
 | `editor-dark.html` | Dark mode of the editor — same four screens on a dark palette: graphite surfaces, white-on-dark type, indigo accent. |
 
@@ -25,7 +25,8 @@ scale, semantic color groups, named control sizes.
 ## Constraints honored
 
 - **1-bit display**: the dashboard mockup uses only `#000`/`#fff` — no grey, opacity, gradient,
-  radius or shadow. "Grey" empty space is a 45° black/white stripe texture, which is still 1-bit.
+  radius or shadow. "Grey" empty space is the 1-bit dot-cluster texture tile, which is still
+  1-bit.
 - **60 s refresh**: every composition is a static full-screen layout; zero animation anywhere
   on the dashboard mockups.
 - **Pi 3 lean mode**: the dashboard mockup is plain static HTML/CSS/SVG with zero JavaScript
