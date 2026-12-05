@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Sequence
+from datetime import date
 
 import yfinance as yf
 
@@ -22,8 +23,8 @@ _log = logging.getLogger(__name__)
 # (yfinance period, yfinance interval) per chart period.
 _PERIOD_ARGS: dict[ChartPeriod, tuple[str, str]] = {
     ChartPeriod.D1: ("1d", "5m"),
-    ChartPeriod.D7: ("7d", "1h"),
-    ChartPeriod.D30: ("1mo", "1d"),
+    ChartPeriod.D5: ("5d", "1h"),
+    ChartPeriod.M1: ("1mo", "1d"),
 }
 
 
@@ -42,7 +43,12 @@ class YFinanceProvider:
             closes: list[float] = [float(c) for c in hist["Close"].tolist() if c == c]
             if not closes:
                 continue
-            prev_close = closes[-2] if period is ChartPeriod.D1 and len(closes) >= 2 else None
+            window_start = hist.index[0].date()
+            prev_close = (
+                self._quote_prev_close(symbol)
+                if period is ChartPeriod.D1
+                else self._prev_session_close(symbol, window_start)
+            )
             out[symbol] = StockSnapshot(
                 symbol=symbol,
                 price=closes[-1],
@@ -50,6 +56,49 @@ class YFinanceProvider:
                 history=tuple(closes),
             )
         return out
+
+    @staticmethod
+    def _quote_prev_close(symbol: str) -> float | None:
+        """Previous session's close (1D baseline).
+
+        Must come from `fast_info["regularMarketPreviousClose"]` — the second-to-last
+        5m bar of today is NOT yesterday's close (that made the 1D change % show
+        the intra-bar wobble, e.g. -0.03% on a -1.5% day). `fast_info["previousClose"]`
+        is dividend-adjusted and does not match the quoted change, so use the
+        raw regularMarketPreviousClose, same as the original dashboard did.
+        """
+        try:
+            raw = yf.Ticker(symbol).fast_info["regularMarketPreviousClose"]
+        except Exception:
+            _log.warning("yfinance fast_info failed for %s", symbol, exc_info=True)
+            return None
+        if raw is None or raw != raw:
+            return None
+        return float(raw)
+
+    @staticmethod
+    def _prev_session_close(symbol: str, window_start: date) -> float | None:
+        """Close of the last session strictly before `window_start` (5D/1M baseline).
+
+        Yahoo's 5D/1M change % is measured against its `chartPreviousClose` — the
+        close of the session immediately before the chart window opens, not the
+        first point of the window (e.g. SPY 1M on 2026-12-04 baselines against
+        the 11-04 close, one day before the window's first bar).
+        """
+        try:
+            daily = yf.Ticker(symbol).history(period="3mo", interval="1d")
+        except Exception:
+            _log.warning("yfinance daily history failed for %s", symbol, exc_info=True)
+            return None
+        prior: float | None = None
+        for ts, close in zip(daily.index, daily["Close"].tolist(), strict=True):
+            val = float(close)
+            if val != val:  # NaN
+                continue
+            if ts.date() >= window_start:
+                break
+            prior = val
+        return prior
 
     def search(self, query: str) -> list[SearchHit]:
         q = query.strip()

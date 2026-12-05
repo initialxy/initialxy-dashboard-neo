@@ -56,7 +56,7 @@ class StaticProvider:
             out[symbol] = StockSnapshot(
                 symbol=symbol,
                 price=entry.price,
-                prev_close=entry.prev_close if period is ChartPeriod.D1 else None,
+                prev_close=entry.prev_close,
                 history=tuple(history),
             )
         return out

@@ -37,7 +37,7 @@ def test_1d_has_baseline_and_fill() -> None:
 
 def test_7d_30d_no_baseline_no_fill() -> None:
     hist = tuple(10.0 + i for i in range(10))
-    for period in (ChartPeriod.D7, ChartPeriod.D30):
+    for period in (ChartPeriod.D5, ChartPeriod.M1):
         snap = StockSnapshot(symbol="A", price=19.0, prev_close=None, history=hist)
         svg = sparkline_svg(snap, period)
         assert svg is not None
@@ -49,7 +49,7 @@ def test_7d_30d_no_baseline_no_fill() -> None:
 def test_y_range_spans_low_to_high() -> None:
     hist = (5.0, 15.0, 10.0)
     snap = StockSnapshot(symbol="A", price=10.0, prev_close=None, history=hist)
-    svg = sparkline_svg(snap, ChartPeriod.D7)
+    svg = sparkline_svg(snap, ChartPeriod.D5)
     assert svg is not None
     points = re.search(r'points="([^"]+)"', svg)
     assert points is not None
@@ -111,7 +111,7 @@ def test_draw_fraction_is_clamped() -> None:
 def test_polyline_point_count_matches_history() -> None:
     hist = tuple(float(i) for i in range(13))
     snap = StockSnapshot(symbol="A", price=12.0, prev_close=None, history=hist)
-    svg = sparkline_svg(snap, ChartPeriod.D30)
+    svg = sparkline_svg(snap, ChartPeriod.M1)
     assert svg is not None
     points = re.search(r'points="([^"]+)"', svg)
     assert points is not None

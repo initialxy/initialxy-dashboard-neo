@@ -65,8 +65,8 @@ function SettingsScreen() {
               }}
               options={[
                 { value: "1D", label: "1D" },
-                { value: "7D", label: "7D" },
-                { value: "30D", label: "30D" },
+                { value: "5D", label: "5D" },
+                { value: "1M", label: "1M" },
               ]}
             />
           }

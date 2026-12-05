@@ -1,4 +1,4 @@
-"""Market tests (TODO 2.1): fixture shapes per period, change math both semantics."""
+"""Market tests (TODO 2.1): fixture shapes per period, change math vs prev close."""
 
 from __future__ import annotations
 
@@ -18,29 +18,30 @@ def test_static_snapshot_shapes() -> None:
         for snap in snaps.values():
             assert snap.price > 0
             assert snap.history  # fixture always has history
-            if period is ChartPeriod.D1:
-                assert snap.prev_close is not None
-            else:
-                assert snap.prev_close is None  # 7D/30D drop the prev-close baseline
+            # prev_close is the change baseline for every period (FR-15).
+            assert snap.prev_close is not None
     day = provider.snapshot(["AAPL"], ChartPeriod.D1)["AAPL"]
     assert len(day.history) == 78  # 5-minute intraday granularity (FR-15)
 
 
-def test_change_math_1d_vs_period() -> None:
+def test_change_math_all_periods_vs_prev_close() -> None:
     provider = StaticProvider()
-    d1 = provider.snapshot(["AAPL"], ChartPeriod.D1)["AAPL"]
-    assert d1.change(ChartPeriod.D1) == pytest.approx(d1.price - (d1.prev_close or 0.0))
+    for period in ChartPeriod:
+        snap = provider.snapshot(["AAPL"], period)["AAPL"]
+        base = snap.prev_close
+        assert base is not None
+        assert snap.change() == pytest.approx(snap.price - base)
+        pct = snap.change_percent()
+        assert pct is not None
+        assert pct == pytest.approx((snap.price - base) / base * 100)
 
-    d30 = provider.snapshot(["AAPL"], ChartPeriod.D30)["AAPL"]
-    assert d30.change(ChartPeriod.D30) == pytest.approx(d30.price - d30.history[0])
-    # …and the same snapshot under 1D semantics would use prev close if present:
-    assert d30.change(ChartPeriod.D1) is None  # 7D/30D snapshots carry no prev close
 
-
-def test_change_math_empty_history() -> None:
-    snap = StockSnapshot(symbol="X", price=0.0, prev_close=None, history=())
-    assert snap.change(ChartPeriod.D1) is None
-    assert snap.change(ChartPeriod.D7) is None
+def test_change_math_no_baseline_or_zero() -> None:
+    no_base = StockSnapshot(symbol="X", price=10.0, prev_close=None, history=(10.0,))
+    assert no_base.change() is None
+    assert no_base.change_percent() is None
+    zero_base = StockSnapshot(symbol="X", price=10.0, prev_close=0.0, history=(10.0,))
+    assert zero_base.change_percent() is None
 
 
 def test_static_search_identity_only() -> None:

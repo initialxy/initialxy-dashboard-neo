@@ -113,10 +113,12 @@ look decisions; if a requirement forces a visual change, update mockups + `index
   oracle/fallback.
 - **Q3 Data provider** — resolved: yfinance behind a `MarketProvider` protocol.
 
-(Former **Q4 chart periods** is resolved: 7D/30D drop the prev-close baseline and fill —
-the chart spans its low to high — and the change shown becomes the period's change; see
-FR-1/FR-15.)
-- **Q4 Chart periods** — do 7D/30D change the data A-3 must cache?
+(Former **Q4 chart periods** is resolved: periods are **1D / 5D / 1M**, aligned with
+Yahoo's quote page. 5D/1M drop the chart baseline and fill — the chart spans its low to
+high — but the change % is Yahoo's `chartPreviousClose` semantics: vs the close of the
+session immediately before the window opens (verified against Yahoo's chart API meta),
+not vs the window's first point; see FR-1/FR-15.)
+- **Q4 Chart periods** — what data does A-3 cache for 5D/1M?
 
 ## Working agreements learned the hard way
 

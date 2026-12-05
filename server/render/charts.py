@@ -7,7 +7,7 @@ Hard rules (ARCH §1.2, spike-validated):
 
 Period semantics (FR-15):
 - **1D** — dotted prev-close baseline + solid fill between line and baseline;
-- **7D/30D** — y-range spans the line's low→high, no baseline, no fill.
+- **5D/1M** — y-range spans the line's low→high, no baseline, no fill.
 
 Empty history ⇒ the builder returns `None` and the template renders NO DATA
 (FR-7).

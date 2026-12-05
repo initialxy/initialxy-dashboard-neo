@@ -105,10 +105,10 @@ def _market_readout(now: datetime, config: Config) -> tuple[bool, str, float]:
     return True, f"{hours}:{minutes:02d} UNTIL MARKET CLOSE", progress
 
 
-def _change_str(snap: StockSnapshot | None, period: ChartPeriod) -> str:
+def _change_str(snap: StockSnapshot | None) -> str:
     if snap is None:
         return ""
-    pct = snap.change_percent(period)
+    pct = snap.change_percent()
     if pct is None:
         return ""
     glyph = "▼" if pct < 0 else "▲"
@@ -159,7 +159,7 @@ def board_html(
             {
                 "symbol": stock.symbol,
                 "price": f"{snap.price:.2f}" if snap else "—",
-                "change": _change_str(snap, settings.chart_period),
+                "change": _change_str(snap),
                 # charts.py emits presentation-attribute SVG (server-side,
                 # never user input) — safe to insert unescaped.
                 "chart": (

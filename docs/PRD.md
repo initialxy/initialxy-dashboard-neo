@@ -90,7 +90,7 @@ its token spec are normative for appearance.
     "Xh:Ym until market close"; collapses to a single **MARKET CLOSED** line when the
     session is over). The market readout is always present — there is no toggle for it.
   - **Section labels** carry live counters: STOCKS shows the current chart period
-    (e.g., "30D"); TASKS shows the number of tasks — every task on the list is open
+    (e.g., "1M"); TASKS shows the number of tasks — every task on the list is open
     (e.g., "5 OPEN").
   - **Left column: stocks.** Each card: symbol, current price, and a change (▲/▼). Previous
     close is a data datum (FR-15) and the 1D chart baseline — never a displayed value. The
@@ -101,9 +101,10 @@ its token spec are normative for appearance.
     progressed** — the newest point lands at the session-progress fraction of the card
     width, so at 50 % of the session the chart inks halfway from the left, stopping exactly
     where the header's progress bar stops (as in the original); when the market is closed
-    the chart fills the whole card. **7D/30D** have no baseline or fill — the y-range spans
-    the line's lowest to highest point — and the change shown is the period's change, not
-    the day's.
+    the chart fills the whole card. **5D/1M** have no baseline or fill — the y-range spans
+    the line's lowest to highest point — and the change shown is vs the close of the
+    session immediately before the period window opens (Yahoo's `chartPreviousClose`
+    semantics), not vs the window's first point.
   - **Right column: tasks.** Each row: title + boxed due-date chip. Overdue inverts the
     whole row; due today inverts just the chip.
   - **Order is purely manual** (FR-12): the board renders stocks and tasks in the user's
@@ -141,7 +142,7 @@ its token spec are normative for appearance.
      ("Stocks · 5 / 4"). Overflow cards are visually dimmed but remain editable; the close
      button stays live.
   2. **Settings** — exactly two controls: clock format (24 h / 12 h) and chart period
-     (1D / 7D / 30D; default **1D**). A setting change is saved the moment it is made;
+     (1D / 5D / 1M; default **1D**). A setting change is saved the moment it is made;
      the screen's **Push to Dashboard** button forces an immediate reprint (FR-11).
   3. **Add / edit stock** — live ticker search (name + exchange tag; identity only, no price
      data in results), "already on the list" indicator, amber capacity warning at 4/4.
@@ -169,8 +170,10 @@ its token spec are normative for appearance.
 
 - **FR-15. Stock data.** For each of the (≤ 4) symbols the system maintains: current price,
   previous close, the selected chart period's price history (default: 1D intraday,
-  5-minute granularity; 7D/30D per settings), and the card's change value — vs previous
-  close for 1D, the period's change for 7D/30D. A market data provider
+  5-minute granularity; 5D/1M per settings), and the card's change value — always vs
+  `prev_close`, where prev_close is the previous session's close for 1D and the close of
+  the session immediately before the window opens for 5D/1M (Yahoo's `chartPreviousClose`,
+  so the card matches Yahoo's quoted 5D/1M change %). A market data provider
   with the same capability as the original (Yahoo Finance via `yfinance`) satisfies this;
   the provider is a swappable component, not a requirement.
 - **FR-16. Settings surface.** Two tiers, with the editor's Settings screen (FR-9.2) as the

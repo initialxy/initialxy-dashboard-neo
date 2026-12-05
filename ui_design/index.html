@@ -202,8 +202,9 @@
     edge — and draws a <b>dotted previous-close level with the area between it and the price line
     filled solid</b>: the day's move reads as a shape, not a second line to compare. No endpoint
     dots on the price line. This is the <b>1D</b> treatment (the default period); at
-    <b>7D/30D</b> the baseline and fill are dropped — the chart spans its own low to high —
-    and the change shown becomes the period's change, not the day's. Mid-session, the <b>1D
+    <b>5D/1M</b> the baseline and fill are dropped — the chart spans its own low to high —
+    and the change shown is vs the close of the session before the window opens (Yahoo's
+    chartPreviousClose), not vs the window's first point. Mid-session, the <b>1D
     line and fill ink only as far as the session has progressed</b> — at 50 % of the session
     the chart stops halfway across the card, exactly where the header's progress bar stops
     (the dotted prev-close baseline still spans the full card, as in the original). Every
@@ -330,7 +331,7 @@
     a uniform rhythm; list spacing is two-tier — 12 px within a group, 20 px between groups
     (section headers, the last card and the bottom buttons all sit 20 px apart). Screen 2 is a
     plain <b>Settings</b> screen — exactly two controls: clock format (24 h / 12 h) and the
-    stock chart period (1D / 7D / 30D; default 1D) — and a single <b>“Push to
+    stock chart period (1D / 5D / 1M; default 1D) — and a single <b>“Push to
     Dashboard”</b> action in the bottom bar. A setting change is saved the moment it is made;
     Push saves nothing — it only forces an immediate reprint. No on-phone preview — the board
     simply refreshes from whatever is stored.

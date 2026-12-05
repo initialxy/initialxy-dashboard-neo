@@ -123,7 +123,7 @@ def create_app(svc: Service) -> FastAPI:
             StockQuote(
                 symbol=sym,
                 price=snap.price if snap is not None else None,
-                change_percent=snap.change_percent(period) if snap is not None else None,
+                change_percent=snap.change_percent() if snap is not None else None,
                 history=list(snap.history) if snap is not None else [],
             )
             for sym, snap in ((sym, snapshots.get(sym)) for sym in symbols)

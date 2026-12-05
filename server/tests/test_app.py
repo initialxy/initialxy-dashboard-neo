@@ -116,11 +116,11 @@ def test_put_tasks_rejects_bad_due(client: TestClient) -> None:
 
 
 def test_put_settings_persists(client: TestClient) -> None:
-    r = client.put("/api/settings", json={"clockFormat": "12h", "chartPeriod": "30D"})
+    r = client.put("/api/settings", json={"clockFormat": "12h", "chartPeriod": "1M"})
     assert r.status_code == 200
-    assert r.json()["settings"] == {"clockFormat": "12h", "chartPeriod": "30D"}
+    assert r.json()["settings"] == {"clockFormat": "12h", "chartPeriod": "1M"}
     again = client.get("/api/dashboard").json()
-    assert again["settings"]["chartPeriod"] == "30D"
+    assert again["settings"]["chartPeriod"] == "1M"
 
 
 def test_put_settings_rejects_unknown_enum(client: TestClient) -> None:

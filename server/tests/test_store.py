@@ -51,10 +51,10 @@ def test_tasks_round_trip(store: Store) -> None:
 
 
 def test_settings_round_trip(store: Store) -> None:
-    store.put_settings(Settings(clock_format=ClockFormat.H12, chart_period=ChartPeriod.D30))
+    store.put_settings(Settings(clock_format=ClockFormat.H12, chart_period=ChartPeriod.M1))
     doc = store.get_doc()
     assert doc.settings.clock_format is ClockFormat.H12
-    assert doc.settings.chart_period is ChartPeriod.D30
+    assert doc.settings.chart_period is ChartPeriod.M1
 
 
 def test_atomicity_failed_replace_keeps_prior_state(store: Store) -> None:
@@ -123,11 +123,11 @@ def test_persistence_across_reopen(tmp_path: Path) -> None:
     path = tmp_path / "dashboard.db"
     s1 = Store(path)
     s1.put_stocks([Stock(symbol="AAPL")])
-    s1.put_settings(Settings(chart_period=ChartPeriod.D7))
+    s1.put_settings(Settings(chart_period=ChartPeriod.D5))
     s1.close()
 
     s2 = Store(path)
     doc = s2.get_doc()
     s2.close()
     assert [s.symbol for s in doc.stocks] == ["AAPL"]
-    assert doc.settings.chart_period is ChartPeriod.D7
+    assert doc.settings.chart_period is ChartPeriod.D5

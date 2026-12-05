@@ -49,8 +49,8 @@ class ClockFormat(StrEnum):
 
 class ChartPeriod(StrEnum):
     D1 = "1D"
-    D7 = "7D"
-    D30 = "30D"
+    D5 = "5D"
+    M1 = "1M"
 
 
 class Settings(_Camel):

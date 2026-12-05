@@ -154,7 +154,7 @@ export interface components {
          * ChartPeriod
          * @enum {string}
          */
-        ChartPeriod: "1D" | "7D" | "30D";
+        ChartPeriod: "1D" | "5D" | "1M";
         /**
          * ClockFormat
          * @enum {string}

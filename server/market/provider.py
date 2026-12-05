@@ -20,8 +20,10 @@ class StockSnapshot:
     """One symbol's data for the current chart period (FR-15).
 
     `history` is the period's price series (oldest → newest). Empty history
-    means NO DATA on the board (FR-7). `prev_close` is only meaningful for the
-    1D period (baseline + change reference); it is never displayed.
+    means NO DATA on the board (FR-7). `prev_close` is the change baseline for
+    **every** period — Yahoo's `chartPreviousClose` semantics: for 1D the
+    previous session's close, for 5D/1M the close of the session immediately
+    before the period window opens. It is never displayed.
     """
 
     symbol: str
@@ -29,35 +31,19 @@ class StockSnapshot:
     prev_close: float | None
     history: tuple[float, ...]
 
-    def change(self, period: ChartPeriod) -> float | None:
-        """Card change value with per-period semantics (FR-1/FR-15).
-
-        1D: vs previous close. 7D/30D: the period's change (last vs first
-        point of the history) — these periods drop the prev-close baseline.
-        """
-        if not self.history:
+    def change(self) -> float | None:
+        """Card change value: price vs `prev_close` (FR-1/FR-15), all periods."""
+        if self.prev_close is None:
             return None
-        if period is ChartPeriod.D1:
-            if self.prev_close is None:
-                return None
-            return self.price - self.prev_close
-        first = self.history[0]
-        return self.price - first
+        return self.price - self.prev_close
 
-    def change_percent(self, period: ChartPeriod) -> float | None:
-        """Signed percent change against the same baseline as `change()`.
+    def change_percent(self) -> float | None:
+        """Signed percent change vs `prev_close` (all periods).
         None ⇒ no data (FR-7) — callers render a placeholder, never a fake 0."""
-        change = self.change(period)
-        if change is None or not self.history:
+        change = self.change()
+        if change is None or self.prev_close is None or self.prev_close == 0:
             return None
-        base = (
-            self.prev_close
-            if period is ChartPeriod.D1 and self.prev_close is not None
-            else self.history[0]
-        )
-        if base == 0:
-            return None
-        return change / base * 100
+        return change / self.prev_close * 100
 
 
 class MarketProvider(Protocol):
