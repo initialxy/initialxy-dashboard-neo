@@ -5,6 +5,7 @@
 // the mock exactly.
 import { Search, X } from "lucide-react";
 
+import { useDeferredFocus } from "@/hooks/use-deferred-focus";
 import { cn } from "@/lib/utils";
 import type { components } from "@/api/schema";
 
@@ -59,6 +60,9 @@ interface TickerSearchProps {
 }
 
 function TickerSearch({ query, onQueryChange, className }: TickerSearchProps) {
+  // focus lands after the screen-push transition, so the soft keyboard never
+  // fights the slide-in (same rule as the task composer)
+  const inputRef = useDeferredFocus<HTMLInputElement>();
   return (
     <div
       className={cn(
@@ -80,7 +84,7 @@ function TickerSearch({ query, onQueryChange, className }: TickerSearchProps) {
         }}
         placeholder="Ticker or company"
         aria-label="Ticker or company"
-        autoFocus
+        ref={inputRef}
         className="w-full min-w-0 bg-transparent text-lead font-semibold outline-none placeholder:text-muted-foreground"
       />
       {query ? (

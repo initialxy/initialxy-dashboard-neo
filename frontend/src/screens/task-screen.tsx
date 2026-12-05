@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { AppScreen } from "@/components/app-screen";
 import { BackButton } from "@/components/back-button";
 import { CapacityWarning } from "@/components/capacity-warning";
+import { cn } from "@/lib/utils";
 import { SegmentedControl } from "@/components/segmented-control";
 import { SectionHeader } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useDashboard } from "@/hooks/use-dashboard";
 import type { Task } from "@/hooks/use-dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDeferredFocus } from "@/hooks/use-deferred-focus";
 import { todayISO } from "@/lib/date";
 import { MAX_TASKS } from "@/screens/edit-screen";
 
@@ -61,11 +63,35 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
   const editing = index >= 0;
   const existing = tasks[index];
 
+  const titleRef = useDeferredFocus<HTMLTextAreaElement>();
   const [title, setTitle] = React.useState(existing?.title ?? "");
   const [choice, setChoice] = React.useState<DueChoice>(dueToChoice(existing?.due));
   const [picked, setPicked] = React.useState<Date | undefined>(
     existing?.due ? new Date(`${existing.due}T00:00:00`) : undefined,
   );
+
+  // Calendar motion (TODO N3.3): "No date" keeps the card mounted through the
+  // slide-out-to-top animation, then unmounts it (space collapses at that
+  // point — the slide itself glides over the controls above, iOS-sheet style).
+  const calWanted = choice !== "none";
+  const [calMounted, setCalMounted] = React.useState(calWanted);
+  const [calExiting, setCalExiting] = React.useState(false);
+  React.useEffect(() => {
+    if (calWanted) {
+      setCalMounted(true);
+      setCalExiting(false);
+      return;
+    }
+    if (!calMounted) return;
+    setCalExiting(true);
+    const timer = window.setTimeout(() => {
+      setCalMounted(false);
+      setCalExiting(false);
+    }, 260);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [calWanted, calMounted]);
 
   const atCapacity = tasks.length >= MAX_TASKS && !editing;
 
@@ -120,7 +146,7 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
           setTitle(event.target.value);
         }}
         placeholder="What to do..."
-        autoFocus
+        ref={titleRef}
         // text-(length:--text-input) forces the font-size reading: bare
         // text-input collides with --color-input (Tailwind picks the color).
         className="min-h-18 rounded-lg border-transparent bg-card p-4 text-(length:--text-input) font-semibold shadow-card"
@@ -148,24 +174,35 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
       />
 
       {/* Mock: the calendar stays visible for "Today" too — the selection
-          just moves to today's date; clicking any day switches to "pick". */}
-      {choice !== "none" ? (
-        <div className="mt-3 rounded-lg bg-card p-4 pb-3 shadow-card">
-          <Calendar
-            mode="single"
-            selected={choice === "today" ? new Date() : picked}
-            onSelect={(date) => {
-              setPicked(date);
-              setChoice("pick");
-            }}
-            className="w-full bg-transparent p-0 [--cell-size:--spacing(8)]"
-            classNames={{
-              // mock: bold month title left, both chevrons grouped right
-              month_caption: "flex h-(--cell-size) w-full items-center justify-start pr-16 pl-1",
-              caption_label: "text-body font-bold",
-              nav: "absolute inset-x-0 top-0 flex w-full items-center justify-end gap-1",
-            }}
-          />
+          just moves to today's date; clicking any day switches to "pick".
+          `relative` lifts the sliding card above the due-date chips it
+          glides over. */}
+      {calMounted ? (
+        <div
+          className={cn(
+            "relative mt-3",
+            calExiting
+              ? "animate-calendar-out motion-reduce:animate-none"
+              : "animate-calendar-in motion-reduce:animate-none",
+          )}
+        >
+          <div className="rounded-lg bg-card p-4 pb-3 shadow-card">
+            <Calendar
+              mode="single"
+              selected={choice === "today" ? new Date() : picked}
+              onSelect={(date) => {
+                setPicked(date);
+                setChoice("pick");
+              }}
+              className="w-full bg-transparent p-0 [--cell-size:--spacing(8)]"
+              classNames={{
+                // mock: bold month title left, both chevrons grouped right
+                month_caption: "flex h-(--cell-size) w-full items-center justify-start pr-16 pl-1",
+                caption_label: "text-body font-bold",
+                nav: "absolute inset-x-0 top-0 flex w-full items-center justify-end gap-1",
+              }}
+            />
+          </div>
         </div>
       ) : null}
     </AppScreen>

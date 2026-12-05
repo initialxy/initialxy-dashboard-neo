@@ -1,3 +1,5 @@
+import * as React from "react";
+
 import { cn } from "@/lib/utils";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -5,6 +7,11 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
  * Single-select control, two visual variants over one ToggleGroup primitive:
  * `track` (settings segmented control) and `chips` (due-date pills).
  * EDITOR_UI §4.10.
+ *
+ * The track variant paints one shared thumb that slides between options
+ * (TODO N3.4) instead of swapping item backgrounds instantly: the thumb's
+ * box is measured from the selected item's rect, so it stays correct for any
+ * item width, and it transitions with the iOS easing curve.
  */
 interface SegmentedControlProps<T extends string> {
   value: T;
@@ -16,6 +23,11 @@ interface SegmentedControlProps<T extends string> {
   className?: string;
 }
 
+interface ThumbBox {
+  left: number;
+  width: number;
+}
+
 function SegmentedControl<T extends string>({
   value,
   options,
@@ -24,6 +36,31 @@ function SegmentedControl<T extends string>({
   compact = false,
   className,
 }: SegmentedControlProps<T>) {
+  const trackRef = React.useRef<HTMLDivElement>(null);
+  const itemRects = React.useRef<Map<string, DOMRect>>(new Map());
+  const [thumb, setThumb] = React.useState<ThumbBox | null>(null);
+
+  React.useLayoutEffect(() => {
+    if (variant !== "track") return;
+    const measure = () => {
+      const track = trackRef.current;
+      const rect = itemRects.current.get(value);
+      if (!track || !rect) return;
+      const box = track.getBoundingClientRect();
+      setThumb({ left: rect.left - box.left, width: rect.width });
+    };
+    measure();
+    const track = trackRef.current;
+    if (!track) return;
+    // item widths are class-fixed today, but font loading / reflow can still
+    // move them — keep the thumb glued to the selected item
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    return () => {
+      observer.disconnect();
+    };
+  }, [value, variant]);
+
   if (variant === "chips") {
     // spacing={2} keeps the primitive's data-[spacing=0] square/joined
     // overrides off and gives the mock's 8 px pill gaps.
@@ -52,28 +89,46 @@ function SegmentedControl<T extends string>({
   return (
     // spacing={2} defeats shadcn's data-[spacing=0] rounded-none overrides —
     // the mock's inner selector is a 6 px rounded chip in a 2 px-padded track.
-    <ToggleGroup
-      type="single"
-      spacing={2}
-      value={value}
-      onValueChange={(next) => {
-        if (next) onChange(next as T);
-      }}
-      className={cn("rounded-lg bg-muted p-0.5", className)}
-    >
-      {options.map((opt) => (
-        <ToggleGroupItem
-          key={opt.value}
-          value={opt.value}
+    <div ref={trackRef} className="inline-block">
+      <ToggleGroup
+        type="single"
+        spacing={2}
+        value={value}
+        onValueChange={(next) => {
+          if (next) onChange(next as T);
+        }}
+        className={cn("relative rounded-lg bg-muted p-0.5", className)}
+      >
+        {/* sliding thumb — items are `relative` so their labels paint above */}
+        <div
+          aria-hidden
           className={cn(
-            "rounded-md text-caption font-bold text-secondary-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-card",
-            compact ? "w-13 py-2" : "w-20 py-2",
+            "absolute top-0.5 bottom-0.5 rounded-md bg-card shadow-card transition-[left,width] duration-250 ease-ios motion-reduce:transition-none",
+            thumb ? "opacity-100" : "opacity-0",
           )}
-        >
-          {opt.label}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+          style={thumb ? { left: thumb.left, width: thumb.width } : undefined}
+        />
+        {options.map((opt) => (
+          <ToggleGroupItem
+            key={opt.value}
+            value={opt.value}
+            ref={(el) => {
+              if (el) {
+                itemRects.current.set(opt.value, el.getBoundingClientRect());
+              } else {
+                itemRects.current.delete(opt.value);
+              }
+            }}
+            className={cn(
+              "relative rounded-md text-caption font-bold text-secondary-foreground data-[state=on]:text-foreground",
+              compact ? "w-13 py-2" : "w-20 py-2",
+            )}
+          >
+            {opt.label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
   );
 }
 

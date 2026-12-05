@@ -174,5 +174,22 @@ order is the stored `ord` (FR-12), sent as list-replace `PUT`s.
   scale-down on `:active`, mock's `.btn:active{scale:.97}` pattern. Applies to buttons,
   inputs, textareas, toggle chips and clickable rows; `prefers-reduced-motion` drops the
   transform transition. No ad-hoc `active:scale-*` per component.
+- **Motion language (iOS)**: all screen/list motion uses the iOS ease `--ease-ios`
+  (`cubic-bezier(0.32,0.72,0,1)`); overshoot bounce uses `cubic-bezier(0.34,1.56,0.64,1)`.
+  The named animations (`--animate-screen-in/out`, `screen-under/back`, `pop-in`,
+  `shrink-out`, `calendar-in/out` in `globals.css`) are the only motion vocabulary — no
+  bespoke keyframes per component, and every one carries a `motion-reduce:animate-none`
+  companion. Screen push/pop lives in `components/screen-stack.tsx` (stack pruned to one
+  layer deep; the top screen plays its exit before unmount). The push is a paired motion:
+  the incoming screen slides in from the right while the screen beneath eases a
+  quarter-width left (`animate-screen-under`); on pop that base screen slides back from its
+  offset to rest (`animate-screen-back`) — the iOS parallax. List adds pop in with a delayed bounce so the
+  bounce is visible **after** the add-screen's exit reveal; removes play shrink-out first
+  and fire the optimistic save only after it. The settings segmented control's thumb is
+  measure-based and slides (`transition-[left,width]`) between options.
+- **Pushed screens enter as a pure slide**: no screen-level or content animation may
+  play during the stack transition. Inputs on pushed screens focus via
+  `useDeferredFocus` (after the 400 ms slide), never `autoFocus` — a keyboard rising
+  mid-slide made add screens feel different from input-less ones.
 - Visual parity: each screen screenshot-reviewed against its mock during build (the mock is
   the spec, but re-expressed — the AGENTS.md rule, applied to the editor).

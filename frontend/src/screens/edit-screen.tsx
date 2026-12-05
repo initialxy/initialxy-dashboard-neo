@@ -21,6 +21,7 @@ import { Settings } from "lucide-react";
 
 import { AppScreen } from "@/components/app-screen";
 import { IconButton } from "@/components/icon-button";
+import { cn } from "@/lib/utils";
 import { SectionHeader } from "@/components/section-header";
 import { StockCard } from "@/components/stock-card";
 import { TaskRow } from "@/components/task-row";
@@ -33,6 +34,31 @@ import { todayISO } from "@/lib/date";
 /** FR-3: hard board capacities — the board can't scroll. */
 export const MAX_STOCKS = 4;
 export const MAX_TASKS = 6;
+
+/** list-motion timing (TODO N3.2): the shrink-out must finish before the
+ *  optimistic save removes the row, and pop-in must outlive its 320 ms
+ *  animation before the class is cleared. */
+const REMOVE_MS = 200;
+/** pop-in delay (260 ms) + duration (320 ms) + slack, before clearing. */
+const ENTER_MS = 700;
+
+/** Motion shell around one list row: a 1fr→0fr grid transition collapses the
+ *  row's height on exit (the inner overflow clips it), so the list closes the
+ *  gap smoothly instead of snapping. At rest the shell is layout-neutral. */
+function ListRowShell({ exiting, children }: { exiting: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none",
+        exiting ? "grid-rows-[0fr]" : "grid-rows-[1fr]",
+      )}
+    >
+      <div className={cn("min-h-0", exiting && "overflow-hidden")}>
+        <div className={cn(exiting && "pointer-events-none")}>{children}</div>
+      </div>
+    </div>
+  );
+}
 
 interface SortableRowProps {
   id: string;
@@ -65,6 +91,101 @@ function EditScreen() {
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
   );
 
+  // --- list motion (TODO N3.2) -------------------------------------------------
+  // pop-in: keys that appear while the list GROWS (a delete/reorder changes
+  // keys without growing, which must not animate).
+  const stocks = doc?.stocks ?? [];
+  const tasks = doc?.tasks ?? [];
+  const stockKeys = stocks.map((s) => s.symbol);
+  // task identity is positional (the contract has no ids): index + title
+  const taskKeys = tasks.map((t, i) => `${String(i)}:${t.title}`);
+  const seenRef = React.useRef<{
+    stocks: Set<string> | null;
+    tasks: Set<string> | null;
+    stockLen: number;
+    taskLen: number;
+  }>({ stocks: null, tasks: null, stockLen: 0, taskLen: 0 });
+  const [enteringKeys, setEnteringKeys] = React.useState<ReadonlySet<string>>(() => new Set());
+  const [exitingKeys, setExitingKeys] = React.useState<ReadonlySet<string>>(() => new Set());
+  const stockSig = stockKeys.join("\u0001");
+  const taskSig = taskKeys.join("\u0001");
+
+  React.useEffect(() => {
+    if (!doc) return; // first materialisation of the list is not an "add"
+    const seen = seenRef.current;
+    const entering = new Set<string>();
+    if (seen.stocks === null) {
+      seen.stocks = new Set(stockKeys);
+    } else if (stockKeys.length > seen.stockLen) {
+      for (const k of stockKeys) {
+        if (!seen.stocks.has(k)) entering.add(`stock:${k}`);
+      }
+    }
+    seen.stocks = new Set(stockKeys);
+    seen.stockLen = stockKeys.length;
+    if (seen.tasks === null) {
+      seen.tasks = new Set(taskKeys);
+    } else if (taskKeys.length > seen.taskLen) {
+      for (const k of taskKeys) {
+        if (!seen.tasks.has(k)) entering.add(`task:${k}`);
+      }
+    }
+    seen.tasks = new Set(taskKeys);
+    seen.taskLen = taskKeys.length;
+    // Only touch enteringKeys when there is something NEW: the optimistic
+    // setDoc fires this effect, then the PUT's server echo fires it again —
+    // a blanket `setEnteringKeys(empty)` on that second run would wipe the
+    // pop-in mid-flight. One-shot timer, no cleanup (a late setState on an
+    // unmounted list is a no-op).
+    if (entering.size === 0) return;
+    setEnteringKeys(entering);
+    window.setTimeout(() => {
+      setEnteringKeys((prev) => {
+        const next = new Set(prev);
+        for (const k of entering) next.delete(k);
+        return next;
+      });
+    }, ENTER_MS);
+    // stockSig/taskSig are the join-signatures of the key arrays above —
+    // stable primitive deps so the effect only fires when identities change.
+  }, [doc, stockSig, taskSig]);
+
+  // shrink-out plays on the row first; the optimistic save fires after, so
+  // the removal lands on an already-collapsed row (no visual jump).
+  const docRef = React.useRef(doc);
+  React.useEffect(() => {
+    docRef.current = doc;
+  }, [doc]);
+  const removeWithExit = React.useCallback((exitKey: string, commit: () => void) => {
+    setExitingKeys((prev) => (prev.has(exitKey) ? prev : new Set(prev).add(exitKey)));
+    window.setTimeout(() => {
+      commit();
+      setExitingKeys((prev) => {
+        const next = new Set(prev);
+        next.delete(exitKey);
+        return next;
+      });
+    }, REMOVE_MS);
+  }, []);
+  const deleteStock = React.useCallback(
+    (symbol: string) => {
+      removeWithExit(`stock:${symbol}`, () => {
+        const cur = docRef.current?.stocks ?? [];
+        saveStocks(cur.filter((s) => s.symbol !== symbol));
+      });
+    },
+    [removeWithExit, saveStocks],
+  );
+  const deleteTask = React.useCallback(
+    (exitKey: string, index: number) => {
+      removeWithExit(exitKey, () => {
+        const cur = docRef.current?.tasks ?? [];
+        saveTasks(cur.filter((_, i) => i !== index));
+      });
+    },
+    [removeWithExit, saveTasks],
+  );
+
   if (status === "loading") {
     return (
       <AppScreen title="Dashboard">
@@ -91,9 +212,8 @@ function EditScreen() {
     );
   }
 
-  // the generated contract marks defaulted list fields optional — normalise once
-  const stocks = doc.stocks ?? [];
-  const tasks = doc.tasks ?? [];
+  // the generated contract marks defaulted list fields optional — normalised
+  // above (before the early returns, for the motion hooks)
   const today = todayISO();
 
   const onStockDragEnd = (event: DragEndEvent) => {
@@ -162,26 +282,41 @@ function EditScreen() {
       />
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onStockDragEnd}>
         <SortableContext items={stocks.map((s) => s.symbol)} strategy={verticalListSortingStrategy}>
-          {stocks.map((stock, index) => (
-            <SortableRow key={stock.symbol} id={stock.symbol}>
-              {(grip) => (
-                <StockCard
-                  symbol={stock.symbol}
-                  price={quotes[stock.symbol]?.price ?? undefined}
-                  history={quotes[stock.symbol]?.history ?? undefined}
-                  changePercent={quotes[stock.symbol]?.changePercent ?? undefined}
-                  muted={index >= MAX_STOCKS}
-                  grip={grip}
-                  onDelete={() => {
-                    saveStocks(stocks.filter((s) => s.symbol !== stock.symbol));
-                  }}
-                  onOpen={() => {
-                    void navigate(`/stock/${encodeURIComponent(stock.symbol)}`);
-                  }}
-                />
-              )}
-            </SortableRow>
-          ))}
+          {stocks.map((stock, index) => {
+            const exitKey = `stock:${stock.symbol}`;
+            const exiting = exitingKeys.has(exitKey);
+            return (
+              <ListRowShell key={stock.symbol} exiting={exiting}>
+                <div
+                  className={cn(
+                    exiting && "animate-shrink-out motion-reduce:animate-none",
+                    !exiting &&
+                      enteringKeys.has(exitKey) &&
+                      "animate-pop-in motion-reduce:animate-none",
+                  )}
+                >
+                  <SortableRow id={stock.symbol}>
+                    {(grip) => (
+                      <StockCard
+                        symbol={stock.symbol}
+                        price={quotes[stock.symbol]?.price ?? undefined}
+                        history={quotes[stock.symbol]?.history ?? undefined}
+                        changePercent={quotes[stock.symbol]?.changePercent ?? undefined}
+                        muted={index >= MAX_STOCKS}
+                        grip={grip}
+                        onDelete={() => {
+                          deleteStock(stock.symbol);
+                        }}
+                        onOpen={() => {
+                          void navigate(`/stock/${encodeURIComponent(stock.symbol)}`);
+                        }}
+                      />
+                    )}
+                  </SortableRow>
+                </div>
+              </ListRowShell>
+            );
+          })}
         </SortableContext>
       </DndContext>
 
@@ -198,25 +333,41 @@ function EditScreen() {
           items={tasks.map((_, i) => `task-${String(i)}`)}
           strategy={verticalListSortingStrategy}
         >
-          {tasks.map((task, index) => (
-            <SortableRow key={`task-${String(index)}-${task.title}`} id={`task-${String(index)}`}>
-              {(grip) => (
-                <TaskRow
-                  title={task.title}
-                  due={task.due ?? null}
-                  todayISO={today}
-                  muted={index >= MAX_TASKS}
-                  grip={grip}
-                  onDelete={() => {
-                    saveTasks(tasks.filter((_, i) => i !== index));
-                  }}
-                  onOpen={() => {
-                    void navigate(`/task/${String(index)}`);
-                  }}
-                />
-              )}
-            </SortableRow>
-          ))}
+          {tasks.map((task, index) => {
+            const rowId = `task-${String(index)}`;
+            const exitKey = `task:${String(index)}:${task.title}`;
+            const exiting = exitingKeys.has(exitKey);
+            return (
+              <ListRowShell key={`${rowId}-${task.title}`} exiting={exiting}>
+                <div
+                  className={cn(
+                    exiting && "animate-shrink-out motion-reduce:animate-none",
+                    !exiting &&
+                      enteringKeys.has(exitKey) &&
+                      "animate-pop-in motion-reduce:animate-none",
+                  )}
+                >
+                  <SortableRow id={rowId}>
+                    {(grip) => (
+                      <TaskRow
+                        title={task.title}
+                        due={task.due ?? null}
+                        todayISO={today}
+                        muted={index >= MAX_TASKS}
+                        grip={grip}
+                        onDelete={() => {
+                          deleteTask(exitKey, index);
+                        }}
+                        onOpen={() => {
+                          void navigate(`/task/${String(index)}`);
+                        }}
+                      />
+                    )}
+                  </SortableRow>
+                </div>
+              </ListRowShell>
+            );
+          })}
         </SortableContext>
       </DndContext>
     </AppScreen>

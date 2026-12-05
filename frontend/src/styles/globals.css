@@ -146,6 +146,73 @@
   /* self-hosted fonts (same woff2 discipline as the board) */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* motion language (TODO N3) — the iOS easing curve as a reusable token,
+     plus the named animations. Every animated element pairs with
+     `motion-reduce:animate-none` / `motion-reduce:transition-none`. */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-screen-in: screen-push-in 400ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-screen-out: screen-push-out 400ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  /* the screen BENEATH the incoming one eases a quarter-width left (iOS push
+     parallax); on pop it slides back from that offset to rest */
+  --animate-screen-under: screen-under 400ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-screen-back: screen-back 400ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  /* 260 ms delay: an add always arrives with the add-screen popping away
+     (~400 ms reveal) — without the delay the bounce would play hidden
+     underneath it */
+  --animate-pop-in: pop-in 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 260ms both;
+  --animate-shrink-out: shrink-out 200ms cubic-bezier(0.32, 0, 0.6, 1) both;
+  --animate-calendar-in: calendar-in 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-calendar-out: calendar-out 250ms cubic-bezier(0.32, 0, 0.6, 1) both;
+}
+
+/* keyframes behind the --animate-* tokens above.
+   `both` fill keeps end states pinned (screen-out until unmount,
+   shrink-out until the row collapses away). */
+@keyframes screen-push-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes screen-push-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes screen-under {
+  to {
+    transform: translateX(-25%);
+  }
+}
+@keyframes screen-back {
+  from {
+    transform: translateX(-25%);
+  }
+}
+/* scale-up with overshoot (the 1.56 bezier) — "bounce" on add */
+@keyframes pop-in {
+  from {
+    scale: 0.8;
+    opacity: 0;
+  }
+}
+@keyframes shrink-out {
+  to {
+    scale: 0.85;
+    opacity: 0;
+  }
+}
+@keyframes calendar-in {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+@keyframes calendar-out {
+  to {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
 }
 
 /* Self-hosted fonts — no Google Fonts on a LAN appliance. */
