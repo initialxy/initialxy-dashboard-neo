@@ -95,10 +95,10 @@ source = ["server"]
 omit = ["server/tests/*"]
 
 [tool.coverage.report]
-# Q5.1: a ratchet, not a default — the measured baseline was 83 %; this
-# floor leaves a little headroom so small uncovered additions don't break
-# the build, and is raised whenever coverage improves (5.2 gap tests).
-# CI runs pytest --cov; dropping below this fails the build.
-fail_under = 80
+# Q5.1: a ratchet, not a default — measured baseline 83 %, raised to 90
+# after the 5.2 gap tests (main.py 0→covered, app.py gaps, store migration).
+# CI runs pytest --cov; dropping below this fails the build, and the number
+# only ever goes up.
+fail_under = 90
 show_missing = true
 skip_covered = false

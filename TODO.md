@@ -174,7 +174,11 @@ re-derives `REPO`.
   `pyproject.toml`), record the current baseline, and set a floor that only ratchets up.
   Add `--cov-fail-under` to the CI test step. Acceptance: CI fails below the floor; the
   floor is a number a human chose, not a default.
-- [ ] **5.2 Fill the server test gaps** (each currently unexercised):
+- [x] **5.2 Fill the server test gaps** *(all six named tests: SPA fallback +
+  500 shape + partial quotes in `test_app.py`, pipeline isolation + main plumbing
+  in `test_main.py`, migration v0/legacy in `test_store.py` — the last needed
+  `CREATE TABLE IF NOT EXISTS` so a stamp-less legacy DB reopens cleanly.
+  Coverage 83 % → 90 %; floor ratcheted to 90.)* (each currently unexercised):
   - `_SPAStaticFiles` deep-link fallback (`/task/new` serves `index.html` when `dist`
     exists — build a tiny fake dist in a tmp dir);
   - the generic 500 exception handler (route raises → `{"error": …}` shape);

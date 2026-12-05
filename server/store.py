@@ -24,10 +24,13 @@ __all__ = ["Store"]
 
 _SCHEMA_VERSION = 1
 
+# IF NOT EXISTS keeps the migration idempotent: a DB that predates
+# `PRAGMA user_version` tracking (tables present, version 0) reopens cleanly
+# instead of crashing on "table already exists" (Q5.2).
 _CREATE = """
-CREATE TABLE stocks   (ord INTEGER PRIMARY KEY, symbol TEXT NOT NULL);
-CREATE TABLE tasks    (ord INTEGER PRIMARY KEY, title TEXT NOT NULL, due TEXT);
-CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS stocks   (ord INTEGER PRIMARY KEY, symbol TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS tasks    (ord INTEGER PRIMARY KEY, title TEXT NOT NULL, due TEXT);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
 

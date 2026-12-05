@@ -166,3 +166,41 @@ def test_persistence_across_reopen(tmp_path: Path) -> None:
     s2.close()
     assert [s.symbol for s in doc.stocks] == ["AAPL"]
     assert doc.settings.chart_period is ChartPeriod.D5
+
+
+def test_migration_creates_and_stamps_fresh_db(tmp_path: Path) -> None:
+    # Q5.2: the v0 branch — a brand-new DB (user_version 0, no tables) gets
+    # the schema and the version stamp in one migration transaction.
+    path = tmp_path / "fresh.db"
+    store = Store(path)
+    store.put_stocks([Stock(symbol="SPY")])
+    assert [s.symbol for s in store.get_doc().stocks] == ["SPY"]
+    store.close()
+
+    with sqlite3.connect(path) as con:
+        version = con.execute("PRAGMA user_version").fetchone()[0]
+    assert version == 1
+
+
+def test_migration_reopens_legacy_db_without_stamp(tmp_path: Path) -> None:
+    # Q5.2: a DB that predates user_version tracking — tables present, stamp
+    # 0. The migration must be idempotent (CREATE TABLE IF NOT EXISTS) and
+    # land the DB on the current schema without losing rows.
+    path = tmp_path / "legacy.db"
+    with sqlite3.connect(path) as con:
+        con.executescript(
+            """
+            CREATE TABLE stocks   (ord INTEGER PRIMARY KEY, symbol TEXT NOT NULL);
+            CREATE TABLE tasks    (ord INTEGER PRIMARY KEY, title TEXT NOT NULL, due TEXT);
+            CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+            """
+        )
+        con.execute("INSERT INTO stocks (ord, symbol) VALUES (0, 'MSFT')")
+        con.execute("INSERT INTO settings (key, value) VALUES ('clockFormat', '12h')")
+        assert con.execute("PRAGMA user_version").fetchone()[0] == 0
+
+    store = Store(path)
+    doc = store.get_doc()
+    store.close()
+    assert [s.symbol for s in doc.stocks] == ["MSFT"]
+    assert doc.settings.clock_format is ClockFormat.H12
