@@ -175,33 +175,37 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
 
       {/* Mock: the calendar stays visible for "Today" too — the selection
           just moves to today's date; clicking any day switches to "pick".
-          `relative` lifts the sliding card above the due-date chips it
-          glides over. */}
+          The clip wrapper (overflow-hidden) makes the card slide in from
+          BEHIND its top edge instead of gliding over the controls above
+          (owner feedback — the overlap read as weird). The card's 6 %-alpha
+          shadow loses a few px at the clip boundary; invisible in practice. */}
       {calMounted ? (
-        <div
-          className={cn(
-            "relative mt-3",
-            calExiting
-              ? "animate-calendar-out motion-reduce:animate-none"
-              : "animate-calendar-in motion-reduce:animate-none",
-          )}
-        >
-          <div className="rounded-lg bg-card p-4 pb-3 shadow-card">
-            <Calendar
-              mode="single"
-              selected={choice === "today" ? new Date() : picked}
-              onSelect={(date) => {
-                setPicked(date);
-                setChoice("pick");
-              }}
-              className="w-full bg-transparent p-0 [--cell-size:--spacing(8)]"
-              classNames={{
-                // mock: bold month title left, both chevrons grouped right
-                month_caption: "flex h-(--cell-size) w-full items-center justify-start pr-16 pl-1",
-                caption_label: "text-body font-bold",
-                nav: "absolute inset-x-0 top-0 flex w-full items-center justify-end gap-1",
-              }}
-            />
+        <div className="mt-3 overflow-hidden">
+          <div
+            className={cn(
+              calExiting
+                ? "animate-calendar-out motion-reduce:animate-none"
+                : "animate-calendar-in motion-reduce:animate-none",
+            )}
+          >
+            <div className="rounded-lg bg-card p-4 pb-3 shadow-card">
+              <Calendar
+                mode="single"
+                selected={choice === "today" ? new Date() : picked}
+                onSelect={(date) => {
+                  setPicked(date);
+                  setChoice("pick");
+                }}
+                className="w-full bg-transparent p-0 [--cell-size:--spacing(8)]"
+                classNames={{
+                  // mock: bold month title left, both chevrons grouped right
+                  month_caption:
+                    "flex h-(--cell-size) w-full items-center justify-start pr-16 pl-1",
+                  caption_label: "text-body font-bold",
+                  nav: "absolute inset-x-0 top-0 flex w-full items-center justify-end gap-1",
+                }}
+              />
+            </div>
           </div>
         </div>
       ) : null}

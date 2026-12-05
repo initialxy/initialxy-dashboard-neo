@@ -185,7 +185,9 @@ order is the stored `ord` (FR-12), sent as list-replace `PUT`s.
   quarter-width left (`animate-screen-under`); on pop that base screen slides back from its
   offset to rest (`animate-screen-back`) — the iOS parallax. List adds pop in with a delayed bounce so the
   bounce is visible **after** the add-screen's exit reveal; removes play shrink-out first
-  and fire the optimistic save only after it. The settings segmented control's thumb is
+  and fire the optimistic save only after it. Sliding surfaces (the calendar card) slide
+  inside an `overflow-hidden` wrapper — clipped by their own top edge, never gliding over
+  the controls above. The settings segmented control's thumb is
   measure-based and slides (`transition-[left,width]`) between options.
 - **Pushed screens enter as a pure slide**: no screen-level or content animation may
   play during the stack transition. Inputs on pushed screens focus via
