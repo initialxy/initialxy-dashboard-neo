@@ -124,13 +124,13 @@
     padding:0 var(--edge-task);
   }
   /* empty slots: ONE continuous texture field — the owner's 50 px tile
-     (ui_design/texture.svg): 2 px squares at the corners and a 2×2 cluster
-     of 4 px squares at the center (tiled, the corner squares form the grid
+     (ui_design/texture.svg): 2 px squares at the corners and a diamond of
+     4 px squares at the center (tiled, the corner squares form the grid
      intersections). A single element — per-cell backgrounds would reset the
      tile phase at every row seam. */
   .empties{
     border-top:var(--rule) solid var(--ink);
-    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="19" y="19" width="4" height="4"/><rect x="27" y="19" width="4" height="4"/><rect x="19" y="27" width="4" height="4"/><rect x="27" y="27" width="4" height="4"/><rect x="0" y="0" width="2" height="2"/><rect x="48" y="0" width="2" height="2"/><rect x="0" y="48" width="2" height="2"/><rect x="48" y="48" width="2" height="2"/></svg>');
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="23" y="19" width="4" height="4"/><rect x="27" y="23" width="4" height="4"/><rect x="23" y="27" width="4" height="4"/><rect x="19" y="23" width="4" height="4"/><rect x="0" y="0" width="2" height="2"/><rect x="48" y="0" width="2" height="2"/><rect x="0" y="48" width="2" height="2"/><rect x="48" y="48" width="2" height="2"/></svg>');
     background-repeat:repeat;
   }
   .task .txt{ font-size:var(--t-ticker); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */

@@ -114,7 +114,7 @@ its token spec are normative for appearance.
   intentional empty-slot texture tile used to fill unused task slots).
 - **FR-3. Capacity.** Hard limits: **4 stocks / 6 tasks** — the board cannot scroll.
   Unused task slots render the owner-supplied texture tile (50 px: 2 px corner
-  squares + a centered 2×2 cluster of 4 px squares). Items beyond either limit are never shown on
+  squares + a centered diamond of 4 px squares). Items beyond either limit are never shown on
   the board: it renders at most the first 4 stocks / first 6 tasks in user order. Users may
   store more of either; the editor surfaces and warns about the overflow (FR-9, FR-10).
 - **FR-4. Tasks have no done state.** A finished task is removed; nothing is checked off,
