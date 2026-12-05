@@ -141,3 +141,26 @@ def test_board_html_end_to_end() -> None:
     renderer = WeasyPrintRenderer(base_url=TEMPLATE_DIR)
     bitmap = renderer.render(html, config.panel.width, config.panel.height)
     assert bitmap.size == (800, 480)
+
+
+def test_long_task_title_is_not_clamped() -> None:
+    # Owner decision after the drive-through: the old 46-char server clamp cut
+    # titles long before the row layout ran out of room. Long titles now wrap
+    # inside the row and are clipped by overflow:hidden — no ellipsis, no
+    # -webkit-line-clamp (invalid CSS in WeasyPrint anyway).
+    config = load_config(REPO / "config.json")
+    title = "Clean up room. Dude it's a whole month that keeps piling up"
+    doc = DashboardDoc(
+        stocks=[],
+        tasks=[Task(title=title, due=None)],
+        settings=Settings(),
+    )
+    html = board_html(
+        doc, {}, datetime(2025, 3, 24, 15, 52, tzinfo=ZoneInfo("America/Los_Angeles")), config
+    )
+    assert "Clean up room. Dude it&#39;s a whole month that keeps piling up" in html
+    assert "…" not in html
+    template = (REPO / "server" / "render" / "template" / "board.html.j2").read_text()
+    txt_rule = template.split(".task .txt{", 1)[1].split("}", 1)[0]
+    assert "overflow:hidden" in txt_rule
+    assert "line-clamp" not in txt_rule

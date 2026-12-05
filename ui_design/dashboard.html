@@ -132,7 +132,7 @@
     background-repeat:repeat;
   }
   .task .txt{ font-size:var(--t-ticker); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
-    overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+    overflow:hidden; } /* long titles wrap and clip here — no ellipsis, no line-clamp */
   .task .due{
     font-family:var(--font-mono); font-size:var(--t-label); font-weight:var(--w-mono-lbl); letter-spacing:.08em;
     border:var(--rule) solid var(--ink); padding:3px var(--gap-in); white-space:nowrap;

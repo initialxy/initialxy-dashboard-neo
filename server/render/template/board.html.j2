@@ -5,7 +5,8 @@
   - charts arrive as presentation-attribute SVG from charts.py;
   - the empty-slot dot-grid texture is an SVG data-URI background (spike-
     validated pixel-exact in WeasyPrint);
-  - no -webkit-line-clamp (invalid CSS — titles are server-clamped).
+  - no -webkit-line-clamp (invalid CSS); long task titles wrap and the row
+    clips them via overflow:hidden on .task .txt (no ellipsis, owner decision).
   All composition dimensions come from the metrics dict (FR-23 re-composition).
 -->
 <html lang="en">

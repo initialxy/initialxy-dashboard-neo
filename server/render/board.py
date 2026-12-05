@@ -27,7 +27,6 @@ TEMPLATE_DIR = Path(__file__).parent / "template"
 
 MAX_STOCKS = 4  # board capacity (FR-3)
 MAX_TASKS = 6
-TASK_TITLE_CHARS = 46  # server-side clamp ≈ 2 lines (no -webkit-line-clamp)
 
 _env = Environment(
     loader=FileSystemLoader(TEMPLATE_DIR),
@@ -102,13 +101,6 @@ def _change_str(snap: StockSnapshot | None) -> str:
     return f"{glyph} {abs(pct):.2f}%"
 
 
-def _clamp_title(title: str) -> str:
-    if len(title) <= TASK_TITLE_CHARS:
-        return title
-    cut = title[:TASK_TITLE_CHARS].rsplit(" ", 1)[0]
-    return cut.rstrip(",.;:") + "…"
-
-
 def _due_str(due: str | None, today: date) -> tuple[str, str]:
     """(chip text, row state) — overdue inverts the row, today the chip (FR-1)."""
     if due is None:
@@ -167,7 +159,11 @@ def board_html(
     tasks = []
     for task in doc.tasks[:MAX_TASKS]:
         due, due_state = _due_str(task.due, local_now.date())
-        tasks.append({"title": _clamp_title(task.title), "due": due, "state": due_state})
+        # no server-side clamp: long titles wrap inside the row and the row
+        # clips them (overflow:hidden on .task .txt) — owner decision after the
+        # drive-through: the char clamp cut titles far before the layout ran
+        # out of room.
+        tasks.append({"title": task.title, "due": due, "state": due_state})
     empty_slots = max(0, MAX_TASKS - len(tasks))
 
     template = _env.get_template("board.html.j2")
