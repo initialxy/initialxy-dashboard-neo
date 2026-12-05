@@ -15,6 +15,7 @@ from server.market.provider import StockSnapshot
 from server.models import ChartPeriod, ClockFormat, DashboardDoc, Settings, Stock, Task
 from server.render.bits import to_bitmap, to_bitmap_image
 from server.render.board import MAX_STOCKS, MAX_TASKS, TEMPLATE_DIR, board_html
+from server.render.charts import SPARK_W
 from server.render.renderer import RenderError, RenderTimeoutError, WeasyPrintRenderer
 
 REPO = Path(__file__).resolve().parents[2]
@@ -62,17 +63,12 @@ def test_board_chart_partial_draw_while_market_open() -> None:
         tasks=[],
         settings=Settings(chart_period=ChartPeriod.D1),
     )
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
-
     ny = ZoneInfo("America/New_York")
     # 12:45 NY ⇒ 3:15 of 6:30 elapsed ⇒ 50% session progress
     snap = StockSnapshot(
         symbol="AAPL", price=105.0, prev_close=100.0, history=(100.0, 102.0, 105.0)
     )
     html = board_html(doc, {"AAPL": snap}, datetime(2025, 3, 24, 12, 45, tzinfo=ny), config)
-    from server.render.charts import SPARK_W
-
     xs = [
         float(pair.split(",")[0])
         for pair in re.search(r'points="([^"]+)"', html).group(1).split()  # type: ignore[union-attr]
@@ -137,9 +133,6 @@ def test_board_html_end_to_end() -> None:
         tasks=[Task(title="t", due=None)],
         settings=Settings(),
     )
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
-
     html = board_html(
         doc, {}, datetime(2025, 3, 24, 15, 52, tzinfo=ZoneInfo("America/Los_Angeles")), config
     )

@@ -187,7 +187,10 @@ re-derives `REPO`.
   - `Store` migration path (`user_version` upgrade branch — write a v0 DB, reopen);
   - `/api/quotes` with a partially-missing snapshot set (one symbol NO DATA, one with data).
   Acceptance: each gap has a named test; all green under the new coverage floor.
-- [ ] **5.3 Test-fixture fidelity.** `test_app.py::FakeRenderer` returns mode `"1"` images —
+- [x] **5.3 Test-fixture fidelity.** *(The `test_app.py::FakeRenderer` is gone — the
+  current `_FakeRenderer` (test_main.py) already returns `"L"`; the parity-script
+  `"1"` conversions are deliberate printer-side binarization. Mid-test imports in
+  `test_render.py` hoisted.)* `test_app.py::FakeRenderer` returns mode `"1"` images —
   the pipeline contract is greyscale `"L"` (FR-20, asserted in `test_render.py`). Make the
   fake return `"L"`. Also hoist the mid-test imports in `test_render.py`
   (`datetime`/`ZoneInfo`/`SPARK_W` inside test bodies) to module top.
