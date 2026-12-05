@@ -87,7 +87,10 @@ function DashboardProvider({ children }: { children: React.ReactNode }) {
       saveStocks,
       saveTasks,
       saveSettings: (settings) => {
+        // optimistic like the list saves: the segmented control must reflect
+        // the tap instantly — a failed PUT rolls back to the last server state
         const before = doc;
+        setDoc((prev) => (prev ? { ...prev, settings } : prev));
         void api.PUT("/api/settings", { body: settings }).then(({ data }) => {
           if (data) {
             setDoc(data);
