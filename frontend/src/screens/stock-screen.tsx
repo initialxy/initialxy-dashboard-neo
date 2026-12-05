@@ -3,23 +3,23 @@
 // the mock's vertical flow; results are separate list rows, not a dropdown.
 // EDITOR_UI §5.
 import * as React from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { AppScreen } from "@/components/app-screen";
 import { BackButton } from "@/components/back-button";
 import { CapacityWarning } from "@/components/capacity-warning";
+import { EditorScreen } from "@/components/editor-screen";
 import { SectionHeader } from "@/components/section-header";
 import { SearchResultRow, TickerSearch } from "@/components/ticker-search";
 import type { SearchHit } from "@/components/ticker-search";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { appendItem, replaceWhere } from "@/lib/list-ops";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useTickerSearch } from "@/hooks/use-ticker-search";
 import { MAX_STOCKS } from "@/screens/edit-screen";
 
 function StockScreen() {
-  const navigate = useNavigate();
   const params = useParams<{ symbol?: string }>();
   const editing = params.symbol !== undefined;
   const { doc, saveStocks } = useDashboard();
@@ -55,55 +55,36 @@ function StockScreen() {
     if (!selected) return;
     if (editing) {
       // replace the symbol in place — position (ord) is preserved (FR-12)
-      saveStocks(stocks.map((s) => (s.symbol === params.symbol ? { symbol: selected.symbol } : s)));
+      saveStocks(
+        replaceWhere(stocks, (s) => s.symbol === params.symbol, { symbol: selected.symbol }),
+      );
     } else {
-      saveStocks([...stocks, { symbol: selected.symbol }]);
+      saveStocks(appendItem(stocks, { symbol: selected.symbol }));
     }
-    void navigate("/");
   };
 
   return (
-    <AppScreen
+    <EditorScreen
       title={editing ? "Edit Stock" : "Add Stock"}
-      leading={<BackButton />}
-      trailing={
-        <button
-          type="button"
-          className="press text-title font-semibold text-primary"
-          onClick={() => {
-            void navigate("/");
+      saveLabel={editing ? "Save Stock" : "Add Stock"}
+      canSave={selected !== null}
+      onSave={save}
+      composer={
+        <TickerSearch
+          query={query}
+          onQueryChange={(next) => {
+            setQuery(next);
+            // typing past the chosen ticker invalidates the selection
+            if (selected && next !== selected.symbol) setSelected(null);
           }}
-        >
-          Cancel
-        </button>
+        />
       }
-      footer={
-        <Button
-          variant="default"
-          size="xl"
-          className="w-full shadow-accent"
-          disabled={!selected}
-          onClick={save}
-        >
-          {editing ? "Save Stock" : "Add Stock"}
-        </Button>
+      capacity={
+        atCapacity ? (
+          <CapacityWarning kind="stocks" count={stocks.length} max={MAX_STOCKS} />
+        ) : undefined
       }
     >
-      <TickerSearch
-        query={query}
-        onQueryChange={(next) => {
-          setQuery(next);
-          // typing past the chosen ticker invalidates the selection
-          if (selected && next !== selected.symbol) setSelected(null);
-        }}
-      />
-
-      {atCapacity ? (
-        <div className="mt-3">
-          <CapacityWarning kind="stocks" count={stocks.length} max={MAX_STOCKS} />
-        </div>
-      ) : null}
-
       {query ? (
         <>
           <SectionHeader label="Results" />
@@ -143,7 +124,7 @@ function StockScreen() {
           </div>
         </>
       ) : null}
-    </AppScreen>
+    </EditorScreen>
   );
 }
 

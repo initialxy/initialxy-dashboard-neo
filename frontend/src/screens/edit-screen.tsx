@@ -30,6 +30,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useQuotes } from "@/hooks/use-quotes";
 import { todayISO } from "@/lib/date";
+import { removeAt, removeWhere } from "@/lib/list-ops";
 
 /** FR-3: hard board capacities — the board can't scroll. */
 export const MAX_STOCKS = 4;
@@ -171,7 +172,7 @@ function EditScreen() {
     (symbol: string) => {
       removeWithExit(`stock:${symbol}`, () => {
         const cur = docRef.current?.stocks ?? [];
-        saveStocks(cur.filter((s) => s.symbol !== symbol));
+        saveStocks(removeWhere(cur, (s) => s.symbol === symbol));
       });
     },
     [removeWithExit, saveStocks],
@@ -180,7 +181,7 @@ function EditScreen() {
     (exitKey: string, index: number) => {
       removeWithExit(exitKey, () => {
         const cur = docRef.current?.tasks ?? [];
-        saveTasks(cur.filter((_, i) => i !== index));
+        saveTasks(removeAt(cur, index));
       });
     },
     [removeWithExit, saveTasks],

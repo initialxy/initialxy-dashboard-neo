@@ -2,15 +2,15 @@
 // calendar. Same component pre-populated in edit mode (tasks are identified
 // by list position — the contract has no task ids). EDITOR_UI §5.
 import * as React from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { AppScreen } from "@/components/app-screen";
 import { BackButton } from "@/components/back-button";
 import { CapacityWarning } from "@/components/capacity-warning";
+import { EditorScreen } from "@/components/editor-screen";
 import { cn } from "@/lib/utils";
 import { SegmentedControl } from "@/components/segmented-control";
 import { SectionHeader } from "@/components/section-header";
-import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Textarea } from "@/components/ui/textarea";
 import { useDashboard } from "@/hooks/use-dashboard";
@@ -18,6 +18,7 @@ import type { Task } from "@/hooks/use-dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDeferredFocus } from "@/hooks/use-deferred-focus";
 import { todayISO } from "@/lib/date";
+import { appendItem, replaceAt } from "@/lib/list-ops";
 import { MAX_TASKS } from "@/screens/edit-screen";
 
 type DueChoice = "none" | "today" | "pick";
@@ -59,7 +60,6 @@ interface TaskEditorProps {
 }
 
 function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
-  const navigate = useNavigate();
   const editing = index >= 0;
   const existing = tasks[index];
 
@@ -107,57 +107,36 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
     if (!trimmed) return;
     const next =
       editing && existing
-        ? tasks.map((t, i) => (i === index ? { title: trimmed, due } : t))
-        : [...tasks, { title: trimmed, due }];
+        ? replaceAt(tasks, index, { title: trimmed, due })
+        : appendItem(tasks, { title: trimmed, due });
     saveTasks(next);
-    void navigate("/");
   };
 
   return (
-    <AppScreen
+    <EditorScreen
       title={editing ? "Edit Task" : "Add Task"}
-      leading={<BackButton />}
-      trailing={
-        <button
-          type="button"
-          className="press text-title font-semibold text-primary"
-          onClick={() => {
-            void navigate("/");
+      saveLabel={editing ? "Save Task" : "Add Task"}
+      canSave={title.trim().length > 0}
+      onSave={save}
+      composer={
+        <Textarea
+          value={title}
+          onChange={(event) => {
+            setTitle(event.target.value);
           }}
-        >
-          Cancel
-        </button>
+          placeholder="What to do..."
+          ref={titleRef}
+          // text-(length:--text-input) forces the font-size reading: bare
+          // text-input collides with --color-input (Tailwind picks the color).
+          className="min-h-18 rounded-lg border-transparent bg-card p-4 text-(length:--text-input) font-semibold shadow-card"
+        />
       }
-      footer={
-        <Button
-          variant="default"
-          size="xl"
-          className="w-full shadow-accent"
-          disabled={title.trim().length === 0}
-          onClick={save}
-        >
-          {editing ? "Save Task" : "Add Task"}
-        </Button>
+      capacity={
+        atCapacity ? (
+          <CapacityWarning kind="tasks" count={tasks.length} max={MAX_TASKS} />
+        ) : undefined
       }
     >
-      <Textarea
-        value={title}
-        onChange={(event) => {
-          setTitle(event.target.value);
-        }}
-        placeholder="What to do..."
-        ref={titleRef}
-        // text-(length:--text-input) forces the font-size reading: bare
-        // text-input collides with --color-input (Tailwind picks the color).
-        className="min-h-18 rounded-lg border-transparent bg-card p-4 text-(length:--text-input) font-semibold shadow-card"
-      />
-
-      {atCapacity ? (
-        <div className="mt-3">
-          <CapacityWarning kind="tasks" count={tasks.length} max={MAX_TASKS} />
-        </div>
-      ) : null}
-
       <SectionHeader label="Due date" />
       <SegmentedControl
         variant="chips"
@@ -209,7 +188,7 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
           </div>
         </div>
       ) : null}
-    </AppScreen>
+    </EditorScreen>
   );
 }
 
