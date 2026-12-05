@@ -80,6 +80,9 @@ function useRowMotion(ready: boolean, stockIds: string[], taskIds: string[]): Ro
     }, ENTER_MS);
     // stockSig/taskSig are the join-signatures of the id arrays — stable
     // primitive deps so the effect only fires when identities change.
+    // Q6.1 exemption: the sigs fully encode both id arrays; listing the
+    // arrays would fire this effect on every render (fresh array identity).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, stockSig, taskSig]);
 
   const removeWithExit = React.useCallback((rowId: string, commit: () => void) => {

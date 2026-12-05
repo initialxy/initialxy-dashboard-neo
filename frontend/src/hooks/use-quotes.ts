@@ -29,6 +29,9 @@ function useQuotes(symbols: string[], period: string): Record<string, StockQuote
     };
     // symbols/period are captured via `key` on purpose — array identity churn
     // must not refetch.
+    // Q6.1 exemption: `key` fully encodes symbols + period; depending on the
+    // arrays themselves would refetch on every parent re-render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   return quotes;
