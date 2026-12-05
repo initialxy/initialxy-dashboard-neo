@@ -195,3 +195,19 @@ order is the stored `ord` (FR-12), sent as list-replace `PUT`s.
   mid-slide made add screens feel different from input-less ones.
 - Visual parity: each screen screenshot-reviewed against its mock during build (the mock is
   the spec, but re-expressed — the AGENTS.md rule, applied to the editor).
+## 7. Board vocabulary (cross-language contract)
+
+The board (Jinja/Python) and the editor (React/TS) render the same visual
+vocabulary. The two implementations are deliberately separate engines — this
+table is the shared spec, and changing a format on one side without the other
+must fail a test (server: `test_board_vocabulary_matches_editor_formats` in
+`server/tests/test_render.py`; frontend: fold the mirror assertions into the
+5.4 vitest suite).
+
+| Item | Board implementation | Editor implementation | Format |
+|---|---|---|---|
+| Change chip | `_change_str` — `server/render/board.py` | `ChangeChip` — `components/change-chip.tsx` | `▲ 2.22%` / `▼ 0.51%`: glyph, space, absolute value, 2 decimals, `%`; sign ≥ 0 is up |
+| Due-date chip | `_due_str` — `server/render/board.py` | `DuePill` — `components/due-pill.tsx` | `MAR 24`: month abbrev. uppercased + space + zero-padded day (`%b %d`); `—` when no date |
+| Clock | `_clock_str` — `server/render/board.py` | — (board only) | 24 h `15:52`; 12 h `3:52 PM` (no leading zero) |
+| Countdown | `_until_close_label` — `server/render/board.py` | — (board only) | `2:35 UNTIL MARKET CLOSE` |
+| No data | price `—`, empty change, `.nodata` cell — `board.py` + `board.html.j2` | — (editor shows its own empty states) | `NO DATA` in the chart cell |

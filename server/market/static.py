@@ -28,12 +28,6 @@ class _QuoteFixture(BaseModel):
     history: dict[str, list[float]]
 
 
-class _SearchFixture(BaseModel):
-    symbol: str
-    name: str
-    exchange: str
-
-
 class StaticProvider:
     def __init__(self, quotes_path: Path = _FIXTURES / "quotes.json") -> None:
         raw = json.loads(quotes_path.read_text(encoding="utf-8"))
@@ -42,8 +36,10 @@ class StaticProvider:
         }
         directory = _FIXTURES / "directory.json"
         raw_dir = json.loads(directory.read_text(encoding="utf-8"))
-        self._directory: dict[str, _SearchFixture] = {
-            key: _SearchFixture.model_validate(value) for key, value in raw_dir.items()
+        # The fixture *is* the search contract — parse straight into SearchHit
+        # (Q7.4) instead of re-declaring its fields.
+        self._directory: dict[str, SearchHit] = {
+            key: SearchHit.model_validate(value) for key, value in raw_dir.items()
         }
 
     def snapshot(self, symbols: Sequence[str], period: ChartPeriod) -> dict[str, StockSnapshot]:
@@ -64,7 +60,7 @@ class StaticProvider:
     def search(self, query: str) -> list[SearchHit]:
         q = query.strip().upper()
         return [
-            SearchHit(symbol=h.symbol, name=h.name, exchange=h.exchange)
-            for h in self._directory.values()
-            if q in h.symbol.upper() or q in h.name.upper()
+            hit
+            for hit in self._directory.values()
+            if q in hit.symbol.upper() or q in hit.name.upper()
         ]

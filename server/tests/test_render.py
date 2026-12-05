@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 from PIL import Image
 
 from server.config import load_config
 from server.market.provider import StockSnapshot
-from server.models import ChartPeriod, DashboardDoc, Settings, Stock, Task
+from server.models import ChartPeriod, ClockFormat, DashboardDoc, Settings, Stock, Task
 from server.render.bits import to_bitmap, to_bitmap_image
 from server.render.board import TEMPLATE_DIR, board_html
 from server.render.renderer import RenderError, RenderTimeoutError, WeasyPrintRenderer
@@ -76,6 +78,40 @@ def test_board_chart_partial_draw_while_market_open() -> None:
         for pair in re.search(r'points="([^"]+)"', html).group(1).split()  # type: ignore[union-attr]
     ]
     assert xs[-1] == pytest.approx(SPARK_W / 2, abs=1.0)
+
+
+def test_board_vocabulary_matches_editor_formats() -> None:
+    # Q7.3: the board's visual vocabulary is shared with the editor
+    # (change-chip.tsx / due-pill.tsx) — the exact strings are tabulated in
+    # docs/EDITOR_UI.md; changing one side's format must fail here (or in the
+    # frontend suite once 5.4 lands).
+    config = load_config(REPO / "config.json")
+    la = ZoneInfo("America/Los_Angeles")
+    now = datetime(2025, 3, 24, 15, 52, tzinfo=la)
+    doc = DashboardDoc(
+        stocks=[Stock(symbol="UP"), Stock(symbol="DOWN")],
+        tasks=[
+            Task(title="today", due="2025-03-24"),
+            Task(title="overdue", due="2025-03-23"),
+            Task(title="later", due="2025-03-25"),
+        ],
+        settings=Settings(),
+    )
+    snaps = {
+        "UP": StockSnapshot(symbol="UP", price=102.22, prev_close=100.0, history=(100.0,)),
+        "DOWN": StockSnapshot(symbol="DOWN", price=99.49, prev_close=100.0, history=(100.0,)),
+    }
+    html = board_html(doc, snaps, now, config)
+    assert "▲ 2.22%" in html  # ChangeChip: up
+    assert "▼ 0.51%" in html  # ChangeChip: down
+    assert "MAR 24" in html  # DuePill: today
+    assert "MAR 23" in html  # DuePill: overdue (state handled separately)
+    assert "MAR 25" in html  # DuePill: future
+    assert "15:52" in html  # 24h clock (Settings default)
+
+    doc_12h = doc.model_copy(update={"settings": Settings(clock_format=ClockFormat.H12)})
+    html_12h = board_html(doc_12h, snaps, now, config)
+    assert "3:52 PM" in html_12h  # 12h clock, no leading zero
 
 
 def test_board_html_end_to_end() -> None:

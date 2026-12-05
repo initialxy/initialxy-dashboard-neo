@@ -240,7 +240,9 @@ hook). These are the remaining boundary/reuse gaps found on a module-focused pas
   no `datetime.now()` anywhere outside the composition root in `main.py`. Acceptance: the
   grep for `datetime.now` in `server/` hits only `main.py`; scheduler/pipeline tests use a
   fake clock with no monkeypatching.
-- [ ] **7.3 Tie the board vocabulary across the language boundary.** The board (Python:
+- [ ] **7.3 Tie the board vocabulary across the language boundary.** *(server-side half done:
+  `test_board_vocabulary_matches_editor_formats` + `docs/EDITOR_UI.md` §7 table + DuePill
+  day-padding fixed to match `%b %d`; the frontend mirror assertions land with 5.4.)* The board (Python:
   `_change_str`, `_due_str`, `_clock_str` in `board.py`) and the editor (TS: `change-chip.tsx`,
   `due-pill.tsx`) independently render the *same* visual vocabulary — `▲/▼ 2.22%`, `MAR 24`,
   `15:52` vs `3:52 PM`, `NO DATA` — with no shared spec and no test asserting they agree.
@@ -249,7 +251,7 @@ hook). These are the remaining boundary/reuse gaps found on a module-focused pas
   clock strings; frontend tests (in the 5.4 suite) asserting `ChangeChip`/`DuePill` produce
   the identical formats; a short "board vocabulary" table in `docs/EDITOR_UI.md` naming both
   implementations. Acceptance: changing one side's format without the other fails a test.
-- [ ] **7.4 `StaticProvider` re-declares the search contract.** `_SearchFixture` in
+- [x] **7.4 `StaticProvider` re-declares the search contract.** `_SearchFixture` in
   `server/market/static.py` is a field-for-field copy of the `SearchHit` model — parse the
   directory fixture directly into `SearchHit`. Acceptance: one type; fixtures unchanged.
 

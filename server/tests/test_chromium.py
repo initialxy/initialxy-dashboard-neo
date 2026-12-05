@@ -34,7 +34,7 @@ def test_chromium_screenshot_renders_supersampled(tmp_path: Path) -> None:
     assert shot.mode == "RGB"
     assert out.exists()
     # the black box must actually have inked
-    assert min(shot.convert("L").getdata()) < 128
+    assert min(shot.convert("L").tobytes()) < 128
 
 
 @needs_chromium
