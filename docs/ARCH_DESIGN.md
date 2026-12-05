@@ -167,8 +167,8 @@ and for the Chromium oracle, which needs a URL.
   DATA** label (FR-7).
 - **Self-hosted fonts** (Inter + IBM Plex Mono woff2 committed to the repo, `@font-face`):
   deterministic shaping, no system-font drift on the Pi.
-- Strict `#000`/`#fff` only (FR-2); the empty-slot texture tile for unused task slots as
-  designed (owner-supplied, `ui_design/texture.svg`).
+- Strict `#000`/`#fff` only (FR-2); the texture tile as a continuous body-level background
+  with opaque content cover, as designed (owner-supplied, `ui_design/texture.svg`).
 
 ### 4.2 Render invocation (A-2)
 

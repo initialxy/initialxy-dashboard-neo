@@ -3,8 +3,8 @@
   Board page — zero-JS, strictly #000/#fff, exactly panel-sized (FR-2/FR-5).
   Mirrors ui_design/dashboard.html 1:1; re-expressed for WeasyPrint:
   - charts arrive as presentation-attribute SVG from charts.py;
-  - the empty-slot texture tile is an SVG data-URI background (spike-
-    validated pixel-exact in WeasyPrint);
+  - the owner texture is a body-level SVG data-URI background (spike-
+    validated pixel-exact in WeasyPrint) — rows and labels cover it opaquely;
   - no -webkit-line-clamp (invalid CSS); long task titles wrap and the row
     clips them via overflow:hidden on .task .txt (no ellipsis, owner decision).
   All composition dimensions come from the metrics dict (FR-23 re-composition).
@@ -87,22 +87,40 @@
   .mkt .bar{ display:block; height:var(--bar-h); border:var(--rule) solid var(--paper); }
   .mkt .bar i{ display:block; height:100%; background:var(--paper); }
 
-  /* body */
-  .body{ flex:1; display:grid; grid-template-columns:var(--w-col-stock) var(--rule) var(--w-col-task); min-height:0; overflow:hidden; }
+  /* body — the owner's texture is the BODY's background: ONE continuous
+     field across both columns (the 50 px tile from ui_design/texture.svg:
+     2 px squares at the corners, a diamond of 4 px squares at the center).
+     Header band, section labels and stock/task rows are opaque cover on top;
+     wherever entries are missing, the texture shows as filler. One background
+     on .body keeps the tile phase aligned everywhere — per-cell backgrounds
+     would reset it at every seam. */
+  .body{
+    flex:1; display:grid; grid-template-columns:var(--w-col-stock) var(--rule) var(--w-col-task); min-height:0; overflow:hidden;
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="23" y="19" width="4" height="4"/><rect x="27" y="23" width="4" height="4"/><rect x="23" y="27" width="4" height="4"/><rect x="19" y="23" width="4" height="4"/><rect x="0" y="0" width="2" height="2"/><rect x="48" y="0" width="2" height="2"/><rect x="0" y="48" width="2" height="2"/><rect x="48" y="48" width="2" height="2"/></svg>');
+    background-repeat:repeat;
+  }
   .col{ display:flex; flex-direction:column; }
   .rule-v{ background:var(--ink); }
 
+  /* cover elements: opaque paper hides the body texture behind content */
   .seclabel{
     height:var(--seclabel-h); display:flex; align-items:center; gap:var(--gap);
     font-size:var(--t-label); font-weight:var(--w-display); letter-spacing:.30em;
+    background:var(--paper);
+    /* the label bar closes itself with the divider to the first row — the
+       rule lives inside the 36 px budget (border-box), rows below unchanged */
+    border-bottom:var(--rule) solid var(--ink);
   }
   .seclabel .sq{ width:var(--gap); height:var(--gap); background:var(--ink); }
   .seclabel .count{ margin-left:auto; font-family:var(--font-mono); font-weight:var(--w-data); font-size:var(--t-label); letter-spacing:.1em; }
   .col .seclabel{ padding:0 var(--edge); }
 
-  /* stock rows — optical rhythm: every VISIBLE (ink-to-ink) gap is 8px */
+  /* stock rows — optical rhythm: every VISIBLE (ink-to-ink) gap is 8px.
+     Rows close with a BOTTOM border; the only exception is a row that ends
+     flush with the body's bottom edge (`.edge`) — it closes the column. */
   .stock{
-    height:var(--row-stock); border-top:var(--rule) solid var(--ink);
+    height:var(--row-stock); border-bottom:var(--rule) solid var(--ink);
+    background:var(--paper);
     padding:2px var(--edge) 7px var(--edge);
     display:grid; grid-template-rows:var(--topline-h) 1fr; gap:4px;
   }
@@ -119,19 +137,10 @@
 
   /* task rows */
   .task{
-    height:var(--row-task); border-top:var(--rule) solid var(--ink);
+    height:var(--row-task); border-bottom:var(--rule) solid var(--ink);
+    background:var(--paper);
     display:grid; grid-template-columns:1fr auto; align-items:center;
     padding:0 var(--edge-task);
-  }
-  /* empty slots: ONE continuous texture field — the owner's 50 px tile
-     (ui_design/texture.svg): 2 px squares at the corners and a diamond of
-     4 px squares at the center (tiled, the corner squares form the grid
-     intersections). A single element — per-cell backgrounds would reset the
-     tile phase at every row seam. */
-  .empties{
-    border-top:var(--rule) solid var(--ink);
-    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="23" y="19" width="4" height="4"/><rect x="27" y="23" width="4" height="4"/><rect x="23" y="27" width="4" height="4"/><rect x="19" y="23" width="4" height="4"/><rect x="0" y="0" width="2" height="2"/><rect x="48" y="0" width="2" height="2"/><rect x="0" y="48" width="2" height="2"/><rect x="48" y="48" width="2" height="2"/></svg>');
-    background-repeat:repeat;
   }
   .task .txt{ font-size:var(--t-ticker); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
     overflow:hidden; }
@@ -141,6 +150,8 @@
   }
   .task.today .due{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .task.overdue{ background:var(--ink); color:var(--paper); }
+  /* flush-with-panel-edge rows: no closing border */
+  .stock.edge, .task.edge{ border-bottom-color:transparent; }
   .task.overdue .due{ background:var(--paper); color:var(--ink); border-color:var(--paper); }
 </style>
 </head>
@@ -178,7 +189,7 @@
       <div class="seclabel"><span class="sq"></span>STOCKS<span class="count">{{ period_label }}</span></div>
 
       {% for s in stocks %}
-      <div class="stock">
+      <div class="stock{{ ' edge' if loop.last and stocks_full }}">
         <div class="topline">
           <span class="tk">{{ s.symbol }}</span><span class="px">{{ s.price }}</span>
           <span class="chg">{{ s.change }}</span>
@@ -198,14 +209,11 @@
       <div class="seclabel"><span class="sq"></span>TASKS<span class="count">{{ task_count_label }}</span></div>
 
       {% for t in tasks %}
-      <div class="task{{ ' ' ~ t.state if t.state }}">
+      <div class="task{{ ' edge' if loop.last and tasks_full }}{{ ' ' ~ t.state if t.state }}">
         <span class="txt">{{ t.title }}</span>
         <span class="due">{{ t.due }}</span>
       </div>
       {% endfor %}
-      {% if empty_slots %}
-      <div class="empties" style="height:{{ empty_slots * m.row_task }}px"></div>
-      {% endif %}
     </div>
   </div>
 

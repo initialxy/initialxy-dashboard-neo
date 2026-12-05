@@ -83,8 +83,14 @@
   .mkt .bar{ display:block; width:100%; height:var(--bar-h); border:var(--rule) solid var(--paper); }
   .mkt .bar i{ display:block; height:100%; background:var(--paper); }
 
-  /* body */
-  .body{ flex:1; display:grid; grid-template-columns:var(--w-col-stock) var(--rule) var(--w-col-task); min-height:0; }
+  /* body — the owner texture is the BODY background: one continuous field
+     across both columns; header band, section labels and stock/task rows are
+     opaque cover, and missing entries simply show the texture as filler. */
+  .body{
+    flex:1; display:grid; grid-template-columns:var(--w-col-stock) var(--rule) var(--w-col-task); min-height:0;
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="23" y="19" width="4" height="4"/><rect x="27" y="23" width="4" height="4"/><rect x="23" y="27" width="4" height="4"/><rect x="19" y="23" width="4" height="4"/><rect x="0" y="0" width="2" height="2"/><rect x="48" y="0" width="2" height="2"/><rect x="0" y="48" width="2" height="2"/><rect x="48" y="48" width="2" height="2"/></svg>');
+    background-repeat:repeat;
+  }
   .col{ display:flex; flex-direction:column; }
   .col.left{ }
   .col.right{ }
@@ -92,6 +98,10 @@
 
   .seclabel{
     height:var(--seclabel-h); display:flex; align-items:center; gap:var(--gap);
+    /* the label bar closes itself with the divider to the first row — inside
+       the 36 px budget (border-box) */
+    border-bottom:var(--rule) solid var(--ink);
+    background:var(--paper);
     font-size:var(--t-label); font-weight:var(--w-display); letter-spacing:.30em;
   }
   .seclabel .sq{ width:var(--gap); height:var(--gap); background:var(--ink); }
@@ -103,7 +113,10 @@
      The text line-box carries 6px dead space above / 4px below the glyphs, while the chart ink
      is flush with its box edges, so box padding is 2/4/7 to land each perceived gap at 8. */
   .stock{
-    height:var(--row-stock); border-top:var(--rule) solid var(--ink);
+    /* rows close with a BOTTOM border; a row flush with the body's bottom
+       edge (`.edge`) closes the column instead */
+    height:var(--row-stock); border-bottom:var(--rule) solid var(--ink);
+    background:var(--paper);
     padding:2px var(--edge) 7px var(--edge);
     display:grid; grid-template-rows:var(--topline-h) 1fr; gap:4px;
   }
@@ -119,18 +132,10 @@
 
   /* task rows */
   .task{
-    height:var(--row-task); border-top:var(--rule) solid var(--ink);
+    height:var(--row-task); border-bottom:var(--rule) solid var(--ink);
+    background:var(--paper);
     display:grid; grid-template-columns:1fr auto; align-items:center;
     padding:0 var(--edge-task);
-  }
-  /* empty slot: owner-supplied texture tile (texture.svg) — a 50 px tile
-     with 2 px squares at the corners and a diamond of 4 px squares at the
-     center (tiled, the corner squares form the grid intersections).
-     Pure 1-bit; reads as a neutral textured field at distance (no grey ink
-     exists). */
-  .task.empty{
-    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><rect x="23" y="19" width="4" height="4"/><rect x="27" y="23" width="4" height="4"/><rect x="23" y="27" width="4" height="4"/><rect x="19" y="23" width="4" height="4"/><rect x="0" y="0" width="2" height="2"/><rect x="48" y="0" width="2" height="2"/><rect x="0" y="48" width="2" height="2"/><rect x="48" y="48" width="2" height="2"/></svg>');
-    background-repeat:repeat;
   }
   .task .txt{ font-size:var(--t-ticker); font-weight:var(--w-data); line-height:1.25; padding-right:10px; /* optical: text→chip */
     overflow:hidden; } /* long titles wrap and clip here — no ellipsis, no line-clamp */
@@ -138,6 +143,8 @@
     font-family:var(--font-mono); font-size:var(--t-label); font-weight:var(--w-mono-lbl); letter-spacing:.08em;
     border:var(--rule) solid var(--ink); padding:3px var(--gap-in); white-space:nowrap;
   }
+  /* flush-with-panel-edge rows: no closing border */
+  .stock.edge, .task.edge{ border-bottom-color:transparent; }
   .task.today .due{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .task.overdue{ background:var(--ink); color:var(--paper); }
   .task.overdue .due{ background:var(--paper); color:var(--ink); border-color:var(--paper); }
@@ -218,7 +225,7 @@
         </div>
       </div>
 
-      <div class="stock">
+      <div class="stock edge">
         <div class="topline">
           <span class="tk">USO</span><span class="px">68.28</span>
           <span class="chg">▼ 0.51%</span>
@@ -259,7 +266,6 @@
         <span class="txt">Do taxes</span>
         <span class="due">APR 15</span>
       </div>
-      <div class="task empty"></div>
     </div>
   </div>
 

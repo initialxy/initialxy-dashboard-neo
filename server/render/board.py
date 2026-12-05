@@ -164,7 +164,6 @@ def board_html(
         # drive-through: the char clamp cut titles far before the layout ran
         # out of room.
         tasks.append({"title": task.title, "due": due, "state": due_state})
-    empty_slots = max(0, MAX_TASKS - len(tasks))
 
     template = _env.get_template("board.html.j2")
     return template.render(
@@ -178,5 +177,6 @@ def board_html(
         task_count_label=f"{len(doc.tasks)} OPEN",
         stocks=stocks,
         tasks=tasks,
-        empty_slots=empty_slots,
+        stocks_full=len(stocks) == MAX_STOCKS,
+        tasks_full=len(tasks) == MAX_TASKS,
     )

@@ -111,10 +111,11 @@ its token spec are normative for appearance.
     editor order — no automatic sorting by urgency, due date or symbol.
 - **FR-2. 1-bit rendering.** The dashboard page may use only `#000` and `#fff`: no grey,
   opacity, gradient, shadow or border-radius (all dither into noise; the exception is the
-  intentional empty-slot texture tile used to fill unused task slots).
+  intentional body texture tile shown wherever stock/task space is unused).
 - **FR-3. Capacity.** Hard limits: **4 stocks / 6 tasks** — the board cannot scroll.
-  Unused task slots render the owner-supplied texture tile (50 px: 2 px corner
-  squares + a centered diamond of 4 px squares). Items beyond either limit are never shown on
+  The body carries the owner-supplied texture tile (50 px: 2 px corner
+  squares + a centered diamond of 4 px squares) as one continuous background field;
+  content covers it opaquely and unused stock/task space shows it as filler. Items beyond either limit are never shown on
   the board: it renders at most the first 4 stocks / first 6 tasks in user order. Users may
   store more of either; the editor surfaces and warns about the overflow (FR-9, FR-10).
 - **FR-4. Tasks have no done state.** A finished task is removed; nothing is checked off,
