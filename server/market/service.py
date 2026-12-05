@@ -21,6 +21,7 @@ from datetime import datetime, timedelta
 
 from server.config import MarketConfig
 from server.market.provider import MarketProvider, StockSnapshot
+from server.market.session import MarketSession
 from server.models import ChartPeriod, SearchHit
 
 __all__ = ["MarketService"]
@@ -29,16 +30,6 @@ _log = logging.getLogger(__name__)
 
 _MIN_UPDATE_INTERVAL = timedelta(seconds=275)
 _MIN_REFETCH_INTERVAL = timedelta(seconds=30)
-# Minutes past the close that still count as "worth polling" (the official
-# closing print lands just after the bell; the original project uses a
-# 300 s leeway for exactly this).
-_CLOSE_GRACE_MINUTES = 5
-
-
-def _minutes_of_day(hhmm: str) -> int:
-    hours, minutes = hhmm.split(":")
-    return int(hours) * 60 + int(minutes)
-
 
 _SEARCH_TTL = timedelta(hours=12)
 _SEARCH_CAP = 100
@@ -55,7 +46,7 @@ class MarketService:
         min_refetch_interval: timedelta = _MIN_REFETCH_INTERVAL,
     ) -> None:
         self._provider = provider
-        self._market = market
+        self._session = MarketSession(market)
         self._clock = clock
         self._min_update = min_update_interval
         self._min_refetch = min_refetch_interval
@@ -65,34 +56,6 @@ class MarketService:
         self._last_good: dict[str, StockSnapshot] = {}
         self._search_cache: OrderedDict[str, tuple[datetime, list[SearchHit]]] = OrderedDict()
 
-    # -- market session (FR-1/FR-17) ----------------------------------------
-
-    def is_open(self, now: datetime | None = None) -> bool:
-        """Session open? Weekdays in `market.timeZone`, open/close from config."""
-        local = (now or self._clock()).astimezone(self._market.time_zone)
-        if local.weekday() >= 5:
-            return False
-        hhmm = local.strftime("%H:%M")
-        return self._market.open <= hhmm < self._market.close
-
-    def _polling(self, now: datetime) -> bool:
-        """Open, or inside the post-close grace that catches the closing print.
-
-        Weekends never poll. The grace is inclusive of the close minute plus
-        `_CLOSE_GRACE_MINUTES`, mirroring the original project's
-        `close_ts + 300` leeway; `is_open` itself stays strict so any future
-        UI consumer sees the true session state.
-        """
-        local = now.astimezone(self._market.time_zone)
-        if local.weekday() >= 5:
-            return False
-        now_min = local.hour * 60 + local.minute
-        return (
-            _minutes_of_day(self._market.open)
-            <= now_min
-            <= _minutes_of_day(self._market.close) + _CLOSE_GRACE_MINUTES
-        )
-
     # -- snapshots -----------------------------------------------------------
 
     def _should_fetch(self, key: tuple[str, ...], now: datetime) -> bool:
@@ -101,7 +64,7 @@ class MarketService:
         if key != self._last_key:
             # Symbol set (or period) changed — refetch, but rate-limited.
             return now - self._last_fetch >= self._min_refetch
-        if not self._polling(now):
+        if not self._session.state(now).polling:
             # Closed ⇒ frozen on closing values; unfreeze only on cold start.
             return not self._last_good
         return now - self._last_fetch >= self._min_update

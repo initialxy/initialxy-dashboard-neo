@@ -16,7 +16,6 @@ _DUE_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
 
 __all__ = [
     "DOC_VERSION",
-    "BaseModel",
     "ChartPeriod",
     "ClockFormat",
     "DashboardDoc",

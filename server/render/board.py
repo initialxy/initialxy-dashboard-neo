@@ -9,7 +9,7 @@ every dimension from `BoardMetrics`, no magic numbers.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -17,7 +17,8 @@ from markupsafe import Markup
 
 from server.config import Config
 from server.market.provider import StockSnapshot
-from server.models import ChartPeriod, DashboardDoc, Settings
+from server.market.session import MarketSession
+from server.models import ChartPeriod, DashboardDoc
 from server.render.charts import sparkline_svg
 
 __all__ = ["BoardMetrics", "board_html"]
@@ -82,25 +83,13 @@ def _clock_str(now: datetime, clock_format: str) -> str:
     return now.strftime("%H:%M")
 
 
-def _market_readout(now: datetime, config: Config) -> tuple[bool, str, float]:
-    """(session open?, label, progress 0-1) computed in market time (FR-1/FR-17)."""
-    local = now.astimezone(config.market.time_zone)
-    if local.weekday() >= 5:
-        return False, "MARKET CLOSED", 0.0
-    hhmm = local.strftime("%H:%M")
-    if hhmm < config.market.open or hhmm >= config.market.close:
-        return False, "MARKET CLOSED", 0.0
-    open_h, open_m = (int(x) for x in config.market.open.split(":"))
-    close_h, close_m = (int(x) for x in config.market.close.split(":"))
-    open_dt = local.replace(hour=open_h, minute=open_m, second=0, microsecond=0)
-    close_dt = local.replace(hour=close_h, minute=close_m, second=0, microsecond=0)
-    elapsed = local - open_dt
-    total = close_dt - open_dt
-    progress = min(max(elapsed / total, 0.0), 1.0)
-    remaining = close_dt - local
+def _until_close_label(remaining: timedelta | None) -> str:
+    """The header's countdown text; empty when closed (the template's
+    closed-state label lives in the template itself)."""
+    if remaining is None:
+        return ""
     hours, rem = divmod(int(remaining.total_seconds()), 3600)
-    minutes = rem // 60
-    return True, f"{hours}:{minutes:02d} UNTIL MARKET CLOSE", progress
+    return f"{hours}:{rem // 60:02d} UNTIL MARKET CLOSE"
 
 
 def _change_str(snap: StockSnapshot | None) -> str:
@@ -137,13 +126,15 @@ def board_html(
     snapshots: dict[str, StockSnapshot],
     now: datetime,
     config: Config,
-    settings: Settings | None = None,
     metrics: BoardMetrics | None = None,
 ) -> str:
-    settings = settings or doc.settings
+    settings = doc.settings
     metrics = metrics or BoardMetrics.for_panel(config.panel.width, config.panel.height)
     local_now = now.astimezone(config.dashboard_time_zone)
-    market_open, until_close, progress = _market_readout(local_now, config)
+    session_state = MarketSession(config.market).state(local_now)
+    market_open = session_state.is_open
+    until_close = _until_close_label(session_state.until_close)
+    progress = session_state.progress
 
     # FR-1: while the session is open, the 1D chart inks only as far as the
     # session has progressed (mirrors the header progress bar); every other
@@ -170,8 +161,8 @@ def board_html(
 
     tasks = []
     for task in doc.tasks[:MAX_TASKS]:
-        due, state = _due_str(task.due, local_now.date())
-        tasks.append({"title": _clamp_title(task.title), "due": due, "state": state})
+        due, due_state = _due_str(task.due, local_now.date())
+        tasks.append({"title": _clamp_title(task.title), "due": due, "state": due_state})
     empty_slots = max(0, MAX_TASKS - len(tasks))
 
     template = _env.get_template("board.html.j2")

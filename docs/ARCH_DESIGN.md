@@ -92,19 +92,23 @@ picks them up on the next 60 s tick or immediately on a reprint trigger.
 |---|---|
 | A-1 Display controller | `server/display/` — `waveshare-epaper` vendor driver; panel model/resolution from `config.json`; `NoDisplay` impl for dev |
 | A-2 Board renderer | `server/render/` — Jinja2 board template, attribute-styled SVG chart builder, WeasyPrint `Renderer` (+ Chromium oracle mode), greyscale panel bitmaps |
-| A-3 Market data service | `server/market/` — `MarketProvider` protocol, `YFinanceProvider`, `StaticProvider`; fetch discipline + freeze per FR-17; in-memory snapshot + search caches (no SD writes) |
-| A-4 Web service | `server/main.py` — FastAPI app: PWA statics, `/board`, JSON API, scheduler loop, reprint trigger |
+| A-3 Market data service | `server/market/` — `MarketProvider` protocol, `YFinanceProvider`, `StaticProvider`; fetch discipline + freeze per FR-17; `MarketSession` owns all session math (shared with the board header); in-memory snapshot + search caches (no SD writes) |
+| A-4 Web service | `server/app.py` — FastAPI routes (PWA statics, `/board`, JSON API); `server/main.py` — composition root: uvicorn, scheduler loop, reprint trigger, `--once` |
 | A-5 Storage | `server/store.py` — stdlib `sqlite3`, pydantic models at the boundary; one transaction per edit |
 | A-6 Editor PWA | `frontend/` — React 19 + Vite + shadcn/ui; talks only to A-4; component architecture plan: [`EDITOR_UI.md`](EDITOR_UI.md) |
 
 ```
 initialxy-dashboard-neo/
   server/
-    main.py          # FastAPI app, router, startup/shutdown
+    app.py           # FastAPI routes + error shapes + SPA fallback
+    controller.py    # BoardController: doc → snapshots → board HTML (the one data path,
+                     #   shared by /board, /api/quotes and the scheduler pipeline)
+    clock.py         # the one clock seam: every time-dependent component receives a Clock
+    main.py          # composition root: build services, --once, uvicorn, signals, teardown
     sched.py         # startup print + 60 s wall-clock-aligned tick (minute + 1 s)
     config.py        # config.json load + validation
     store.py         # document models + atomic store
-    market/          # A-3
+    market/          # A-3 (provider.py, service.py, session.py, yfinance_provider.py, static.py)
     render/          # A-2 (template/, charts.py, renderer.py, bits.py)
     display/         # A-1
   frontend/          # React 19 + Vite editor (built to frontend/dist, served by A-4)
@@ -122,11 +126,14 @@ initialxy-dashboard-neo/
 **Steady state (one print at startup, then every 60 s, 1 s past each minute):**
 
 ```
-sched tick → store.get_doc() → market.get_snapshot()   # frozen when market closed
-          → render.board_html(doc, snapshot, settings) # embedded data + SVG + formatted clock
-          → Renderer.ink(board_html, 800, 480)          # WeasyPrint: HTML string → PDF → bitmap
+sched tick → BoardController.board_html()              # doc → snapshots → HTML; the same
+          → Renderer.ink(board_html, 800, 480)          #   path serves /board and /api/quotes
           → bits.to_1bit(img) → display.refresh(img)   # last image kept on any failure (FR-21)
 ```
+
+Market snapshots come from `MarketService`, frozen when the market is closed
+(`MarketSession.state().polling`); the board header's readout is the same
+session model, so fetch discipline and display can't drift.
 
 **Edit:** `phone → PUT /api/... → store (SQLite transaction)`; board sees it on the next tick.
 

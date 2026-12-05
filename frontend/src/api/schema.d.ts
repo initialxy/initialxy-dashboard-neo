@@ -30,8 +30,7 @@ export interface paths {
         };
         /**
          * Get Quotes
-         * @description Editor stock rows (mock screen 1): price + change + sparkline history
-         *     at the settings chart period. Shares the market service's fetch
+         * @description Editor stock rows (mock screen 1). Shares the market service's fetch
          *     discipline with the scheduler — the same symbol/period key means no
          *     extra provider call.
          */

@@ -39,7 +39,7 @@ The composition graph is assembled in **three** places (`server/main.py::build_s
 `renderer` and `display` fields that **no route ever reads** — which is exactly why both
 `test_app.py` and `dump_openapi.py` are forced to fabricate renderer/display stand-ins.
 
-- [ ] **1.1 One board-pipeline owner, one app-facing view.** Introduce a single
+- [x] **1.1 One board-pipeline owner, one app-facing view.** Introduce a single
   `BoardController` (or fold into `Pipeline`) that owns `config/store/market` and exposes
   `render_bitmap() -> Bitmap` plus `board_html() -> str`; `Pipeline.render_board` becomes
   controller + renderer + display, and `app.py::_board_html` calls the same controller
@@ -49,7 +49,7 @@ The composition graph is assembled in **three** places (`server/main.py::build_s
   Acceptance: one implementation of the doc→snapshot→HTML chain; no route-visible
   renderer/display; `check.sh` + pytest green; `--once`, `--no-display`, `/board` behave
   identically (manual smoke on dev box).
-- [ ] **1.2 One market-session model.** Session math exists three times:
+- [x] **1.2 One market-session model.** Session math exists three times:
   `MarketService.is_open` / `_polling` (`server/market/service.py`) and
   `_market_readout` (`server/render/board.py`) each parse `"HH:MM"` strings, check
   weekdays and compare times with *different* mechanisms (string compare vs minute
@@ -59,21 +59,21 @@ The composition graph is assembled in **three** places (`server/main.py::build_s
   header consume it. Acceptance: no `"HH:MM"` parsing or weekday math outside the new
   module; existing `test_market_service.py` + a new unit test for the shared model
   (open/edge minutes/weekend/grace) green.
-- [ ] **1.3 Dead parameters and dead returns.** `board_html(settings=…)` is never passed by
+- [x] **1.3 Dead parameters and dead returns.** `board_html(settings=…)` is never passed by
   any caller (always falls back to `doc.settings`) — remove the parameter.
   `parity.py` passes `metrics=None` explicitly — drop it. `_market_readout` returns a
   `"MARKET CLOSED"` label that no caller uses (the template hard-codes the string) — after
   1.2 the session model owns presentation labels or drops them; one source either way.
   `server/models.py::__all__` exports `BaseModel` (unused) — drop.
-- [ ] **1.4 `Store.put_settings` is a silent-drop trap.** It hand-lists the two settings
+- [x] **1.4 `Store.put_settings` is a silent-drop trap.** It hand-lists the two settings
   fields; any future `Settings` field would be persisted only after a manual store edit.
   Derive the row set from `Settings`' model fields (StrEnum → `.value`) so the store can't
   drift from the contract. Acceptance: a test asserting **every** `Settings` field
   round-trips through the store (fails loudly when a field is added without coverage).
-- [ ] **1.5 `main.py --once` skips `display.close()`** while `_serve` does it in `finally`.
+- [x] **1.5 `main.py --once` skips `display.close()`** while `_serve` does it in `finally`.
   Make the one-shot path use the same teardown (or a shared `shutdown` helper). Minor, but
   it's the kind of asymmetry that bites on a panel swap.
-- [ ] **1.6 `Store`'s three writers repeat the same shape** (lock → transaction → DELETE →
+- [x] **1.6 `Store`'s three writers repeat the same shape** (lock → transaction → DELETE →
   executemany). Extract one `_replace(table, insert_sql, rows)` helper; `put_settings` (see
   1.4) becomes a field-derivation call into it. Acceptance: one write path, three thin
   callers; existing store tests green.
@@ -232,7 +232,7 @@ hook). These are the remaining boundary/reuse gaps found on a module-focused pas
   both screens, filter-out in edit-screen) into pure, unit-tested helpers in
   `src/lib/list-ops.ts`. Acceptance: Cancel/footer/capacity markup exists in exactly one
   place; both screens visually identical; helpers covered by the 5.4 suite.
-- [ ] **7.2 One clock seam.** `MarketService` takes an injected clock callable (the testable
+- [x] **7.2 One clock seam.** `MarketService` takes an injected clock callable (the testable
   pattern), but `Pipeline.render_board`, `Scheduler._now` and `app._board_html` each call
   `datetime.now(...)` directly — so pipeline/board tests can't control time, and scheduler
   tests monkeypatch a module global (`sched_mod.next_tick`) instead. Thread a single

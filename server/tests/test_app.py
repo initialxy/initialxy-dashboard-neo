@@ -2,34 +2,27 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import datetime
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image
 
 from server.app import Service, create_app
-from server.config import Config, load_config
-from server.display import NoDisplay
+from server.config import load_config
+from server.controller import BoardController
 from server.market.service import MarketService
 from server.market.static import StaticProvider
-from server.render.bits import Bitmap
 from server.sched import Scheduler
 from server.store import Store
 
 REPO = Path(__file__).resolve().parents[2]
 
 
-class FakeRenderer:
-    def render(self, html: str, width: int, height: int) -> Bitmap:
-        return Image.new("1", (width, height))
-
-
 class RecordingScheduler(Scheduler):
-    def __init__(self, config: Config) -> None:
-        super().__init__(lambda: None, config)
+    def __init__(self, clock: Callable[[], datetime]) -> None:
+        super().__init__(lambda: None, clock)
         self.reprints = 0
 
     def request_reprint(self) -> None:
@@ -41,16 +34,16 @@ class RecordingScheduler(Scheduler):
 def client(tmp_path: Path) -> Iterator[TestClient]:
     config = load_config(REPO / "config.json")
     store = Store(tmp_path / "test.db")
-    market = MarketService(
-        StaticProvider(), config.market, lambda: datetime.now(config.market.time_zone)
-    )
+
+    def clock() -> datetime:
+        return datetime.now(config.dashboard_time_zone)
+
+    market = MarketService(StaticProvider(), config.market, clock)
     svc = Service(
-        config=config,
         store=store,
         market=market,
-        renderer=FakeRenderer(),
-        display=NoDisplay(tmp_path / "d.png"),
-        scheduler=RecordingScheduler(config),
+        controller=BoardController(config=config, store=store, market=market, clock=clock),
+        scheduler=RecordingScheduler(clock),
     )
     with TestClient(create_app(svc)) as c:
         yield c

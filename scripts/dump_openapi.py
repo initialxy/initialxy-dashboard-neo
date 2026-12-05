@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Dump the FastAPI OpenAPI schema to stdout — the contract source for codegen.
 
-Builds the real app with schema-only stand-ins (temp SQLite store, StaticProvider,
-a renderer that must never run) so `openapi-typescript` generates the editor's
-TypeScript types from the server's actual routes (ARCH §5.1, TODO 5.3).
+Builds the real app with schema-only stand-ins (temp SQLite store,
+StaticProvider) so `openapi-typescript` generates the editor's TypeScript
+types from the server's actual routes (ARCH §5.1, TODO 5.3). Routes never
+touch the renderer or the display, so no stand-ins for those are needed.
 """
 
 from __future__ import annotations
@@ -20,18 +21,10 @@ sys.path.insert(0, str(REPO))
 
 from server.app import Service, create_app  # noqa: E402
 from server.config import load_config  # noqa: E402
-from server.display import NoDisplay  # noqa: E402
+from server.controller import BoardController  # noqa: E402
 from server.market.service import MarketService  # noqa: E402
 from server.market.static import StaticProvider  # noqa: E402
-from server.render.bits import Bitmap  # noqa: E402
 from server.store import Store  # noqa: E402
-
-
-class SchemaOnlyRenderer:
-    """The schema never renders; fail loudly if anything tries."""
-
-    def render(self, html: str, width: int, height: int) -> Bitmap:
-        raise AssertionError("renderer must not run during schema dump")
 
 
 def main() -> int:
@@ -40,16 +33,12 @@ def main() -> int:
         root = Path(tmp)
         store = Store(root / "schema.db")
         try:
+            clock = lambda: datetime.now(config.dashboard_time_zone)  # noqa: E731
+            market = MarketService(StaticProvider(), config.market, clock)
             svc = Service(
-                config=config,
                 store=store,
-                market=MarketService(
-                    StaticProvider(),
-                    config.market,
-                    lambda: datetime.now(config.market.time_zone),
-                ),
-                renderer=SchemaOnlyRenderer(),
-                display=NoDisplay(root / "d.png"),
+                market=market,
+                controller=BoardController(config=config, store=store, market=market, clock=clock),
             )
             print(json.dumps(create_app(svc).openapi(), indent=2))
         finally:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import sqlite3
 import threading
 from collections.abc import Iterator
+from enum import Enum
 from pathlib import Path
 
 import pytest
@@ -55,6 +56,40 @@ def test_settings_round_trip(store: Store) -> None:
     doc = store.get_doc()
     assert doc.settings.clock_format is ClockFormat.H12
     assert doc.settings.chart_period is ChartPeriod.M1
+
+
+def _synthetic(name: str, annotation: object, default: object) -> object:
+    """A non-default value for one `Settings` field.
+
+    Unknown types raise loudly: a new `Settings` field must be covered here,
+    never silently dropped by the store.
+    """
+    if isinstance(annotation, type) and issubclass(annotation, Enum):
+        for member in annotation:
+            if member != default:
+                return member
+        raise AssertionError(f"Enum {annotation!r} has a single member — no alternate for {name}")
+    if annotation is bool:
+        return not default
+    if annotation is str:
+        return f"synthetic-{name}"
+    if annotation is int:
+        return (default if isinstance(default, int) else 0) + 1
+    raise AssertionError(
+        f"No synthetic value for Settings.{name}: {annotation!r} — extend "
+        "_synthetic so the new field stays covered by the round-trip test."
+    )
+
+
+def test_put_settings_round_trips_every_field(store: Store) -> None:
+    # Q1.4 guard: every Settings field survives put_settings → get_doc. If a
+    # field is added without store coverage this fails loudly.
+    for name, field in Settings.model_fields.items():
+        value = _synthetic(name, field.annotation, field.default)
+        settings = Settings.model_validate({name: value})
+        store.put_settings(settings)
+        loaded = store.get_doc().settings
+        assert loaded.model_dump() == settings.model_dump(), f"field {name!r} did not round-trip"
 
 
 def test_atomicity_failed_replace_keeps_prior_state(store: Store) -> None:

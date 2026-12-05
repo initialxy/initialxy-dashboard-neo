@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 from typing import TypedDict
 
@@ -21,13 +20,9 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 from starlette.types import Scope
 
-from server.config import Config
-from server.display import Display
-from server.market.provider import StockSnapshot
+from server.controller import BoardController
 from server.market.service import MarketService
 from server.models import DashboardDoc, SearchHit, Settings, Stock, StockQuote, Task
-from server.render.board import board_html
-from server.render.renderer import Renderer
 from server.sched import Scheduler
 from server.store import Store
 
@@ -68,27 +63,21 @@ class _SPAStaticFiles(StaticFiles):
 
 @dataclass
 class Service:
-    """Everything the routes need; assembled once in `server.main`."""
+    """Everything the routes need; assembled once in `server.main`.
 
-    config: Config
+    Routes declare only what they touch: the controller for the board path
+    (never the renderer/display — those stay in `server.main`'s pipeline),
+    the store for document reads/writes, the market service for search.
+    """
+
     store: Store
     market: MarketService
-    renderer: Renderer
-    display: Display
+    controller: BoardController
     scheduler: Scheduler | None = None
 
 
 def create_app(svc: Service) -> FastAPI:
     app = FastAPI(title="initialxy-dashboard-neo", version="1.0", docs_url=None, redoc_url=None)
-
-    def _now() -> datetime:
-        return datetime.now(svc.config.dashboard_time_zone)
-
-    def _board_html() -> str:
-        doc = svc.store.get_doc()
-        symbols = [s.symbol for s in doc.stocks]
-        snapshots = svc.market.get_snapshot(symbols, doc.settings.chart_period)
-        return board_html(doc, snapshots, _now(), svc.config)
 
     # ---- errors: { "error": … } (ARCH §5.1) ----
 
@@ -109,25 +98,10 @@ def create_app(svc: Service) -> FastAPI:
 
     @app.get("/api/quotes", response_model=list[StockQuote], responses=_ERROR_RESPONSES)
     def get_quotes() -> list[StockQuote]:
-        """Editor stock rows (mock screen 1): price + change + sparkline history
-        at the settings chart period. Shares the market service's fetch
+        """Editor stock rows (mock screen 1). Shares the market service's fetch
         discipline with the scheduler — the same symbol/period key means no
         extra provider call."""
-        doc = svc.store.get_doc()
-        period = doc.settings.chart_period
-        snapshots: dict[str, StockSnapshot] = {}
-        symbols = [s.symbol for s in doc.stocks]
-        if symbols:
-            snapshots = svc.market.get_snapshot(symbols, period)
-        return [
-            StockQuote(
-                symbol=sym,
-                price=snap.price if snap is not None else None,
-                change_percent=snap.change_percent() if snap is not None else None,
-                history=list(snap.history) if snap is not None else [],
-            )
-            for sym, snap in ((sym, snapshots.get(sym)) for sym in symbols)
-        ]
+        return svc.controller.quotes()
 
     @app.put("/api/stocks", response_model=DashboardDoc, responses=_ERROR_RESPONSES)
     def put_stocks(stocks: list[Stock]) -> DashboardDoc:
@@ -158,7 +132,7 @@ def create_app(svc: Service) -> FastAPI:
 
     @app.get("/board", response_class=Response)
     def board() -> Response:
-        return Response(content=_board_html(), media_type="text/html")
+        return Response(content=svc.controller.board_html(), media_type="text/html")
 
     # ---- editor PWA ----
 

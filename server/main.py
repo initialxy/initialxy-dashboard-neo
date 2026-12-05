@@ -20,11 +20,13 @@ from datetime import datetime
 from pathlib import Path
 
 from server.app import Service, create_app
-from server.config import Config, load_config
+from server.clock import Clock
+from server.config import load_config
+from server.controller import BoardController
 from server.display import Display, EPDDisplay, NoDisplay
 from server.market.provider import MarketProvider
 from server.market.service import MarketService
-from server.render.board import TEMPLATE_DIR, board_html
+from server.render.board import TEMPLATE_DIR
 from server.render.renderer import Renderer, WeasyPrintRenderer
 from server.sched import Scheduler
 from server.store import Store
@@ -36,26 +38,30 @@ _log = logging.getLogger(__name__)
 
 @dataclass
 class Pipeline:
-    """The steady-state chain: store → market → board HTML → bitmap → display."""
+    """The steady-state chain: controller (doc → market → HTML) → bitmap → display.
 
-    config: Config
-    store: Store
-    market: MarketService
+    The data half lives in `BoardController` (shared with the web routes);
+    the pipeline adds rendering and the panel, and owns teardown.
+    """
+
+    controller: BoardController
     renderer: Renderer
     display: Display
+    clock: Clock
 
     def render_board(self) -> None:
         """One full cycle. Any failure keeps the last image (FR-21)."""
         try:
-            doc = self.store.get_doc()
-            symbols = [s.symbol for s in doc.stocks]
-            snapshots = self.market.get_snapshot(symbols, doc.settings.chart_period)
-            now = datetime.now(self.config.dashboard_time_zone)
-            html = board_html(doc, snapshots, now, self.config)
-            bitmap = self.renderer.render(html, self.config.panel.width, self.config.panel.height)
+            html = self.controller.board_html()
+            panel = self.controller.config.panel
+            bitmap = self.renderer.render(html, panel.width, panel.height)
             self.display.refresh(bitmap)
         except Exception:
             _log.exception("board render failed — keeping last image")
+
+    def close(self) -> None:
+        self.display.close()
+        self.controller.store.close()
 
 
 def build_services(
@@ -72,23 +78,17 @@ def build_services(
         from server.market.yfinance_provider import YFinanceProvider
 
         provider = YFinanceProvider()
-    market = MarketService(
-        provider,
-        config.market,
-        lambda: datetime.now(config.market.time_zone),
-    )
+
+    # The one clock seam: every time-dependent component receives this (Q7.2).
+    def clock() -> datetime:
+        return datetime.now(config.dashboard_time_zone)
+
+    market = MarketService(provider, config.market, clock)
+    controller = BoardController(config=config, store=store, market=market, clock=clock)
     renderer = WeasyPrintRenderer(base_url=TEMPLATE_DIR)
     display: Display = NoDisplay(png_path) if no_display else EPDDisplay(config.panel)
-    pipeline = Pipeline(
-        config=config, store=store, market=market, renderer=renderer, display=display
-    )
-    service = Service(
-        config=config,
-        store=store,
-        market=market,
-        renderer=renderer,
-        display=display,
-    )
+    pipeline = Pipeline(controller=controller, renderer=renderer, display=display, clock=clock)
+    service = Service(store=store, market=market, controller=controller)
     return service, pipeline
 
 
@@ -119,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.once:
         pipeline.render_board()
-        pipeline.store.close()
+        pipeline.close()
         return 0
 
     return asyncio.run(_serve(service, pipeline))
@@ -128,12 +128,14 @@ def main(argv: list[str] | None = None) -> int:
 async def _serve(service: Service, pipeline: Pipeline) -> int:
     import uvicorn
 
-    scheduler = Scheduler(pipeline.render_board, service.config)
+    scheduler = Scheduler(pipeline.render_board, pipeline.clock)
     service.scheduler = scheduler
 
     app = create_app(service)
-    config = uvicorn.Config(app, host="0.0.0.0", port=service.config.port, log_level="info")
-    server = uvicorn.Server(config)
+    uv_config = uvicorn.Config(
+        app, host="0.0.0.0", port=pipeline.controller.config.port, log_level="info"
+    )
+    server = uvicorn.Server(uv_config)
 
     loop = asyncio.get_running_loop()
     stop = asyncio.Event()
@@ -158,8 +160,7 @@ async def _serve(service: Service, pipeline: Pipeline) -> int:
             pipeline.display.clear()
         except Exception:
             _log.warning("panel clear failed", exc_info=True)
-        pipeline.display.close()
-        pipeline.store.close()
+        pipeline.close()
     return 0
 
 

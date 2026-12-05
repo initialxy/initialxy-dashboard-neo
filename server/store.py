@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import sqlite3
 import threading
+from collections.abc import Sequence
+from enum import Enum
 from pathlib import Path
 
 from server.models import DOC_VERSION, DashboardDoc, Settings, Stock, Task
@@ -84,29 +86,38 @@ class Store:
 
     # -- writes (one transaction each) --------------------------------------
 
-    def put_stocks(self, stocks: list[Stock]) -> None:
+    def _replace(
+        self, delete_sql: str, insert_sql: str, rows: Sequence[tuple[object, ...]]
+    ) -> None:
+        """Replace a whole table in one transaction (FR-13), under the lock."""
         with self._lock, self._db:
-            self._db.execute("DELETE FROM stocks")
-            self._db.executemany(
-                "INSERT INTO stocks (ord, symbol) VALUES (?, ?)",
-                [(i, s.symbol) for i, s in enumerate(stocks)],
-            )
+            self._db.execute(delete_sql)
+            self._db.executemany(insert_sql, rows)
+
+    def put_stocks(self, stocks: list[Stock]) -> None:
+        self._replace(
+            "DELETE FROM stocks",
+            "INSERT INTO stocks (ord, symbol) VALUES (?, ?)",
+            [(i, s.symbol) for i, s in enumerate(stocks)],
+        )
 
     def put_tasks(self, tasks: list[Task]) -> None:
-        with self._lock, self._db:
-            self._db.execute("DELETE FROM tasks")
-            self._db.executemany(
-                "INSERT INTO tasks (ord, title, due) VALUES (?, ?, ?)",
-                [(i, t.title, t.due) for i, t in enumerate(tasks)],
-            )
+        self._replace(
+            "DELETE FROM tasks",
+            "INSERT INTO tasks (ord, title, due) VALUES (?, ?, ?)",
+            [(i, t.title, t.due) for i, t in enumerate(tasks)],
+        )
 
     def put_settings(self, settings: Settings) -> None:
-        with self._lock, self._db:
-            self._db.execute("DELETE FROM settings")
-            self._db.executemany(
-                "INSERT INTO settings (key, value) VALUES (?, ?)",
-                [
-                    ("clockFormat", settings.clock_format.value),
-                    ("chartPeriod", settings.chart_period.value),
-                ],
-            )
+        """Persist every settings field, derived from the model — a new
+        `Settings` field is stored automatically (the round-trip test in
+        `test_store.py` fails loudly if a field can't be synthesized)."""
+        rows = [
+            (alias, value.value if isinstance(value, Enum) else value)
+            for alias, value in settings.model_dump(by_alias=True).items()
+        ]
+        self._replace(
+            "DELETE FROM settings",
+            "INSERT INTO settings (key, value) VALUES (?, ?)",
+            rows,
+        )

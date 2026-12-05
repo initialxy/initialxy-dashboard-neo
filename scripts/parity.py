@@ -68,7 +68,7 @@ def main() -> int:
     args = parser.parse_args()
 
     config = load_config(REPO / "config.json")
-    html = board_html(parity_doc(), parity_snapshots(), NOW, config, metrics=None)
+    html = board_html(parity_doc(), parity_snapshots(), NOW, config)
     renderer = WeasyPrintRenderer(base_url=TEMPLATE_DIR)
     prod = renderer.render(html, config.panel.width, config.panel.height)
 

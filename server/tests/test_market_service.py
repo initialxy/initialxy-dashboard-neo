@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from server.config import MarketConfig
 from server.market.provider import StockSnapshot
 from server.market.service import MarketService
+from server.market.session import MarketSession
 from server.models import ChartPeriod, SearchHit
 
 NY = ZoneInfo("America/New_York")
@@ -91,7 +92,7 @@ def test_closed_market_frozen_on_closing_values() -> None:
     clock.now = datetime(2025, 6, 7, 12, 0, tzinfo=NY)  # Saturday
     svc.get_snapshot(["AAPL"], ChartPeriod.D1)
     assert provider.snapshot_calls == 1
-    assert not svc.is_open()
+    assert not MarketSession(_market()).state(clock.now).is_open
 
 
 def test_post_close_grace_catches_closing_print() -> None:
@@ -111,7 +112,7 @@ def test_post_close_grace_catches_closing_print() -> None:
     clock.advance(minutes=10)  # 16:11 — grace over: frozen for the night
     svc.get_snapshot(["AAPL"], ChartPeriod.D1)
     assert provider.snapshot_calls == 2
-    assert not svc.is_open()
+    assert not MarketSession(_market()).state(clock.now).is_open
 
 
 def test_symbol_set_change_refetch_gate() -> None:

@@ -9,11 +9,11 @@ Guidance for AI coding agents working in this repository.
 tasks on an always-on **800×480 1-bit e-ink display** (Waveshare 7.5″) driven by a
 **Raspberry Pi 3**, configured from an **iPhone-class phone** over the LAN.
 
-**Current phase: requirements.** `docs/PRD.md` is the central document — goals, functional and
-non-functional requirements, the high-level component architecture, and open questions.
-`ui_design/` is the settled look-&-feel proposal that the requirements build on. There is no
-technical design yet: data layer, push protocol and rendering pipeline are decided at
-technical-design time.
+**Current phase: code quality & engineering excellence.** The product is built and shipping
+(M0–M8 + polish phases landed); the active plan is `TODO.md` (phase Q1–Q7: unification,
+modularization, test tightening, guardrails — all behavior-preserving). Governing docs:
+`docs/PRD.md` (requirements), `docs/ARCH_DESIGN.md` (technical design), `docs/EDITOR_UI.md`
+(editor architecture); `ui_design/` remains the settled look-&-feel reference.
 
 ## Repository map
 

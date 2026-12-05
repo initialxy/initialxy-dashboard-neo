@@ -22,11 +22,12 @@ import logging
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
-from server.config import Config
+from server.clock import Clock
 
 _log = logging.getLogger(__name__)
 
 RenderStep = Callable[[], None]
+TickFn = Callable[[datetime], datetime]
 
 # Phase offset past the minute change (see module docstring).
 _TICK_PHASE_SECONDS = 1
@@ -38,16 +39,18 @@ def next_tick(now: datetime) -> datetime:
 
 
 class Scheduler:
-    """Owns the reprint loop. `render_step` is the whole pipeline cycle."""
+    """Owns the reprint loop. `render_step` is the whole pipeline cycle.
 
-    def __init__(self, render_step: RenderStep, config: Config) -> None:
+    Time arrives injected (the `Clock` seam + a `tick` function) so tests
+    drive cadence with a fake clock and a compressed tick — no monkeypatching.
+    """
+
+    def __init__(self, render_step: RenderStep, clock: Clock, tick: TickFn = next_tick) -> None:
         self._render_step = render_step
-        self._config = config
+        self._clock = clock
+        self._tick = tick
         self._reprint = asyncio.Event()
         self._stop = asyncio.Event()
-
-    def _now(self) -> datetime:
-        return datetime.now(self._config.dashboard_time_zone)
 
     def request_reprint(self) -> None:
         """Push trigger: wake the loop now instead of at the next tick."""
@@ -64,7 +67,8 @@ class Scheduler:
         # project prints shortly after init for the same reason.
         await self._cycle()
         while not self._stop.is_set():
-            delay = (next_tick(self._now()) - self._now()).total_seconds()
+            now = self._clock()
+            delay = (self._tick(now) - now).total_seconds()
             self._reprint.clear()
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(self._reprint.wait(), timeout=max(delay, 0.1))
