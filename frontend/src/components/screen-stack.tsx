@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Routes, useLocation, type Location } from "react-router-dom";
 
+import { EXIT_MS } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -15,9 +16,6 @@ import { cn } from "@/lib/utils";
  * The stack is pruned to the previous screen on push, so memory stays bounded
  * and the "beneath" screen is always exactly one deep, like iOS.
  */
-
-/** Must cover `--animate-screen-out` (400 ms) before the layer unmounts. */
-const EXIT_MS = 420;
 
 interface ScreenEntry {
   key: string;

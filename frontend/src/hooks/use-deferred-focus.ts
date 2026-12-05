@@ -7,8 +7,7 @@
 // rises only after the screen has settled, the native-app pattern.
 import * as React from "react";
 
-/** screen-push-in is 400 ms; focus once it has fully settled. */
-const FOCUS_DELAY_MS = 450;
+import { FOCUS_DELAY_MS } from "@/lib/motion";
 
 function useDeferredFocus<T extends HTMLElement>(): React.RefObject<T | null> {
   const ref = React.useRef<T | null>(null);

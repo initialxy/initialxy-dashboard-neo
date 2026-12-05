@@ -9,17 +9,14 @@ interface DuePillProps {
   className?: string;
 }
 
-function DuePill({ due, todayISO, className }: DuePillProps) {
+/** The four states differ only in label + Badge variant (Q4.6) — compute
+ *  them here, render one element. */
+function duePresentation(
+  due: string | null,
+  todayISO: string,
+): { label: string; variant: "secondary" | "warning" | "down" } {
   if (due === null) {
-    return (
-      <Badge
-        variant="secondary"
-        size="chip"
-        className={`min-w-14 text-center font-mono ${className ?? ""}`}
-      >
-        —
-      </Badge>
-    );
+    return { label: "—", variant: "secondary" };
   }
   const [, month, day] = due.split("-");
   // NB: the 2-arg Date form is (year, month) — pass a dummy year + day so
@@ -31,30 +28,19 @@ function DuePill({ due, todayISO, className }: DuePillProps) {
   // (Q7.3 — shared vocabulary, see docs/EDITOR_UI.md).
   const label = `${monthName.toUpperCase()} ${String(Number(day)).padStart(2, "0")}`;
   if (due === todayISO) {
-    return (
-      <Badge
-        variant="warning"
-        size="chip"
-        className={`min-w-14 text-center font-mono ${className ?? ""}`}
-      >
-        {label}
-      </Badge>
-    );
+    return { label, variant: "warning" };
   }
   if (due < todayISO) {
-    return (
-      <Badge
-        variant="down"
-        size="chip"
-        className={`min-w-14 text-center font-mono ${className ?? ""}`}
-      >
-        {label}
-      </Badge>
-    );
+    return { label, variant: "down" };
   }
+  return { label, variant: "secondary" };
+}
+
+function DuePill({ due, todayISO, className }: DuePillProps) {
+  const { label, variant } = duePresentation(due, todayISO);
   return (
     <Badge
-      variant="secondary"
+      variant={variant}
       size="chip"
       className={`min-w-14 text-center font-mono ${className ?? ""}`}
     >

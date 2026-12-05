@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDeferredFocus } from "@/hooks/use-deferred-focus";
 import { todayISO } from "@/lib/date";
 import { appendItem, replaceAt } from "@/lib/list-ops";
+import { CALENDAR_EXIT_MS } from "@/lib/motion";
 import { MAX_TASKS } from "@/lib/board";
 
 type DueChoice = "none" | "today" | "pick";
@@ -87,7 +88,7 @@ function TaskEditor({ tasks, index, saveTasks }: TaskEditorProps) {
     const timer = window.setTimeout(() => {
       setCalMounted(false);
       setCalExiting(false);
-    }, 260);
+    }, CALENDAR_EXIT_MS);
     return () => {
       window.clearTimeout(timer);
     };
