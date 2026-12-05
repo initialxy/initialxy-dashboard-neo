@@ -18,7 +18,12 @@ document.addEventListener("gesturechange", (event) => {
 
 createRoot(container).render(
   <StrictMode>
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    // No `disableTransitionOnChange`: it injects a global // `transition:none!important` style on
+    every theme swap, which swallowed // the segmented thumb's slide (EDITOR_UI §4.10) on the
+    Appearance row — // the theme click is the only control whose value changes in the same //
+    commit. Without it, the `press` utility's 120 ms color ease reads as a // soft theme cross-fade
+    instead of a flash.
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <App />
     </ThemeProvider>
   </StrictMode>,
