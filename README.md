@@ -1,6 +1,6 @@
-[![CI](https://github.com/initialxy/initialxy-dashboard-neo/actions/workflows/ci.yml/badge.svg)](https://github.com/initialxy/initialxy-dashboard-neo/actions/workflows/ci.yml)
-
 # initialxy-dashboard-neo
+
+[![CI](https://github.com/initialxy/initialxy-dashboard-neo/actions/workflows/ci.yml/badge.svg)](https://github.com/initialxy/initialxy-dashboard-neo/actions/workflows/ci.yml)
 
 An always-on personal dashboard on a 1-bit e-ink display: the date and a live clock, stock
 prices with sparklines, and a task list — reprinted every 60 seconds on a
