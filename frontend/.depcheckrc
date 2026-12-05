@@ -1,0 +1,17 @@
+# Q6.3 — depcheck configuration (dependency-hygiene gate).
+#
+# `specials: bin` marks dependencies consumed as npm binaries. The bin
+# detector only scans package.json "scripts", so anything invoked from a
+# shell script or a CSS file needs an explicit ignore here — each with
+# its reason, so a genuinely unused dep can never hide behind this file.
+specials:
+  - bin
+
+ignores:
+  # Contract generation: scripts/gen_api.sh runs it as
+  # ./node_modules/.bin/openapi-typescript (ARCH §5.1); depcheck cannot
+  # see inside shell scripts.
+  - openapi-typescript
+  # CSS entry point: src/styles/globals.css starts with
+  # @import "tailwindcss"; depcheck does not parse CSS.
+  - tailwindcss
