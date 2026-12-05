@@ -41,8 +41,10 @@ PI_HOST=pi@dashboard.local bash scripts/deploy.sh
 
 `scripts/deploy.sh` builds the frontend here (`npm ci && npm run build`), rsyncs the repo to
 `/home/pi/dashboard` (**`data/` is excluded — the Pi's SQLite DB is never touched**), creates
-the venv, installs `server/requirements-pi.txt` (the vendor e-paper stack: `waveshare-epaper`,
-`spidev`, `gpiozero`, `lgpio`, `RPi.GPIO`) and restarts the service.
+the venv, installs the server package editable (`pip install -e .` — runtime dependencies
+live in `pyproject.toml`, the single source of truth) plus `server/requirements-pi.txt`
+(the vendor e-paper stack: `waveshare-epaper`, `spidev`, `gpiozero`, `lgpio`, `RPi.GPIO`)
+and restarts the service.
 
 > `config.json` is versioned and synced with the repo — panel resolution, timezone and port
 > belong in git. Edit it on the dev box, not on the Pi.

@@ -80,7 +80,7 @@ The composition graph is assembled in **three** places (`server/main.py::build_s
 
 ## Q2 — Renderers & parity: one Chromium launcher, one chart-box truth
 
-- [ ] **2.1 `ChromiumRenderer` is dead code in production, and `gen_baseline.py` re-implements
+- [x] **2.1 `ChromiumRenderer` is dead code in production, and `gen_baseline.py` re-implements
   it.** `renderer.py::ChromiumRenderer` ("baseline oracle & fallback") has zero call sites;
   `scripts/gen_baseline.py` builds its own Chromium command with *slightly different* flags
   (`--virtual-time-budget`, different temp handling) — silent drift between the oracle and
@@ -90,7 +90,7 @@ The composition graph is assembled in **three** places (`server/main.py::build_s
   virtual-time-budget option so it can genuinely serve as the oracle. Acceptance: exactly one
   place assembles Chromium flags; parity still green; a test (or the parity script itself)
   proves the oracle path renders the fixture.
-- [ ] **2.2 `SPARK_H`/`SPARK_W` vs `BoardMetrics.spark_h`.** The chart design box
+- [x] **2.2 `SPARK_H`/`SPARK_W` vs `BoardMetrics.spark_h`.** The chart design box
   (`server/render/charts.py`) and the board metrics (`server/render/board.py`) each declare
   the 55 px chart height. Unify: `BoardMetrics` should be the single source (charts receive
   the box height, or an assertion/test ties them together). Acceptance: changing the metric
@@ -103,14 +103,14 @@ The composition graph is assembled in **three** places (`server/main.py::build_s
 has only `[tool.*]` tables, dependencies live in `server/requirements.txt`, and each script
 re-derives `REPO`.
 
-- [ ] **3.1 Add `[project]` metadata** (name, version, `requires-python = ">=3.13"`, runtime
+- [x] **3.1 Add `[project]` metadata** (name, version, `requires-python = ">=3.13"`, runtime
   deps mirroring `server/requirements.txt`) so `.venv/bin/pip install -e .` makes `server`
   importable everywhere; delete the `sys.path` hacks and the per-script `REPO` derivations
   (keep a single `repo_root` helper only where a *file path* is genuinely needed, e.g.
   `config.json`, `ui_design/`). Update `scripts/check.sh`, `gen_api.sh`, CI and
   `docs/DEPLOY.md` to the editable-install flow. Acceptance: `python -c "import server"`
   works from any cwd inside the venv; no script contains `sys.path.insert`; CI green.
-- [ ] **3.2 Consolidate dependency declarations.** Decide the single source of truth for
+- [x] **3.2 Consolidate dependency declarations.** Decide the single source of truth for
   runtime deps (recommended: `[project].dependencies` in `pyproject.toml`, with
   `requirements-pi.txt` reduced to the Pi-only extras) and make CI install from it.
   Acceptance: no dep list exists in two files.

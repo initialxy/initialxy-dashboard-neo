@@ -1,7 +1,7 @@
-# Pi-only additions on top of requirements.txt (TODO M0.3, ARCH §8).
--r requirements.txt
-# vendor e-paper stack — 1.4.0 tested on the Pi; `getbuffer()` still does the
-# panel-side 1-bit conversion our greyscale pipeline relies on (FR-20)
+# Pi-only additions on top of the packaged dependencies (`pip install -e .`,
+# pyproject `[project].dependencies` — the single source of truth, Q3.2).
+# Vendor e-paper stack — 1.4.0 tested on the Pi; `getbuffer()` still does the
+# panel-side 1-bit conversion our greyscale pipeline relies on (FR-20).
 waveshare-epaper==1.4.0
 spidev
 gpiozero

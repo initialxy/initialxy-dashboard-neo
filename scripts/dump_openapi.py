@@ -10,21 +10,18 @@ touch the renderer or the display, so no stand-ins for those are needed.
 from __future__ import annotations
 
 import json
-import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
 
+from server.app import Service, create_app
+from server.config import load_config
+from server.controller import BoardController
+from server.market.service import MarketService
+from server.market.static import StaticProvider
+from server.store import Store
+
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO))
-
-
-from server.app import Service, create_app  # noqa: E402
-from server.config import load_config  # noqa: E402
-from server.controller import BoardController  # noqa: E402
-from server.market.service import MarketService  # noqa: E402
-from server.market.static import StaticProvider  # noqa: E402
-from server.store import Store  # noqa: E402
 
 
 def main() -> int:

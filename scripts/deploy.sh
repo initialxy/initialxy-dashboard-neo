@@ -32,7 +32,7 @@ cd /home/pi/dashboard
 if [ ! -x .venv/bin/python ]; then
   python3 -m venv .venv
 fi
-.venv/bin/pip install --quiet -r server/requirements-pi.txt
+.venv/bin/pip install --quiet -e . -r server/requirements-pi.txt
 sudo systemctl restart dashboard
 systemctl is-active --quiet dashboard && echo "[deploy] dashboard is active"
 REMOTE

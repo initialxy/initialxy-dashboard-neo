@@ -8,9 +8,10 @@ fraction — plus a per-band breakdown to localise regressions.
 Exits non-zero when the diff exceeds `--max-diff` (default set once the tool
 is calibrated against the committed baseline).
 
-Usage:
-    .venv/bin/python scripts/gen_baseline.py   # once, needs network (webfonts)
-    .venv/bin/python scripts/parity.py [--max-diff 0.10]
+Usage (from the repo root — `scripts` is a namespace package, so `-m` and
+no sys.path hacks; the server package comes from the editable install):
+    .venv/bin/python -m scripts.gen_baseline   # once, needs network (webfonts)
+    .venv/bin/python -m scripts.parity [--max-diff 0.10]
 """
 
 from __future__ import annotations
@@ -19,15 +20,14 @@ import argparse
 import sys
 from pathlib import Path
 
+from PIL import Image, ImageChops
+
+from scripts.parity_fixture import NOW, parity_doc, parity_snapshots
+from server.config import load_config
+from server.render.board import TEMPLATE_DIR, board_html
+from server.render.renderer import WeasyPrintRenderer
+
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO))
-
-from PIL import Image, ImageChops  # noqa: E402
-
-from scripts.parity_fixture import NOW, parity_doc, parity_snapshots  # noqa: E402
-from server.config import load_config  # noqa: E402
-from server.render.board import TEMPLATE_DIR, board_html  # noqa: E402
-from server.render.renderer import WeasyPrintRenderer  # noqa: E402
 
 BASELINE = REPO / "server" / "render" / "baseline" / "dashboard.png"
 DIFF_OUT = REPO / "data" / "parity_diff.png"
@@ -73,7 +73,10 @@ def main() -> int:
     prod = renderer.render(html, config.panel.width, config.panel.height)
 
     if not BASELINE.exists():
-        print(f"baseline missing: {BASELINE} — run scripts/gen_baseline.py first", file=sys.stderr)
+        print(
+            f"baseline missing: {BASELINE} — run .venv/bin/python -m scripts.gen_baseline first",
+            file=sys.stderr,
+        )
         return 1
     with Image.open(BASELINE) as img:
         base = img.convert("RGB").convert("1")

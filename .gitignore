@@ -9,3 +9,6 @@ frontend/dist/
 *.tsbuildinfo
 .pi/
 
+
+# editable-install metadata (pyproject packaging, Q3)
+*.egg-info/
