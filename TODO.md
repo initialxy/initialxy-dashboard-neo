@@ -122,7 +122,7 @@ re-derives `REPO`.
   strands dependencies: `cmdk`, `@base-ui/react`, all seven individual `@radix-ui/react-*`
   packages (the codebase imports the `radix-ui` umbrella), and `date-fns` (no importer).
   Remove all of it. Acceptance: `npm ls` clean, `build` + `typecheck` green, bundle smaller.
-- [ ] **4.2 Deduplicate the optimistic-save trio.** `use-dashboard.tsx` repeats the same
+- [x] **4.2 Deduplicate the optimistic-save trio.** `use-dashboard.tsx` repeats the same
   optimistic set → PUT → rollback → toast block three times (`saveStocks`, `saveTasks`,
   `saveSettings` — the third inlined in the memo). Extract one
   `optimisticListSave(endpoint, patch)` helper; also fix the stale-closure footgun the
@@ -130,7 +130,8 @@ re-derives `REPO`.
   time; two rapid saves can roll back to a stale snapshot — a functional-`setState`
   rollback fixes it). Acceptance: one save path; a rapid double-save failure rolls back to
   the *latest* server-known state.
-- [ ] **4.3 Toast copy contradicts behavior.** `toast.tsx` says "Your edit was kept locally;
+- [x] **4.3 Toast copy contradicts behavior.** *(Copy fixed: "Your edit was reverted. Please
+  try again." — retry remains a product decision.)* `toast.tsx` says "Your edit was kept locally;
   it will retry." — but the code rolls the edit back and never retries. Either implement
   the retry (queue + resend on next failure-free tick) or fix the copy to say the edit was
   reverted. Recommendation: fix the copy now; retry is a product decision. Acceptance: the

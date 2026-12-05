@@ -25,16 +25,23 @@ interface DashboardContextValue {
 
 const DashboardContext = React.createContext<DashboardContextValue | null>(null);
 
-/** Optimistic list-replace saves: the UI updates immediately, a failed PUT
- *  rolls back to the last server state and toasts (never silently drops). */
+/** Optimistic saves: the UI updates immediately, a failed PUT rolls back to
+ *  the latest server-known doc and toasts (never silently drops). One save
+ *  path for stocks/tasks/settings (Q4.2). */
 function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [doc, setDoc] = React.useState<DashboardDoc | null>(null);
   const [status, setStatus] = React.useState<DashboardContextValue["status"]>("loading");
+  // The last doc the server confirmed (boot fetch or successful PUT). The
+  // rollback target — captured via ref so a failure rolls back to the
+  // *latest* server-known state, not to a snapshot captured at render time
+  // (two rapid saves used to be able to roll back past each other).
+  const lastKnown = React.useRef<DashboardDoc | null>(null);
 
   const reload = React.useCallback(() => {
     setStatus("loading");
     void api.GET("/api/dashboard").then(({ data }) => {
       if (data) {
+        lastKnown.current = data;
         setDoc(data);
         setStatus("ready");
       } else {
@@ -47,36 +54,64 @@ function DashboardProvider({ children }: { children: React.ReactNode }) {
     reload();
   }, [reload]);
 
-  const saveStocks = React.useCallback(
-    (next: Stock[]) => {
-      const before = doc;
-      setDoc((prev) => (prev ? { ...prev, stocks: next } : prev));
-      void api.PUT("/api/stocks", { body: next }).then(({ data }) => {
+  /** The one optimistic-save path: apply `patch` to the UI immediately, send
+   *  `request`, and on failure roll the whole doc back to `lastKnown` (the
+   *  latest server-confirmed state) and toast. `patch` is a functional
+   *  updater so concurrent optimistic edits are never clobbered. */
+  const optimisticSave = React.useCallback(
+    (
+      what: string,
+      patch: (doc: DashboardDoc) => DashboardDoc,
+      request: () => Promise<{ data?: DashboardDoc }>,
+    ) => {
+      setDoc((prev) => (prev ? patch(prev) : prev));
+      void request().then(({ data }) => {
         if (data) {
+          lastKnown.current = data;
           setDoc(data);
         } else {
-          if (before) setDoc(before);
-          toastSaveFailed("stocks");
+          const known = lastKnown.current;
+          if (known) setDoc(known);
+          toastSaveFailed(what);
         }
       });
     },
-    [doc],
+    [],
+  );
+
+  const saveStocks = React.useCallback(
+    (next: Stock[]) => {
+      optimisticSave(
+        "stocks",
+        (d) => ({ ...d, stocks: next }),
+        () => api.PUT("/api/stocks", { body: next }),
+      );
+    },
+    [optimisticSave],
   );
 
   const saveTasks = React.useCallback(
     (next: Task[]) => {
-      const before = doc;
-      setDoc((prev) => (prev ? { ...prev, tasks: next } : prev));
-      void api.PUT("/api/tasks", { body: next }).then(({ data }) => {
-        if (data) {
-          setDoc(data);
-        } else {
-          if (before) setDoc(before);
-          toastSaveFailed("tasks");
-        }
-      });
+      optimisticSave(
+        "tasks",
+        (d) => ({ ...d, tasks: next }),
+        () => api.PUT("/api/tasks", { body: next }),
+      );
     },
-    [doc],
+    [optimisticSave],
+  );
+
+  const saveSettings = React.useCallback(
+    (settings: Settings) => {
+      // the segmented control must reflect the tap instantly — a failed PUT
+      // rolls back like every other save
+      optimisticSave(
+        "settings",
+        (d) => ({ ...d, settings }),
+        () => api.PUT("/api/settings", { body: settings }),
+      );
+    },
+    [optimisticSave],
   );
 
   const value = React.useMemo<DashboardContextValue>(
@@ -86,27 +121,14 @@ function DashboardProvider({ children }: { children: React.ReactNode }) {
       reload,
       saveStocks,
       saveTasks,
-      saveSettings: (settings) => {
-        // optimistic like the list saves: the segmented control must reflect
-        // the tap instantly — a failed PUT rolls back to the last server state
-        const before = doc;
-        setDoc((prev) => (prev ? { ...prev, settings } : prev));
-        void api.PUT("/api/settings", { body: settings }).then(({ data }) => {
-          if (data) {
-            setDoc(data);
-          } else {
-            if (before) setDoc(before);
-            toastSaveFailed("settings");
-          }
-        });
-      },
+      saveSettings,
       reprint: () => {
         void api.POST("/api/reprint").then(({ error }) => {
           if (error) toastPushFailed();
         });
       },
     }),
-    [doc, status, reload, saveStocks, saveTasks],
+    [doc, status, reload, saveStocks, saveTasks, saveSettings],
   );
 
   return <DashboardContext.Provider value={value}>{children}</DashboardContext.Provider>;
