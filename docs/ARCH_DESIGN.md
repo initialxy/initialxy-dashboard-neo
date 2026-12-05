@@ -91,7 +91,7 @@ picks them up on the next 60 s tick or immediately on a reprint trigger.
 | PRD | Implementation |
 |---|---|
 | A-1 Display controller | `server/display/` — `waveshare-epaper` vendor driver; panel model/resolution from `config.json`; `NoDisplay` impl for dev |
-| A-2 Board renderer | `server/render/` — Jinja2 board template, attribute-styled SVG chart builder, WeasyPrint `Renderer` (+ Chromium oracle mode), greyscale panel bitmaps |
+| A-2 Board renderer | `server/render/` — Jinja2 board template, attribute-styled SVG chart builder, WeasyPrint `Renderer` (production), separate `chromium.py` baseline oracle (design-time only), greyscale panel bitmaps |
 | A-3 Market data service | `server/market/` — `MarketProvider` protocol, `YFinanceProvider`, `StaticProvider`; fetch discipline + freeze per FR-17; `MarketSession` owns all session math (shared with the board header); in-memory snapshot + search caches (no SD writes) |
 | A-4 Web service | `server/app.py` — FastAPI routes (PWA statics, `/board`, JSON API); `server/main.py` — composition root: uvicorn, scheduler loop, reprint trigger, `--once` |
 | A-5 Storage | `server/store.py` — stdlib `sqlite3`, pydantic models at the boundary; one transaction per edit |
@@ -109,12 +109,14 @@ initialxy-dashboard-neo/
     config.py        # config.json load + validation
     store.py         # document models + atomic store
     market/          # A-3 (provider.py, service.py, session.py, yfinance_provider.py, static.py)
-    render/          # A-2 (template/, charts.py, renderer.py, bits.py)
+    render/          # A-2 (template/, charts.py, renderer.py, chromium.py, bits.py)
     display/         # A-1
   frontend/          # React 19 + Vite editor (built to frontend/dist, served by A-4)
   config.json        # config-file tier (FR-16)
   data/              # runtime: dashboard.db (gitignored)
-  scripts/           # deploy.sh, install-hooks.sh
+  scripts/           # deploy.sh, install-hooks.sh, check.sh, check_contract.sh, gen_api.sh,
+                     #   parity.py / gen_baseline.py / parity_fixture.py / dump_openapi.py
+                     #   (Python ones run as `python -m scripts.*`, no sys.path hacks)
   systemd/           # dashboard.service
   .githooks/         # versioned git hooks (pre-commit: format+lint+typecheck); enable via scripts/install-hooks.sh
 ```
