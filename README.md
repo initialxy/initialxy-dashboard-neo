@@ -1,3 +1,5 @@
+[![CI](https://github.com/initialxy/initialxy-dashboard-neo/actions/workflows/ci.yml/badge.svg)](https://github.com/initialxy/initialxy-dashboard-neo/actions/workflows/ci.yml)
+
 # initialxy-dashboard-neo
 
 An always-on personal dashboard on a 1-bit e-ink display: the date and a live clock, stock
