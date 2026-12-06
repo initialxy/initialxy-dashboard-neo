@@ -37,6 +37,9 @@
   --success-soft: #ecfdf3;
   --danger-soft: #fff1f2;
   --warning: #f79009;
+  /* foreground for glyphs ON a --warning fill (mock `--on-accent` = #fff);
+     never reuse --warning-soft — it's a translucent tint, not a glyph color */
+  --warning-foreground: #ffffff;
   --warning-soft: #fffaeb;
   --warning-border: #f8ddb0;
   --warning-text: #b25e09;
@@ -71,6 +74,7 @@
   --success-soft: rgb(52 211 153 / 14%);
   --danger-soft: rgb(251 113 133 / 14%);
   --warning: #fbbf24;
+  --warning-foreground: #ffffff;
   --warning-soft: rgb(251 191 36 / 12%);
   --warning-border: rgb(251 191 36 / 35%);
   --warning-text: #fbbf24;
@@ -104,6 +108,7 @@
   --color-success-soft: var(--success-soft);
   --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-warning-soft: var(--warning-soft);
   --color-warning-border: var(--warning-border);
   --color-warning-text: var(--warning-text);
