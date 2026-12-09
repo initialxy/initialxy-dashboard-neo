@@ -59,6 +59,7 @@ class MarketSession:
         if local.weekday() >= 5:
             return SessionState(is_open=False, polling=False, progress=0.0, until_close=None)
         now_min = local.hour * 60 + local.minute
+        local = local.replace(second=0, microsecond=0)  # minute-granular clock
         if self._open_min <= now_min < self._close_min:
             open_dt = self._at_minute(local, self._open_min)
             close_dt = self._at_minute(local, self._close_min)

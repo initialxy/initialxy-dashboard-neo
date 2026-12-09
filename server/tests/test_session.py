@@ -30,6 +30,15 @@ def test_open_session_progress_and_until_close() -> None:
     assert state.until_close == timedelta(hours=3, minutes=15)
 
 
+def test_until_close_is_minute_granular_not_shrunk_by_seconds() -> None:
+    # 12:45:59 must still read 3:15 until close — the label floors, so
+    # subtracting seconds from a minute-truncated close was off by one.
+    almost = _ny(12, 45).replace(second=59, microsecond=999999)
+    state = _session().state(almost)
+    assert state.until_close == timedelta(hours=3, minutes=15)
+    assert state.progress == 0.5
+
+
 def test_open_boundary_inclusive_close_exclusive_but_still_polling() -> None:
     assert _session().state(_ny(9, 30)).is_open
     late = _session().state(_ny(16, 0))  # the close minute: not open, grace polls
