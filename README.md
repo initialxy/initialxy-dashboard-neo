@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/initialxy/initialxy-dashboard-neo/actions/workflows/ci.yml/badge.svg)](https://github.com/initialxy/initialxy-dashboard-neo/actions/workflows/ci.yml)
 
+![Dashboard on the e-ink panel](docs/images/board.jpg)
+
 An always-on personal dashboard on a 1-bit e-ink display: the date and a live clock, stock
 prices with sparklines, and a task list — reprinted every 60 seconds on a
 **Waveshare 7.5″ 800×480 e-paper panel** driven by a **Raspberry Pi 3**, and configured from a
@@ -23,6 +25,22 @@ swappable market-data provider (yfinance behind a `MarketProvider` protocol).
 
 **Stack:** Python 3.13 + FastAPI + WeasyPrint · React 19 + TypeScript (strict) + Vite ·
 SQLite · fully typed OpenAPI contract across the Python↔TypeScript boundary.
+
+## Gallery
+
+The board on the panel, and the editor PWA from the phone:
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/images/editor_dark.png"><img src="docs/images/editor_dark.png" width="260" alt="Editor — dark mode"></a><br><sub>Editor · dark</sub></td>
+    <td align="center"><a href="docs/images/editor_light.png"><img src="docs/images/editor_light.png" width="260" alt="Editor — light mode"></a><br><sub>Editor · light</sub></td>
+    <td align="center"><a href="docs/images/settings_dark.png"><img src="docs/images/settings_dark.png" width="260" alt="Settings screen"></a><br><sub>Settings</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/images/add_stock_dark.png"><img src="docs/images/add_stock_dark.png" width="260" alt="Add Stock screen"></a><br><sub>Add stock · symbol search</sub></td>
+    <td align="center"><a href="docs/images/add_task_dark.png"><img src="docs/images/add_task_dark.png" width="260" alt="Add Task screen"></a><br><sub>Add task · due date</sub></td>
+  </tr>
+</table>
 
 ## Documentation
 
